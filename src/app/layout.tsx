@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | KampusKarya",
   },
   description:
-    "Platform digital yang mempertemukan mahasiswa berbakat UIN Alauddin Makassar dan seluruh Indonesia dengan pelaku UMKM melalui paket harga tetap, brief standar, dan pemantauan transparan.",
+    "KampusKarya menghubungkan mahasiswa dari berbagai perguruan tinggi di Indonesia dengan UMKM yang membutuhkan layanan kreatif dan digital melalui paket harga tetap, brief standar, dan pemantauan transparan.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

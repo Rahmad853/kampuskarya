@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { INDONESIA_PROVINCES, UMKM_BUSINESS_CATEGORIES } from "@/lib/constants";
 import { errorMessage } from "@/lib/utils";
 import { saveUmkmProfile } from "@/services/profile.service";
 import type { Attachment } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle, PageHeader } from "@/components/ui/Card";
 import { FileUpload } from "@/components/ui/FileUpload";
-import { Input, Textarea } from "@/components/ui/FormControls";
+import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
 
 export default function UmkmProfilePage() {
@@ -22,6 +23,7 @@ export default function UmkmProfilePage() {
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
   const [phone, setPhone] = useState("");
   const [logoFiles, setLogoFiles] = useState<Attachment[]>([]);
   const [saving, setSaving] = useState(false);
@@ -34,6 +36,7 @@ export default function UmkmProfilePage() {
     setDescription(umkmProfile.description);
     setAddress(umkmProfile.address);
     setCity(umkmProfile.city);
+    setProvince(umkmProfile.province ?? "");
     setPhone(umkmProfile.phone);
     setLogoFiles(umkmProfile.logoUrl ? [{ name: "logo-usaha", url: umkmProfile.logoUrl }] : []);
   }, [umkmProfile]);
@@ -50,6 +53,7 @@ export default function UmkmProfilePage() {
         description,
         address,
         city,
+        province,
         phone,
         logoUrl: logoFiles[0]?.url ?? null,
       });
@@ -97,33 +101,56 @@ export default function UmkmProfilePage() {
                 onChange={(e) => setOwnerName(e.target.value)}
                 required
               />
-              <Input
-                label="Bidang Usaha"
-                placeholder="Mis. Kuliner, Fashion, Jasa Laundry"
+              <Select
+                label="Kategori Usaha"
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value)}
                 required
-              />
+              >
+                <option value="">Pilih Kategori Usaha</option>
+                {UMKM_BUSINESS_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+                {businessType && !UMKM_BUSINESS_CATEGORIES.includes(businessType) && (
+                  <option value={businessType}>{businessType}</option>
+                )}
+              </Select>
+              <Select
+                label="Provinsi"
+                value={province}
+                onChange={(e) => setProvince(e.target.value)}
+                required
+              >
+                <option value="">Pilih Provinsi</option>
+                {INDONESIA_PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </Select>
               <Input
                 label="Kota / Kabupaten"
-                placeholder="Mis. Gowa, Makassar"
+                placeholder="Mis. Jakarta Selatan, Bandung, Surabaya, Makassar"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 required
               />
               <Input
-                label="Nomor WhatsApp / Telepon"
+                label="Nomor WhatsApp / Telepon (Opsional)"
                 placeholder="08xx-xxxx-xxxx"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                required
               />
-              <Input
-                label="Alamat Usaha"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                required
-              />
+              <div className="sm:col-span-2">
+                <Input
+                  label="Alamat Usaha (Opsional)"
+                  placeholder="Jalan, kecamatan, atau detail lokasi usaha"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
+              </div>
             </div>
 
             <Textarea

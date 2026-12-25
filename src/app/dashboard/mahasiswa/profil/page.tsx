@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Save, ShieldCheck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { SUGGESTED_SKILLS } from "@/lib/constants";
+import { INDONESIA_PROVINCES, SUGGESTED_SKILLS } from "@/lib/constants";
 import { errorMessage } from "@/lib/utils";
 import { saveStudentProfile, submitStudentVerification } from "@/services/profile.service";
 import type { Attachment } from "@/types";
@@ -11,7 +11,7 @@ import { VerificationBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from "@/components/ui/Card";
 import { FileUpload } from "@/components/ui/FileUpload";
-import { Input, Textarea } from "@/components/ui/FormControls";
+import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
 
 export default function StudentProfilePage() {
@@ -19,10 +19,12 @@ export default function StudentProfilePage() {
   const toast = useToast();
 
   const [fullName, setFullName] = useState("");
-  const [university, setUniversity] = useState("UIN Alauddin Makassar");
+  const [university, setUniversity] = useState("");
+  const [faculty, setFaculty] = useState("");
   const [major, setMajor] = useState("");
   const [semester, setSemester] = useState("");
   const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
   const [bio, setBio] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [customSkill, setCustomSkill] = useState("");
@@ -35,9 +37,11 @@ export default function StudentProfilePage() {
     if (!studentProfile) return;
     setFullName(studentProfile.fullName);
     setUniversity(studentProfile.university);
+    setFaculty(studentProfile.faculty ?? "");
     setMajor(studentProfile.major);
     setSemester(studentProfile.semester ? String(studentProfile.semester) : "");
     setCity(studentProfile.city);
+    setProvince(studentProfile.province ?? "");
     setBio(studentProfile.bio);
     setSkills(studentProfile.skills);
     setPhotoFiles(studentProfile.photoURL ? [{ name: "foto-profil", url: studentProfile.photoURL }] : []);
@@ -65,9 +69,11 @@ export default function StudentProfilePage() {
       await saveStudentProfile(user, {
         fullName,
         university,
+        faculty,
         major,
         semester: semester ? Number(semester) : null,
         city,
+        province,
         bio,
         skills,
         photoURL: photoFiles[0]?.url ?? null,
@@ -124,9 +130,42 @@ export default function StudentProfilePage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input label="Nama Lengkap" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-              <Input label="Perguruan Tinggi" value={university} onChange={(e) => setUniversity(e.target.value)} required />
-              <Input label="Program Studi" value={major} onChange={(e) => setMajor(e.target.value)} required />
+              <Input
+                label="Asal Perguruan Tinggi"
+                placeholder="Contoh: Universitas Indonesia / UGM / ITB / Unhas"
+                value={university}
+                onChange={(e) => setUniversity(e.target.value)}
+                required
+              />
+              <Input
+                label="Fakultas (Opsional)"
+                placeholder="Contoh: Fakultas Ilmu Komputer"
+                value={faculty}
+                onChange={(e) => setFaculty(e.target.value)}
+              />
+              <Input
+                label="Program Studi"
+                placeholder="Contoh: Teknik Informatika / DKV"
+                value={major}
+                onChange={(e) => setMajor(e.target.value)}
+                required
+              />
+              <Select label="Provinsi" value={province} onChange={(e) => setProvince(e.target.value)} required>
+                <option value="">Pilih Provinsi</option>
+                {INDONESIA_PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </Select>
               <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Kota / Kabupaten"
+                  placeholder="Mis. Bandung"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  required
+                />
                 <Input
                   label="Semester"
                   type="number"
@@ -135,7 +174,6 @@ export default function StudentProfilePage() {
                   value={semester}
                   onChange={(e) => setSemester(e.target.value)}
                 />
-                <Input label="Kota Domisili" value={city} onChange={(e) => setCity(e.target.value)} required />
               </div>
             </div>
 

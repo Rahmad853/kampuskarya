@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { INDONESIA_PROVINCES } from "@/lib/constants";
 import { listCategories, listPublicServices } from "@/services/catalog.service";
 import type { Category, ServiceListing } from "@/types";
 import { errorMessage } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function CatalogBrowser({
 
   const [search, setSearch] = useState(initialQuery);
   const [categoryId, setCategoryId] = useState(initialCategory);
+  const [province, setProvince] = useState<string>("all");
   const [priceRange, setPriceRange] = useState<string>("all");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"newest" | "price_asc" | "price_desc">("newest");
@@ -44,7 +46,6 @@ export function CatalogBrowser({
       const [cats, svcs] = await Promise.all([listCategories(true), listPublicServices()]);
       setCategories(cats);
       setAllListings(svcs);
-      // Jika parameter ?kategori berupa slug, cocokkan ke ID
       if (initialCategory !== "all") {
         const bySlug = cats.find((c) => c.slug === initialCategory || c.id === initialCategory);
         if (bySlug) setCategoryId(bySlug.id);
@@ -60,10 +61,20 @@ export function CatalogBrowser({
     void load();
   }, [load]);
 
+  const availableProvinces = useMemo(() => {
+    const present = new Set(allListings.map((l) => l.student?.province).filter(Boolean) as string[]);
+    const sortedPresent = Array.from(present).sort((a, b) => a.localeCompare(b));
+    const others = INDONESIA_PROVINCES.filter((p) => !present.has(p));
+    return { sortedPresent, others };
+  }, [allListings]);
+
   const filtered = useMemo(() => {
     let list = [...allListings];
     if (categoryId !== "all") {
       list = list.filter((l) => l.service.categoryId === categoryId);
+    }
+    if (province !== "all") {
+      list = list.filter((l) => l.student?.province === province);
     }
     if (verifiedOnly) {
       list = list.filter((l) => l.student?.verificationStatus === "verified");
@@ -83,6 +94,10 @@ export function CatalogBrowser({
           l.service.description.toLowerCase().includes(q) ||
           l.service.tags.some((t) => t.toLowerCase().includes(q)) ||
           (l.student?.fullName.toLowerCase().includes(q) ?? false) ||
+          (l.student?.university.toLowerCase().includes(q) ?? false) ||
+          (l.student?.city.toLowerCase().includes(q) ?? false) ||
+          (l.student?.province?.toLowerCase().includes(q) ?? false) ||
+          (l.student?.skills.some((sk) => sk.toLowerCase().includes(q)) ?? false) ||
           (l.category?.name.toLowerCase().includes(q) ?? false),
       );
     }
@@ -90,31 +105,32 @@ export function CatalogBrowser({
     else if (sortBy === "price_desc") list.sort((a, b) => b.startingPrice - a.startingPrice);
     else list.sort((a, b) => b.service.createdAt.localeCompare(a.service.createdAt));
     return list;
-  }, [allListings, categoryId, verifiedOnly, priceRange, search, sortBy]);
+  }, [allListings, categoryId, province, verifiedOnly, priceRange, search, sortBy]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, categoryId, priceRange, verifiedOnly, sortBy]);
+  }, [search, categoryId, province, priceRange, verifiedOnly, sortBy]);
 
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const resetFilters = () => {
     setSearch("");
     setCategoryId("all");
+    setProvince("all");
     setPriceRange("all");
     setVerifiedOnly(false);
     setSortBy("newest");
   };
 
-  const hasFilter = search || categoryId !== "all" || priceRange !== "all" || verifiedOnly;
+  const hasFilter = search || categoryId !== "all" || province !== "all" || priceRange !== "all" || verifiedOnly;
 
   return (
     <div className="space-y-6">
       {!compactHeader && (
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Katalog Layanan Digital</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Katalog Layanan Mahasiswa</h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Temukan layanan desain dan konten digital dari mahasiswa terverifikasi dengan paket harga tetap yang jelas.
+            Jelajahi layanan kreatif dan digital dari mahasiswa berbagai perguruan tinggi di seluruh Indonesia.
           </p>
         </div>
       )}
@@ -126,14 +142,14 @@ export function CatalogBrowser({
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
             <Input
               aria-label="Cari layanan"
-              placeholder="Cari poster, logo, menu, nama mahasiswa..."
+              placeholder="Cari layanan, keahlian, kampus, atau kota..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <Select aria-label="Filter kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="all">Semua Kategori</option>
               {categories.map((c) => (
@@ -141,6 +157,28 @@ export function CatalogBrowser({
                   {c.name}
                 </option>
               ))}
+            </Select>
+          </div>
+
+          <div className="md:col-span-2">
+            <Select aria-label="Filter provinsi" value={province} onChange={(e) => setProvince(e.target.value)}>
+              <option value="all">Semua Provinsi</option>
+              {availableProvinces.sortedPresent.length > 0 && (
+                <optgroup label="Tersedia Saat Ini">
+                  {availableProvinces.sortedPresent.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Seluruh Indonesia">
+                {availableProvinces.others.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </optgroup>
             </Select>
           </div>
 
@@ -153,13 +191,13 @@ export function CatalogBrowser({
             </Select>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <Select
               aria-label="Urutkan layanan"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "newest" | "price_asc" | "price_desc")}
             >
-              <option value="newest">Urutkan: Terbaru</option>
+              <option value="newest">Terbaru</option>
               <option value="price_asc">Harga Terendah</option>
               <option value="price_desc">Harga Tertinggi</option>
             </Select>
@@ -167,7 +205,7 @@ export function CatalogBrowser({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={verifiedOnly}
@@ -203,7 +241,7 @@ export function CatalogBrowser({
       ) : filtered.length === 0 ? (
         <EmptyState
           title="Tidak ada layanan yang cocok"
-          description="Coba ubah kata kunci pencarian atau longgarkan filter kategori dan rentang harga."
+          description="Coba ubah kata kunci pencarian atau longgarkan filter kategori, provinsi, dan rentang harga."
           action={
             <Button variant="secondary" onClick={resetFilters}>
               Reset Semua Filter

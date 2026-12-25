@@ -24,8 +24,8 @@ const faqs = [
     a: "KampusKarya tidak menampilkan rating palsu. Layanan yang belum memiliki pesanan selesai dan diulas akan menampilkan status 'Belum memiliki ulasan'.",
   },
   {
-    q: "Apakah hanya mahasiswa UIN Alauddin Makassar yang boleh bergabung?",
-    a: "Fokus pengenalan awal kami adalah lingkungan kampus UIN Alauddin Makassar dan UMKM di sekitarnya, namun platform terbuka untuk mahasiswa dan pelaku UMKM dari seluruh Indonesia.",
+    q: "Apakah mahasiswa dari semua perguruan tinggi dan UMKM dari seluruh Indonesia boleh bergabung?",
+    a: "Ya. KampusKarya terbuka untuk mahasiswa aktif dari berbagai perguruan tinggi negeri maupun swasta di seluruh Indonesia serta pelaku UMKM dari seluruh kota, kabupaten, dan provinsi di Indonesia.",
   },
   {
     q: "Apa yang terjadi jika bukti pembayaran DP simulasi ditolak oleh Admin?",

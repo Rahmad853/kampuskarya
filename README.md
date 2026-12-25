@@ -1,6 +1,6 @@
 # KampusKarya — Digital Service Marketplace untuk Mahasiswa dan UMKM (MVP)
 
-**KampusKarya** adalah aplikasi web marketplace jasa digital yang mempertemukan mahasiswa berbakat (dengan fokus pengenalan awal di lingkungan **UIN Alauddin Makassar** serta terbuka bagi seluruh Indonesia) dengan pelaku **UMKM** melalui paket harga tetap, portofolio terverifikasi, formulir brief standar, pemantauan progres pekerjaan, dan simulasi pembayaran DP.
+**KampusKarya** adalah aplikasi web marketplace jasa digital berskala nasional yang menghubungkan **mahasiswa dari berbagai perguruan tinggi di seluruh Indonesia** dengan pelaku **UMKM dari seluruh wilayah Indonesia** melalui paket harga tetap, portofolio terverifikasi, formulir brief standar, pemantauan progres pekerjaan, dan simulasi pembayaran DP.
 
 > **Catatan MVP & Mode Demo**
 > - Apabila konfigurasi Firebase belum diisi di `.env.local`, aplikasi berjalan otomatis dalam **MODE DEMO LOKAL** menggunakan data contoh fiktif yang tersimpan di `localStorage` browser dan diberi label **DEMO** secara eksplisit.

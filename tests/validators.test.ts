@@ -5,6 +5,8 @@ import {
   registerSchema,
   reviewSchema,
   servicePackageSchema,
+  studentProfileSchema,
+  umkmProfileSchema,
   validate,
 } from "../src/lib/validators";
 
@@ -106,4 +108,28 @@ test("ulasan hanya menerima rating 1 sampai 5", () => {
   assert.equal(validate(reviewSchema, { rating: 6, comment: "Bagus sekali hasilnya." }).ok, false);
   assert.equal(validate(reviewSchema, { rating: 0, comment: "Kurang sesuai." }).ok, false);
   assert.equal(validate(reviewSchema, { rating: 5, comment: "Hasil rapi dan sesuai brief." }).ok, true);
+});
+
+test("profil mahasiswa dan UMKM nasional menerima universitas, fakultas, dan provinsi dari seluruh Indonesia tanpa NIM", () => {
+  const stu = validate(studentProfileSchema, {
+    fullName: "Nadia Rahmawati",
+    university: "Universitas Brawijaya",
+    faculty: "Fakultas Ilmu Sosial dan Ilmu Politik",
+    major: "Ilmu Komunikasi",
+    city: "Malang",
+    province: "Jawa Timur",
+    bio: "Mahasiswa fokus branding dan konten digital untuk UMKM di seluruh Indonesia.",
+    skills: ["Desain Grafis", "Pembuatan Website"],
+  });
+  assert.equal(stu.ok, true);
+
+  const umkm = validate(umkmProfileSchema, {
+    businessName: "Butik Hijab Nirmala",
+    ownerName: "Dewi Anggraini",
+    businessType: "Fashion & Busana",
+    description: "UMKM busana muslimah dan hijab harian pengiriman nasional.",
+    city: "Bandung",
+    province: "Jawa Barat",
+  });
+  assert.equal(umkm.ok, true);
 });

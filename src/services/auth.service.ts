@@ -26,23 +26,41 @@ export async function getCurrentUserBundle(uid: string): Promise<AuthBundle> {
   return { user, studentProfile: null, umkmProfile: null };
 }
 
-export async function registerUser(input: {
+export interface RegisterUserInput {
   displayName: string;
   email: string;
   role: "umkm" | "student";
   password: string;
   confirmPassword: string;
-}): Promise<AppUser> {
+  // Mahasiswa
+  university?: string;
+  faculty?: string;
+  major?: string;
+  skills?: string[];
+  // UMKM
+  ownerName?: string;
+  businessName?: string;
+  businessType?: string;
+  description?: string;
+  // Lokasi nasional
+  city?: string;
+  province?: string;
+}
+
+export async function registerUser(input: RegisterUserInput): Promise<AppUser> {
   const v = validate(registerSchema, input);
   if (!v.ok) throw new Error(v.message);
 
   const uid = await authAdapter.signUp(v.data.email, v.data.password);
   const now = nowISO();
 
+  const resolvedDisplayName =
+    v.data.role === "umkm" ? (v.data.businessName?.trim() || v.data.displayName) : v.data.displayName;
+
   const userDoc: AppUser = {
     id: uid,
     email: v.data.email.toLowerCase(),
-    displayName: v.data.displayName,
+    displayName: resolvedDisplayName,
     role: v.data.role,
     status: "active",
     photoURL: null,
@@ -55,12 +73,14 @@ export async function registerUser(input: {
       id: uid,
       userId: uid,
       fullName: v.data.displayName,
-      university: "UIN Alauddin Makassar",
-      major: "",
+      university: v.data.university?.trim() ?? "",
+      faculty: v.data.faculty?.trim() ?? "",
+      major: v.data.major?.trim() ?? "",
       semester: null,
-      city: "Makassar",
+      city: v.data.city?.trim() ?? "",
+      province: v.data.province?.trim() ?? "",
       bio: "",
-      skills: [],
+      skills: v.data.skills ?? [],
       photoURL: null,
       verificationStatus: "unverified",
       verificationNote: null,
@@ -78,12 +98,13 @@ export async function registerUser(input: {
     const profile: UmkmProfile = {
       id: uid,
       userId: uid,
-      businessName: v.data.displayName,
-      ownerName: v.data.displayName,
-      businessType: "",
-      description: "",
+      businessName: v.data.businessName?.trim() || v.data.displayName,
+      ownerName: v.data.ownerName?.trim() || v.data.displayName,
+      businessType: v.data.businessType?.trim() ?? "",
+      description: v.data.description?.trim() ?? "",
       address: "",
-      city: "Makassar",
+      city: v.data.city?.trim() ?? "",
+      province: v.data.province?.trim() ?? "",
       phone: "",
       logoUrl: null,
       createdAt: now,

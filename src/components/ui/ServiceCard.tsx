@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Clock, RefreshCw } from "lucide-react";
+import { CheckCircle2, Clock, GraduationCap, MapPin, RefreshCw } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import type { ServiceListing } from "@/types";
 import { Badge } from "./Badge";
@@ -16,6 +16,7 @@ export function ServiceCard({
   const minDays = service.packages.length > 0 ? Math.min(...service.packages.map((p) => p.durationDays)) : 0;
   const maxRev = service.packages.length > 0 ? Math.max(...service.packages.map((p) => p.revisions)) : 0;
   const target = href ?? `/layanan/${service.id}`;
+  const location = [student?.city, student?.province].filter(Boolean).join(", ");
 
   return (
     <Link
@@ -55,6 +56,23 @@ export function ServiceCard({
             <span className="shrink-0 text-[11px] font-medium text-slate-400">Belum verifikasi</span>
           )}
         </div>
+
+        {(student?.university || location) && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-500">
+            {student?.university && (
+              <span className="inline-flex items-center gap-1 truncate max-w-full">
+                <GraduationCap className="h-3 w-3 shrink-0" />
+                <span className="truncate">{student.university}</span>
+              </span>
+            )}
+            {location && (
+              <span className="inline-flex items-center gap-1 truncate max-w-full">
+                <MapPin className="h-3 w-3 shrink-0" />
+                <span className="truncate">{location}</span>
+              </span>
+            )}
+          </div>
+        )}
 
         <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-navy-800">
           {service.title}

@@ -105,7 +105,11 @@ export default function AdminStudentVerificationPage() {
                     <VerificationBadge status={row.profile.verificationStatus} />
                   </div>
                   <p className="text-xs text-slate-600">
-                    {row.profile.major} — {row.profile.university}
+                    {row.profile.major}
+                    {row.profile.faculty ? ` (${row.profile.faculty})` : ""} — {row.profile.university}
+                    {row.profile.city || row.profile.province
+                      ? ` • ${[row.profile.city, row.profile.province].filter(Boolean).join(", ")}`
+                      : ""}
                   </p>
                   <p className="text-xs text-slate-500">
                     Email: {row.user?.email ?? "-"} • Diajukan: {formatDate(row.profile.verificationRequestedAt, true)}

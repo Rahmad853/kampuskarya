@@ -188,11 +188,12 @@ export default function ServiceDetailPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1">
                         <GraduationCap className="h-3.5 w-3.5" />
-                        {student.major} • {student.university}
+                        {student.major}
+                        {student.faculty ? `, ${student.faculty}` : ""} • {student.university}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
-                        {student.city}
+                        {[student.city, student.province].filter(Boolean).join(", ")}
                       </span>
                     </div>
                     <p className="mt-2.5 text-sm text-slate-600">{student.bio}</p>

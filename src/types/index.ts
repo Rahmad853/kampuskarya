@@ -43,9 +43,11 @@ export interface StudentProfile extends BaseDoc {
   userId: string;
   fullName: string;
   university: string;
+  faculty?: string;
   major: string;
   semester?: number | null;
   city: string;
+  province?: string;
   bio: string;
   skills: string[];
   photoURL?: string | null;
@@ -65,6 +67,7 @@ export interface UmkmProfile extends BaseDoc {
   description: string;
   address: string;
   city: string;
+  province?: string;
   phone: string;
   logoUrl?: string | null;
 }

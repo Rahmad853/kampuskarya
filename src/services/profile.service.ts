@@ -29,6 +29,7 @@ export async function saveUmkmProfile(
     description: v.data.description,
     address: v.data.address,
     city: v.data.city,
+    province: v.data.province,
     phone: v.data.phone,
     logoUrl: v.data.logoUrl ?? existing?.logoUrl ?? null,
     createdAt: existing?.createdAt ?? now,
@@ -57,9 +58,11 @@ export async function saveStudentProfile(
   input: {
     fullName: string;
     university: string;
+    faculty?: string;
     major: string;
     semester?: number | null;
     city: string;
+    province: string;
     bio: string;
     skills: string[];
     photoURL?: string | null;
@@ -78,9 +81,11 @@ export async function saveStudentProfile(
     userId: actor.id,
     fullName: v.data.fullName,
     university: v.data.university,
+    faculty: v.data.faculty,
     major: v.data.major,
     semester: v.data.semester ?? null,
     city: v.data.city,
+    province: v.data.province,
     bio: v.data.bio,
     skills: v.data.skills,
     photoURL: v.data.photoURL ?? existing?.photoURL ?? null,

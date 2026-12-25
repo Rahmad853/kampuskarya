@@ -133,6 +133,7 @@ export default function AdminDashboardHome() {
                       <p className="text-sm font-bold text-slate-900">{s.fullName}</p>
                       <p className="text-xs text-slate-600">
                         {s.major} • {s.university}
+                        {s.province ? ` (${s.province})` : ""}
                       </p>
                     </div>
                     <Link href="/dashboard/admin/verifikasi">

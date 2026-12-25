@@ -3,14 +3,19 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Building2, GraduationCap, UserPlus } from "lucide-react";
+import { Building2, GraduationCap, Plus, UserPlus, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { ROLE_HOME } from "@/lib/constants";
+import {
+  INDONESIA_PROVINCES,
+  ROLE_HOME,
+  SUGGESTED_SKILLS,
+  UMKM_BUSINESS_CATEGORIES,
+} from "@/lib/constants";
 import { cn, errorMessage } from "@/lib/utils";
 import { registerUser } from "@/services/auth.service";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
-import { Input } from "@/components/ui/FormControls";
+import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
 
@@ -22,21 +27,76 @@ function RegisterFormContent() {
   const toast = useToast();
 
   const [role, setRole] = useState<"umkm" | "student">(initialRole);
-  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Field Mahasiswa
+  const [fullName, setFullName] = useState("");
+  const [university, setUniversity] = useState("");
+  const [faculty, setFaculty] = useState("");
+  const [major, setMajor] = useState("");
+  const [skills, setSkills] = useState<string[]>([]);
+  const [customSkill, setCustomSkill] = useState("");
+
+  // Field UMKM
+  const [ownerName, setOwnerName] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [businessType, setBusinessType] = useState(UMKM_BUSINESS_CATEGORIES[0]);
+  const [description, setDescription] = useState("");
+
+  // Lokasi Nasional
+  const [province, setProvince] = useState("");
+  const [city, setCity] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleSkill = (sk: string) => {
+    setSkills((prev) => (prev.includes(sk) ? prev.filter((x) => x !== sk) : [...prev, sk]));
+  };
+
+  const addCustomSkill = () => {
+    const clean = customSkill.trim();
+    if (!clean) return;
+    if (!skills.includes(clean)) setSkills((prev) => [...prev, clean]);
+    setCustomSkill("");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (role === "student") {
+      if (fullName.trim().length < 3) return setError("Nama lengkap minimal 3 karakter.");
+      if (university.trim().length < 3) return setError("Asal perguruan tinggi wajib diisi.");
+      if (major.trim().length < 2) return setError("Program studi wajib diisi.");
+      if (!province) return setError("Pilih provinsi domisili Anda.");
+      if (city.trim().length < 2) return setError("Kota/kabupaten wajib diisi.");
+      if (skills.length === 0) return setError("Pilih atau tambahkan minimal 1 keahlian.");
+    } else {
+      if (ownerName.trim().length < 3) return setError("Nama pemilik/penanggung jawab minimal 3 karakter.");
+      if (businessName.trim().length < 3) return setError("Nama usaha minimal 3 karakter.");
+      if (!businessType) return setError("Pilih kategori usaha Anda.");
+      if (!province) return setError("Pilih provinsi lokasi usaha.");
+      if (city.trim().length < 2) return setError("Kota/kabupaten usaha wajib diisi.");
+      if (description.trim().length < 10) return setError("Deskripsi usaha minimal 10 karakter.");
+    }
+
     setLoading(true);
     try {
-      const created = await registerUser({ displayName, email, role, password, confirmPassword });
+      const created = await registerUser({
+        role,
+        email,
+        password,
+        confirmPassword,
+        displayName: role === "student" ? fullName : businessName,
+        ...(role === "student"
+          ? { university, faculty, major, skills, city, province }
+          : { ownerName, businessName, businessType, description, city, province }),
+      });
       await refresh();
-      toast.success("Pendaftaran berhasil! Silakan lengkapi profil Anda.");
+      toast.success("Pendaftaran berhasil! Selamat datang di KampusKarya.");
       router.push(ROLE_HOME[created.role]);
     } catch (err) {
       setError(errorMessage(err));
@@ -46,28 +106,34 @@ function RegisterFormContent() {
   };
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Daftar Akun KampusKarya</CardTitle>
-          <CardDescription>Pilih peran Anda sebagai pelaku UMKM atau mahasiswa penyedia jasa.</CardDescription>
+          <CardDescription>
+            Terbuka untuk mahasiswa dari seluruh perguruan tinggi dan UMKM dari seluruh Indonesia.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                 {error}
               </div>
             )}
 
+            {/* Pilihan Peran */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-800">
                 Daftar sebagai <span className="text-red-600">*</span>
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => setRole("umkm")}
+                  onClick={() => {
+                    setRole("umkm");
+                    setError(null);
+                  }}
                   className={cn(
                     "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
                     role === "umkm"
@@ -76,12 +142,17 @@ function RegisterFormContent() {
                   )}
                 >
                   <Building2 className="h-5 w-5 text-navy-800" />
-                  <span className="mt-2 text-sm font-bold">UMKM</span>
-                  <span className="mt-0.5 text-xs text-slate-600">Memesan jasa digital untuk usaha</span>
+                  <span className="mt-2 text-sm font-bold">UMKM (Pemesan Jasa)</span>
+                  <span className="mt-0.5 text-xs text-slate-600">
+                    Cari dan pesan layanan kreatif &amp; digital untuk bisnis Anda
+                  </span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRole("student")}
+                  onClick={() => {
+                    setRole("student");
+                    setError(null);
+                  }}
                   className={cn(
                     "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
                     role === "student"
@@ -90,46 +161,211 @@ function RegisterFormContent() {
                   )}
                 >
                   <GraduationCap className="h-5 w-5 text-navy-800" />
-                  <span className="mt-2 text-sm font-bold">Mahasiswa</span>
-                  <span className="mt-0.5 text-xs text-slate-600">Menawarkan jasa &amp; portofolio</span>
+                  <span className="mt-2 text-sm font-bold">Mahasiswa (Penyedia Jasa)</span>
+                  <span className="mt-0.5 text-xs text-slate-600">
+                    Tawarkan keahlian digital, bangun portofolio &amp; terima proyek UMKM
+                  </span>
                 </button>
               </div>
             </div>
 
-            <Input
-              label={role === "umkm" ? "Nama Usaha / UMKM" : "Nama Lengkap Mahasiswa"}
-              placeholder={role === "umkm" ? "Contoh: Kedai Kopi Nusantara" : "Contoh: Ahmad Fauzan"}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              required
-            />
+            {role === "student" ? (
+              <div className="space-y-4 border-t border-slate-100 pt-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-navy-800">Data Mahasiswa</p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Nama Lengkap"
+                    placeholder="Contoh: Ahmad Fauzan"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    required
+                  />
+                  <Input
+                    label="Asal Perguruan Tinggi"
+                    placeholder="Contoh: Universitas Gadjah Mada / ITB / Unhas"
+                    value={university}
+                    onChange={(e) => setUniversity(e.target.value)}
+                    required
+                  />
+                  <Input
+                    label="Fakultas"
+                    placeholder="Contoh: Fakultas Ilmu Komputer"
+                    value={faculty}
+                    onChange={(e) => setFaculty(e.target.value)}
+                  />
+                  <Input
+                    label="Program Studi"
+                    placeholder="Contoh: Desain Komunikasi Visual / Informatika"
+                    value={major}
+                    onChange={(e) => setMajor(e.target.value)}
+                    required
+                  />
+                  <Select label="Provinsi" value={province} onChange={(e) => setProvince(e.target.value)} required>
+                    <option value="">Pilih Provinsi</option>
+                    {INDONESIA_PROVINCES.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </Select>
+                  <Input
+                    label="Kota / Kabupaten"
+                    placeholder="Contoh: Bandung, Surabaya, Makassar"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    required
+                  />
+                </div>
 
-            <Input
-              label="Email"
-              type="email"
-              placeholder="nama@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-slate-800">
+                    Keahlian <span className="text-red-600">*</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SUGGESTED_SKILLS.slice(0, 14).map((sk) => {
+                      const active = skills.includes(sk);
+                      return (
+                        <button
+                          key={sk}
+                          type="button"
+                          onClick={() => toggleSkill(sk)}
+                          className={cn(
+                            "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                            active
+                              ? "border-navy-800 bg-navy-800 text-white"
+                              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                          )}
+                        >
+                          {sk}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {skills.filter((s) => !SUGGESTED_SKILLS.slice(0, 14).includes(s)).length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {skills
+                        .filter((s) => !SUGGESTED_SKILLS.slice(0, 14).includes(s))
+                        .map((sk) => (
+                          <span
+                            key={sk}
+                            className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-2.5 py-1 text-xs font-semibold text-navy-800"
+                          >
+                            {sk}
+                            <button type="button" onClick={() => toggleSkill(sk)} aria-label={`Hapus ${sk}`}>
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ))}
+                    </div>
+                  )}
+                  <div className="flex gap-2 pt-1 sm:max-w-sm">
+                    <Input
+                      placeholder="Tambah keahlian lain..."
+                      value={customSkill}
+                      onChange={(e) => setCustomSkill(e.target.value)}
+                    />
+                    <Button type="button" variant="secondary" size="sm" onClick={addCustomSkill}>
+                      <Plus className="h-4 w-4" />
+                      Tambah
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 border-t border-slate-100 pt-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-navy-800">Data Usaha UMKM</p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Nama Pemilik / Penanggung Jawab"
+                    placeholder="Contoh: Budi Santoso"
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    required
+                  />
+                  <Input
+                    label="Nama Usaha"
+                    placeholder="Contoh: Kedai Kopi Nusantara"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    required
+                  />
+                  <Select
+                    label="Kategori Usaha"
+                    value={businessType}
+                    onChange={(e) => setBusinessType(e.target.value)}
+                    required
+                  >
+                    {UMKM_BUSINESS_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select label="Provinsi" value={province} onChange={(e) => setProvince(e.target.value)} required>
+                    <option value="">Pilih Provinsi</option>
+                    {INDONESIA_PROVINCES.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </Select>
+                  <div className="sm:col-span-2">
+                    <Input
+                      label="Kota / Kabupaten"
+                      placeholder="Contoh: Semarang, Yogyakarta, Medan, Makassar"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <Textarea
+                  label="Deskripsi Singkat Usaha"
+                  placeholder="Ceritakan produk/jasa usaha Anda serta kebutuhan promosi digital yang sedang dicari..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                  required
+                />
+              </div>
+            )}
 
-            <Input
-              label="Kata Sandi"
-              type="password"
-              placeholder="Minimal 8 karakter"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-
-            <Input
-              label="Konfirmasi Kata Sandi"
-              type="password"
-              placeholder="Ulangi kata sandi"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+            {/* Kredensial Akun */}
+            <div className="space-y-4 border-t border-slate-100 pt-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-navy-800">Akun Login</p>
+              <Input
+                label="Email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="nama@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Input
+                  label="Kata Sandi"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Minimal 8 karakter"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Konfirmasi Kata Sandi"
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Ulangi kata sandi"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
 
             <Button type="submit" className="w-full" size="lg" loading={loading}>
               <UserPlus className="h-4 w-4" />

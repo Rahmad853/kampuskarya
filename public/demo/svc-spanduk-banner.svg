@@ -26,7 +26,7 @@
   <circle cx="910" cy="390" r="95" fill="#183578" stroke="#93C5FD" stroke-width="6"/>
   <circle cx="910" cy="390" r="52" fill="#0F2557" stroke="#E2E8F0" stroke-width="6"/>
   <path d="M870 398 Q890 378 910 398 T950 398" fill="none" stroke="#93C5FD" stroke-width="6" stroke-linecap="round"/>
-  <text x="200" y="581" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#E2E8F0">Jl. Samata Raya No. 12 • Buka Setiap Hari 07.00 - 21.00 • (CONTOH MOCKUP DEMO)</text>
+  <text x="200" y="581" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#E2E8F0">Jl. Merdeka Raya No. 12 • Buka Setiap Hari 07.00 - 21.00 • (CONTOH MOCKUP DEMO)</text>
   <!-- Footer label -->
   <text x="600" y="700" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#475569">Mockup Desain Spanduk &amp; Banner UMKM — KampusKarya (DEMO)</text>
 </svg>

@@ -14,9 +14,9 @@ export function PublicFooter() {
               <span className="text-base font-extrabold text-navy-900">KampusKarya</span>
             </div>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
-              Marketplace jasa digital yang mempertemukan mahasiswa berbakat di lingkungan UIN Alauddin Makassar dan
-              seluruh Indonesia dengan pelaku UMKM melalui paket harga tetap, brief terstruktur, dan pemantauan kerja
-              transparan.
+              KampusKarya adalah marketplace jasa digital yang menghubungkan mahasiswa dari berbagai perguruan tinggi
+              di Indonesia dengan pelaku UMKM di seluruh daerah melalui paket harga tetap, brief terstruktur, dan
+              pemantauan kerja yang transparan.
             </p>
             <p className="mt-3 text-xs text-slate-500">
               Versi MVP — Pembayaran DP pada versi ini bersifat simulasi untuk pengujian alur kerja.
@@ -72,7 +72,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} KampusKarya. Lingkungan UIN Alauddin Makassar &amp; UMKM Indonesia.</p>
+          <p>&copy; {new Date().getFullYear()} KampusKarya. Marketplace Jasa Digital Mahasiswa &amp; UMKM Indonesia.</p>
           <p>MVP Digital Service Marketplace</p>
         </div>
       </div>

@@ -7,6 +7,8 @@ import { computeRatingMapByField, computeRatingSummary } from "./helpers";
 export interface CatalogFilters {
   search?: string;
   categoryId?: string;
+  province?: string;
+  city?: string;
   minPrice?: number;
   maxPrice?: number;
   verifiedOnly?: boolean;
@@ -50,6 +52,13 @@ export async function listPublicServices(filters?: CatalogFilters): Promise<Serv
   if (filters?.categoryId && filters.categoryId !== "all") {
     listings = listings.filter((l) => l.service.categoryId === filters.categoryId);
   }
+  if (filters?.province && filters.province !== "all") {
+    listings = listings.filter((l) => l.student?.province === filters.province);
+  }
+  if (filters?.city?.trim()) {
+    const cityQ = filters.city.trim().toLowerCase();
+    listings = listings.filter((l) => (l.student?.city.toLowerCase().includes(cityQ) ?? false));
+  }
   if (filters?.verifiedOnly) {
     listings = listings.filter((l) => l.student?.verificationStatus === "verified");
   }
@@ -67,6 +76,10 @@ export async function listPublicServices(filters?: CatalogFilters): Promise<Serv
         l.service.description.toLowerCase().includes(q) ||
         l.service.tags.some((t) => t.toLowerCase().includes(q)) ||
         (l.student?.fullName.toLowerCase().includes(q) ?? false) ||
+        (l.student?.university.toLowerCase().includes(q) ?? false) ||
+        (l.student?.city.toLowerCase().includes(q) ?? false) ||
+        (l.student?.province?.toLowerCase().includes(q) ?? false) ||
+        (l.student?.skills.some((sk) => sk.toLowerCase().includes(q)) ?? false) ||
         (l.category?.name.toLowerCase().includes(q) ?? false),
     );
   }

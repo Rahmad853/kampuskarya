@@ -36,6 +36,17 @@ export const registerSchema = z
     }),
     password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(100, "Kata sandi terlalu panjang."),
     confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi."),
+    // Field profil nasional opsional di level schema dasar (divalidasi sesuai role pada form registrasi)
+    university: z.string().trim().max(120).optional(),
+    faculty: z.string().trim().max(120).optional(),
+    major: z.string().trim().max(120).optional(),
+    skills: z.array(z.string().trim().min(1)).max(15).optional(),
+    ownerName: z.string().trim().max(80).optional(),
+    businessName: z.string().trim().max(100).optional(),
+    businessType: z.string().trim().max(80).optional(),
+    description: z.string().trim().max(1000).optional(),
+    city: z.string().trim().max(80).optional(),
+    province: z.string().trim().max(80).optional(),
   })
   .refine((d) => d.password === d.confirmPassword, {
     path: ["confirmPassword"],
@@ -61,20 +72,23 @@ export const changePasswordSchema = z
 export const umkmProfileSchema = z.object({
   businessName: z.string().trim().min(3, "Nama usaha minimal 3 karakter.").max(100),
   ownerName: z.string().trim().min(3, "Nama pemilik minimal 3 karakter.").max(80),
-  businessType: z.string().trim().min(2, "Bidang usaha wajib diisi.").max(80),
+  businessType: z.string().trim().min(2, "Kategori usaha wajib diisi.").max(80),
   description: z.string().trim().min(10, "Deskripsi usaha minimal 10 karakter.").max(1000),
-  address: z.string().trim().min(5, "Alamat usaha minimal 5 karakter.").max(250),
+  address: z.string().trim().max(250).default(""),
   city: z.string().trim().min(2, "Kota/Kabupaten wajib diisi.").max(80),
-  phone: z.string().trim().min(8, "Nomor kontak/WhatsApp minimal 8 digit.").max(25),
+  province: z.string().trim().min(2, "Provinsi wajib diisi.").max(80),
+  phone: z.string().trim().max(25).default(""),
   logoUrl: z.string().nullable().optional(),
 });
 
 export const studentProfileSchema = z.object({
   fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter.").max(80),
-  university: z.string().trim().min(3, "Nama perguruan tinggi wajib diisi.").max(120),
+  university: z.string().trim().min(3, "Asal perguruan tinggi wajib diisi.").max(120),
+  faculty: z.string().trim().max(120).default(""),
   major: z.string().trim().min(2, "Program studi wajib diisi.").max(120),
   semester: z.coerce.number().int().min(1, "Semester minimal 1.").max(14, "Semester maksimal 14.").nullable().optional(),
-  city: z.string().trim().min(2, "Kota domisili wajib diisi.").max(80),
+  city: z.string().trim().min(2, "Kota/Kabupaten domisili wajib diisi.").max(80),
+  province: z.string().trim().min(2, "Provinsi wajib diisi.").max(80),
   bio: z.string().trim().min(15, "Bio singkat minimal 15 karakter.").max(1000),
   skills: z.array(z.string().trim().min(1)).min(1, "Pilih atau tambahkan minimal 1 keahlian.").max(15),
   photoURL: z.string().nullable().optional(),

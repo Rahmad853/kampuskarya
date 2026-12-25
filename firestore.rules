@@ -21,8 +21,9 @@ rules_version = '2';
 // 2. student_profiles/{uid} (publicly readable; contains no email/phone/KTM/NIM)
 //    - id: string (== uid, immutable), userId: string (== uid, immutable)
 //    - fullName: string (1..120), university: string (0..150)
-//    - major: string (0..150), semester: int|null (1..20)
-//    - city: string (0..100), bio: string (0..2000), skills: list (<= 30)
+//    - faculty: string|null (optional, 0..150), major: string (0..150), semester: int|null (1..20)
+//    - city: string (0..100), province: string|null (optional, 0..100)
+//    - bio: string (0..2000), skills: list (<= 30)
 //    - photoURL: string|null (<= 2048)
 //    - verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected'
 //    - verificationNote: string|null (<= 1000), verificationRequestedAt: ISODate|null
@@ -33,8 +34,8 @@ rules_version = '2';
 //    - id: string (== uid, immutable), userId: string (== uid, immutable)
 //    - businessName: string (1..150), ownerName: string (1..120)
 //    - businessType: string (0..100), description: string (0..2000)
-//    - address: string (0..500), city: string (0..100), phone: string (0..30)
-//    - logoUrl: string|null (<= 2048)
+//    - address: string (0..500), city: string (0..100), province: string|null (optional, 0..100)
+//    - phone: string (0..30), logoUrl: string|null (<= 2048)
 //    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
 //
 // 4. categories/{id} (publicly readable; admin-only writes)
@@ -233,8 +234,8 @@ service cloud.firestore {
 
     function isValidStudentProfile(data, uid) {
       return hasOnlyAllowedFields([
-               'id', 'userId', 'fullName', 'university', 'major',
-               'semester', 'city', 'bio', 'skills', 'photoURL',
+               'id', 'userId', 'fullName', 'university', 'faculty', 'major',
+               'semester', 'city', 'province', 'bio', 'skills', 'photoURL',
                'verificationStatus', 'verificationNote', 'verificationRequestedAt',
                'verifiedAt', 'verifiedBy', 'createdAt', 'updatedAt', 'isDemo'
              ]) &&
@@ -246,10 +247,12 @@ service cloud.firestore {
              data.userId == uid &&
              isNonEmptyString(data.fullName, 120) &&
              isStringMax(data.university, 150) &&
+             isOptionalStringMax(data, 'faculty', 150) &&
              isStringMax(data.major, 150) &&
              (!('semester' in data) || data.semester == null ||
               (data.semester is int && data.semester >= 1 && data.semester <= 20)) &&
              isStringMax(data.city, 100) &&
+             isOptionalStringMax(data, 'province', 100) &&
              isStringMax(data.bio, 2000) &&
              isValidList(data.skills, 30) &&
              isOptionalStringMax(data, 'photoURL', 2048) &&
@@ -266,7 +269,7 @@ service cloud.firestore {
     function isValidUmkmProfile(data, uid) {
       return hasOnlyAllowedFields([
                'id', 'userId', 'businessName', 'ownerName', 'businessType',
-               'description', 'address', 'city', 'phone', 'logoUrl',
+               'description', 'address', 'city', 'province', 'phone', 'logoUrl',
                'createdAt', 'updatedAt', 'isDemo'
              ]) &&
              hasRequiredFields([
@@ -281,6 +284,7 @@ service cloud.firestore {
              isStringMax(data.description, 2000) &&
              isStringMax(data.address, 500) &&
              isStringMax(data.city, 100) &&
+             isOptionalStringMax(data, 'province', 100) &&
              isStringMax(data.phone, 30) &&
              isOptionalStringMax(data, 'logoUrl', 2048) &&
              isValidISODate(data.createdAt) &&

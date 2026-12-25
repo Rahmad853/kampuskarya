@@ -9,13 +9,14 @@ export default function TentangPage() {
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-wider text-navy-800">Tentang KampusKarya</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          Menghubungkan Talenta Digital Mahasiswa dengan Kebutuhan Nyata UMKM
+          Kolaborasi Mahasiswa dan UMKM Indonesia dalam Satu Platform Digital
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600">
-          KampusKarya lahir dari lingkungan kampus <strong>UIN Alauddin Makassar</strong> dan UMKM di sekitarnya,
-          dengan visi melayani kolaborasi mahasiswa dan pelaku UMKM di seluruh Indonesia. Kami hadir untuk menjawab
-          kesenjangan antara biaya layanan kreatif yang sering kali tidak terjangkau UMKM dan kebutuhan mahasiswa akan
-          pengalaman proyek nyata.
+          KampusKarya adalah platform marketplace jasa digital berskala nasional yang menghubungkan{" "}
+          <strong>mahasiswa dari berbagai perguruan tinggi di seluruh Indonesia</strong> dengan{" "}
+          <strong>pelaku UMKM dari berbagai kota dan provinsi</strong>. Kami menjembatani kebutuhan UMKM akan layanan
+          kreatif dan digital yang terjangkau dengan peluang proyek nyata bagi mahasiswa untuk membangun portofolio
+          profesional.
         </p>
       </div>
 
