@@ -122,9 +122,8 @@ export default function StudentProfilePage() {
           <form onSubmit={handleSave} className="space-y-4">
             <FileUpload
               label="Foto Profil (Opsional)"
-              helper="JPG/PNG maks. 5 MB"
-              folder={`users/${user?.id ?? "student"}/avatar`}
-              accept="image/*"
+              helper="JPG, PNG, atau WebP (maks. 2 MB)"
+              purpose="student_avatar"
               value={photoFiles}
               onChange={setPhotoFiles}
             />
@@ -278,9 +277,8 @@ export default function StudentProfilePage() {
             <>
               <FileUpload
                 label="Unggah Foto KTM / Bukti Mahasiswa Aktif"
-                helper="Simpan profil di atas terlebih dahulu sebelum mengajukan verifikasi."
-                folder={`users/${user?.id ?? "student"}/ktm`}
-                accept="image/*,.pdf"
+                helper="JPG, PNG, WebP, atau PDF (maks. 4,5 MB). Disimpan privat — hanya Anda & Admin yang berhak melihat."
+                purpose="student_ktm"
                 value={ktmFiles}
                 onChange={setKtmFiles}
               />

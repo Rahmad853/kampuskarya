@@ -251,9 +251,8 @@ function NewOrderBriefForm() {
 
               <FileUpload
                 label="Referensi Gambar (Opsional)"
-                helper="Unggah contoh gaya desain atau foto produk (maks. 5 file, 5 MB/file)"
-                folder={`users/${user?.id ?? "umkm"}/references`}
-                accept="image/*,.pdf"
+                helper="Unggah contoh gaya desain atau foto produk JPG/PNG/WebP/PDF (maks. 5 file, 4,5 MB/file, privat)"
+                purpose="order_brief_reference"
                 multiple
                 value={references}
                 onChange={setReferences}

@@ -197,9 +197,8 @@ export default function StudentPortfolioPage() {
           <Textarea label="Deskripsi Karya" value={description} onChange={(e) => setDescription(e.target.value)} required />
           <FileUpload
             label="Gambar Portofolio"
-            helper="Unggah 1–6 gambar (JPG/PNG)"
-            folder={`users/${user?.id ?? "student"}/portfolio`}
-            accept="image/*"
+            helper="Unggah 1–6 gambar JPG, PNG, atau WebP (maks. 4,5 MB/file)"
+            purpose="portfolio_media"
             multiple
             maxFiles={6}
             value={images}

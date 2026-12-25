@@ -299,9 +299,9 @@ export default function UmkmOrderDetailPage() {
 
               <FileUpload
                 label="Unggah Gambar Bukti Simulasi"
-                helper="Gunakan gambar struk contoh / tangkapan layar simulasi (JPG/PNG/PDF, maks. 5 MB)"
-                folder={`orders/${order.id}/payment-proof`}
-                accept="image/*,.pdf"
+                helper="Gunakan gambar struk contoh / tangkapan layar simulasi JPG, PNG, WebP, atau PDF (maks. 4,5 MB, tersimpan privat)"
+                purpose="order_payment_proof"
+                orderId={order.id}
                 value={proofFiles}
                 onChange={setProofFiles}
               />
@@ -443,8 +443,9 @@ export default function UmkmOrderDetailPage() {
           />
           <FileUpload
             label="Lampiran Pendukung (Opsional)"
-            folder={`orders/${order.id}/revisions`}
-            accept="image/*,.pdf"
+            helper="JPG, PNG, WebP, atau PDF (maks. 4,5 MB, tersimpan privat)"
+            purpose="order_revision"
+            orderId={order.id}
             multiple
             value={revFiles}
             onChange={setRevFiles}

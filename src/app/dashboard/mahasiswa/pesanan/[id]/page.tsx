@@ -211,9 +211,9 @@ export default function StudentOrderDetailPage() {
             <form onSubmit={handleUploadDeliverable} className="space-y-4">
               <FileUpload
                 label="File Hasil Pekerjaan"
-                helper="Unggah gambar, PDF, atau ZIP hasil desain (maks. 5 MB/file)"
-                folder={`orders/${order.id}/deliverables`}
-                accept="image/*,.pdf,.zip"
+                helper="Unggah JPG, PNG, WebP, PDF, atau ZIP hasil desain (maks. 4,5 MB/file, tersimpan privat)"
+                purpose="order_deliverable"
+                orderId={order.id}
                 multiple
                 value={delFiles}
                 onChange={setDelFiles}

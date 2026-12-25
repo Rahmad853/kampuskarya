@@ -21,10 +21,12 @@ export function validate<T>(schema: z.ZodType<T>, input: unknown): ValidationRes
 }
 
 export const attachmentSchema = z.object({
+  id: z.string().trim().max(128).optional(),
   name: z.string().trim().min(1, "Nama file wajib diisi."),
   url: z.string().trim().min(1, "URL file tidak valid."),
   contentType: z.string().optional(),
   size: z.number().optional(),
+  visibility: z.enum(["public", "private"]).optional(),
 });
 
 export const registerSchema = z

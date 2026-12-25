@@ -1,4 +1,5 @@
 import type { CollectionName } from "@/lib/collections";
+import type { UploadPurpose } from "@/lib/upload-policy";
 import type { Attachment } from "@/types";
 
 export type WhereOp = "==" | "!=" | "in" | "array-contains";
@@ -31,13 +32,19 @@ export interface AuthAdapter {
   signOut(): Promise<void>;
   onAuthChange(cb: (uid: string | null) => void): () => void;
   currentUid(): string | null;
+  getIdToken(): Promise<string | null>;
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
 }
 
+export interface UploadRequestOptions {
+  purpose: UploadPurpose;
+  orderId?: string;
+}
+
 export interface StorageAdapter {
-  /** path tanpa nama file, mis. `users/{uid}/portfolio`. */
-  upload(folder: string, file: File): Promise<Attachment>;
+  /** Mengunggah file berdasarkan purpose tervalidasi; folder ditentukan penuh di server. */
+  upload(options: UploadRequestOptions, file: File): Promise<Attachment>;
 }
 
 export interface Backend {

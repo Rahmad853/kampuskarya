@@ -12,6 +12,7 @@ import { Badge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle, PageHeader } from "@/components/ui/Card";
 import { SimulationNotice } from "@/components/ui/Notices";
+import { PrivateFileLink } from "@/components/ui/PrivateFileView";
 import { ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { DataTable, type Column } from "@/components/ui/Table";
 
@@ -93,15 +94,15 @@ export default function UmkmPaymentSimulationPage() {
       header: "Bukti",
       className: "text-right",
       render: (p) => (
-        <a
-          href={p.proof.url}
-          target="_blank"
-          rel="noreferrer"
+        <PrivateFileLink
+          url={p.proof.url}
+          fileName={p.proof.name}
+          orderId={p.orderId}
           className="inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           Lihat
-        </a>
+        </PrivateFileLink>
       ),
     },
   ];

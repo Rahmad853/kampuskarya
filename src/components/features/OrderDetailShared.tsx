@@ -1,12 +1,14 @@
 "use client";
 
-import { Download, ExternalLink, FileText, History, Image as ImageIcon, RefreshCw } from "lucide-react";
+import { Download, ExternalLink, FileText, History, Image as ImageIcon, Lock, RefreshCw } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { ACTOR_LABEL, ORDER_STATUS_META } from "@/lib/order-status";
 import { PAYMENT_METHOD_LABEL } from "@/lib/constants";
 import { formatDate, formatRupiah } from "@/lib/utils";
 import type { OrderFullDetail } from "@/services/order.service";
 import { Badge, OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { PrivateFileLink, PrivateImage } from "@/components/ui/PrivateFileView";
 
 export function OrderBriefCard({ detail }: { detail: OrderFullDetail }) {
   const { brief, order } = detail;
@@ -76,16 +78,16 @@ export function OrderBriefCard({ detail }: { detail: OrderFullDetail }) {
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Lampiran Referensi</p>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {brief.references.map((ref, idx) => (
-                <a
+                <PrivateFileLink
                   key={idx}
-                  href={ref.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs font-medium text-slate-800 hover:border-navy-300"
+                  url={ref.url}
+                  fileName={ref.name}
+                  orderId={order.id}
+                  className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left text-xs font-medium text-slate-800 hover:border-navy-300"
                 >
                   <ImageIcon className="h-4 w-4 shrink-0 text-navy-700" />
                   <span className="truncate">{ref.name}</span>
-                </a>
+                </PrivateFileLink>
               ))}
             </div>
           </div>
@@ -117,18 +119,23 @@ export function OrderDeliverablesCard({ detail }: { detail: OrderFullDetail }) {
                   {d.files.map((f, idx) => {
                     const isImg =
                       f.contentType?.startsWith("image/") ||
-                      /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name) ||
+                      /\.(png|jpe?g|webp)$/i.test(f.name) ||
                       f.url.startsWith("data:image/");
                     return (
-                      <a
+                      <PrivateFileLink
                         key={idx}
-                        href={f.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2.5 hover:border-navy-300"
+                        url={f.url}
+                        fileName={f.name}
+                        orderId={detail.order.id}
+                        className="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-navy-300"
                       >
                         {isImg ? (
-                          <img src={f.url} alt={f.name} className="h-12 w-12 rounded object-cover border border-slate-200" />
+                          <PrivateImage
+                            src={f.url}
+                            alt={f.name}
+                            orderId={detail.order.id}
+                            className="h-12 w-12 rounded object-cover border border-slate-200"
+                          />
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded bg-slate-100 text-slate-500">
                             <Download className="h-4 w-4" />
@@ -138,7 +145,7 @@ export function OrderDeliverablesCard({ detail }: { detail: OrderFullDetail }) {
                           <p className="truncate text-xs font-semibold text-slate-900">{f.name}</p>
                           <p className="text-[11px] font-medium text-navy-700">Buka / Unduh</p>
                         </div>
-                      </a>
+                      </PrivateFileLink>
                     );
                   })}
                 </div>
@@ -177,6 +184,22 @@ export function OrderRevisionsCard({ detail }: { detail: OrderFullDetail }) {
                   <span className="text-xs text-slate-500">{formatDate(rev.createdAt, true)}</span>
                 </div>
                 <p className="mt-2 text-sm text-slate-700">{rev.note}</p>
+                {rev.attachments.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {rev.attachments.map((att, idx) => (
+                      <PrivateFileLink
+                        key={idx}
+                        url={att.url}
+                        fileName={att.name}
+                        orderId={detail.order.id}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-navy-700 hover:border-navy-300"
+                      >
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        <span className="max-w-[180px] truncate">{att.name}</span>
+                      </PrivateFileLink>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -187,6 +210,9 @@ export function OrderRevisionsCard({ detail }: { detail: OrderFullDetail }) {
 }
 
 export function OrderPaymentsCard({ detail }: { detail: OrderFullDetail }) {
+  const { user } = useAuth();
+  const canViewProof = Boolean(user && (user.role === "admin" || user.id === detail.order.umkmId));
+
   return (
     <Card>
       <CardHeader>
@@ -215,15 +241,22 @@ export function OrderPaymentsCard({ detail }: { detail: OrderFullDetail }) {
                     Catatan Admin ({p.reviewedByName ?? "Admin"}): {p.reviewNote}
                   </p>
                 )}
-                <a
-                  href={p.proof.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Lihat Bukti ({p.proof.name})
-                </a>
+                {canViewProof ? (
+                  <PrivateFileLink
+                    url={p.proof.url}
+                    fileName={p.proof.name}
+                    orderId={detail.order.id}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Lihat Bukti ({p.proof.name})
+                  </PrivateFileLink>
+                ) : (
+                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                    <Lock className="h-3 w-3" />
+                    Bukti pembayaran dilindungi (hanya UMKM pemesan &amp; Admin).
+                  </p>
+                )}
               </div>
             ))}
           </div>

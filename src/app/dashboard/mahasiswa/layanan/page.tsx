@@ -317,9 +317,8 @@ export default function StudentServicesPage() {
 
           <FileUpload
             label="Thumbnail Layanan"
-            helper="Unggah gambar utama layanan (rasio 4:3 disarankan)"
-            folder={`users/${user?.id ?? "student"}/services`}
-            accept="image/*"
+            helper="Unggah gambar utama layanan JPG/PNG/WebP (maks. 4,5 MB, rasio 4:3 disarankan)"
+            purpose="service_media"
             value={thumbFiles}
             onChange={setThumbFiles}
           />

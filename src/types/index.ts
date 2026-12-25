@@ -19,10 +19,28 @@ export interface BaseDoc {
 }
 
 export interface Attachment {
+  id?: string;
   name: string;
   url: string;
   contentType?: string;
   size?: number;
+  visibility?: "public" | "private";
+}
+
+export interface PrivateFileMetadata {
+  id: string;
+  purpose: "student_ktm" | "order_brief_reference" | "order_payment_proof" | "order_deliverable" | "order_revision";
+  visibility: "private";
+  storageProvider: "vercel_blob_private";
+  blobPathname: string;
+  ownerId: string;
+  ownerRole: Role;
+  orderId: string | null;
+  originalName: string;
+  contentType: string;
+  size: number;
+  sha256: string;
+  createdAt: ISODate;
 }
 
 /* ---------- users ---------- */

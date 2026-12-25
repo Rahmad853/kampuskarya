@@ -239,6 +239,9 @@ const demoAuth: AuthAdapter = {
   currentUid() {
     return loadAuth().session;
   },
+  async getIdToken() {
+    return null;
+  },
   async changePassword(currentPassword, newPassword) {
     const state = loadAuth();
     const entry = Object.entries(state.accounts).find(([, a]) => a.uid === state.session);
@@ -285,13 +288,22 @@ async function compressImage(file: File, maxSize = 1100, quality = 0.78): Promis
 }
 
 const demoStorage: StorageAdapter = {
-  async upload(_folder, file): Promise<Attachment> {
+  async upload(options, file): Promise<Attachment> {
     requireSession();
     const isImage = file.type.startsWith("image/");
+    if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+      throw new Error("Format SVG tidak diizinkan demi keamanan. Gunakan JPG, PNG, atau WebP.");
+    }
     if (!isImage && file.size > 1.5 * 1024 * 1024)
       throw new Error("Di mode DEMO, file non-gambar maksimal 1,5 MB karena disimpan di browser.");
     const url = isImage ? await compressImage(file) : await fileToDataURL(file);
-    return { name: file.name, url, contentType: isImage ? "image/jpeg" : file.type, size: file.size };
+    return {
+      name: file.name,
+      url,
+      contentType: isImage ? "image/jpeg" : file.type,
+      size: file.size,
+      visibility: options.purpose.startsWith("order_") || options.purpose === "student_ktm" ? "private" : "public",
+    };
   },
 };
 

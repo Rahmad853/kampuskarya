@@ -81,9 +81,8 @@ export default function UmkmProfilePage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <FileUpload
               label="Logo Usaha (Opsional)"
-              helper="Format JPG/PNG, maks. 5 MB"
-              folder={`users/${user?.id ?? "umkm"}/logo`}
-              accept="image/*"
+              helper="JPG, PNG, atau WebP (maks. 2 MB)"
+              purpose="umkm_logo"
               value={logoFiles}
               onChange={setLogoFiles}
             />

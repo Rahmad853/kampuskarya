@@ -1,42 +1,211 @@
 rules_version = '2';
 
+// =============================================================================
+// KampusKarya — Firebase Storage Security Rules
+// Prinsip:
+// - Pemisahan tegas antara aset publik (avatar, logo, layanan, portofolio)
+//   dan dokumen privat (KTM mahasiswa, brief, bukti DP simulasi, hasil kerja, revisi).
+// - Verifikasi peran & status akun aktif via Firestore (`users/{uid}`).
+// - Verifikasi kepemilikan pesanan via Firestore (`orders/{orderId}`).
+// - Menolak SVG/HTML/skrip aktif, file kosong, dan ukuran melebihi batas.
+// - Default deny untuk seluruh path lainnya.
+// =============================================================================
+
 service firebase.storage {
   match /b/{bucket}/o {
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isValidSize() {
-      return request.resource.size <= 5 * 1024 * 1024;
+    function userDoc(uid) {
+      return firestore.get(/databases/(default)/documents/users/$(uid));
     }
 
-    function isSafeContentType() {
-      return request.resource.contentType.matches('image/(jpeg|png|webp|gif|svg\\+xml)')
-        || request.resource.contentType == 'application/pdf'
-        || request.resource.contentType == 'application/zip'
-        || request.resource.contentType == 'application/x-zip-compressed';
+    function userExists(uid) {
+      return firestore.exists(/databases/(default)/documents/users/$(uid));
     }
 
-    // Aset publik pengguna (foto profil, logo, thumbnail layanan, portofolio)
+    function isActiveUser() {
+      return isSignedIn()
+        && userExists(request.auth.uid)
+        && userDoc(request.auth.uid).data.status == 'active';
+    }
+
+    function hasRole(role) {
+      return isActiveUser() && userDoc(request.auth.uid).data.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isVerifiedStudent() {
+      return hasRole('student')
+        && firestore.exists(/databases/(default)/documents/student_profiles/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/student_profiles/$(request.auth.uid)).data.verificationStatus == 'verified';
+    }
+
+    function orderExists(orderId) {
+      return firestore.exists(/databases/(default)/documents/orders/$(orderId));
+    }
+
+    function orderDoc(orderId) {
+      return firestore.get(/databases/(default)/documents/orders/$(orderId));
+    }
+
+    function isOrderUmkm(orderId) {
+      return hasRole('umkm')
+        && orderExists(orderId)
+        && orderDoc(orderId).data.umkmId == request.auth.uid;
+    }
+
+    function isOrderStudent(orderId) {
+      return hasRole('student')
+        && orderExists(orderId)
+        && orderDoc(orderId).data.studentId == request.auth.uid;
+    }
+
+    function isOrderParticipant(orderId) {
+      return isActiveUser()
+        && orderExists(orderId)
+        && (
+          orderDoc(orderId).data.umkmId == request.auth.uid ||
+          orderDoc(orderId).data.studentId == request.auth.uid
+        );
+    }
+
+    function isValidSize(maxMb) {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= maxMb * 1024 * 1024;
+    }
+
+    // Menolak SVG & konten aktif demi mencegah Stored XSS
+    function isSafeImage() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+
+    function isSafeDocumentOrImage() {
+      return isSafeImage() || request.resource.contentType == 'application/pdf';
+    }
+
+    function isSafeDeliverable() {
+      return isSafeDocumentOrImage()
+        || request.resource.contentType in ['application/zip', 'application/x-zip-compressed'];
+    }
+
+    // =========================================================================
+    // A. FILE PUBLIK — Foto profil, logo UMKM, thumbnail layanan, portofolio
+    // =========================================================================
+
+    match /public/users/{uid}/avatar/{fileName} {
+      allow read: if true;
+      allow write: if hasRole('student') && request.auth.uid == uid && isValidSize(2) && isSafeImage();
+    }
+
+    match /public/users/{uid}/logo/{fileName} {
+      allow read: if true;
+      allow write: if hasRole('umkm') && request.auth.uid == uid && isValidSize(2) && isSafeImage();
+    }
+
+    match /public/users/{uid}/services/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedStudent() && request.auth.uid == uid && isValidSize(4.5) && isSafeImage();
+    }
+
+    match /public/users/{uid}/portfolio/{fileName} {
+      allow read: if true;
+      allow write: if hasRole('student') && request.auth.uid == uid && isValidSize(4.5) && isSafeImage();
+    }
+
+    // Kompatibilitas baca aset publik lama pada struktur users/{uid}/{publicFolder}
     match /users/{uid}/{folder}/{fileName} {
-      allow read: if folder in ['avatar', 'logo', 'services', 'portfolio']
-        || (isSignedIn() && request.auth.uid == uid);
-      allow write: if isSignedIn()
+      allow read: if folder in ['avatar', 'logo', 'services', 'portfolio'];
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // B. FILE PRIVAT — KTM Mahasiswa (hanya pemilik & Admin)
+    // =========================================================================
+
+    match /private/users/{uid}/ktm/{fileName} {
+      allow read: if (isActiveUser() && request.auth.uid == uid) || isAdmin();
+      allow write: if hasRole('student')
         && request.auth.uid == uid
-        && isValidSize()
-        && isSafeContentType();
+        && isValidSize(4.5)
+        && isSafeDocumentOrImage();
     }
 
-    // File terkait pesanan (bukti DP simulasi, deliverable, revisi)
+    match /users/{uid}/ktm/{fileName} {
+      allow read: if (isActiveUser() && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Lampiran brief sementara milik UMKM (sebelum/selama pesanan dibuat)
+    match /private/users/{uid}/brief-references/{fileName} {
+      allow read: if (isActiveUser() && request.auth.uid == uid) || isAdmin();
+      allow write: if hasRole('umkm')
+        && request.auth.uid == uid
+        && isValidSize(4.5)
+        && isSafeDocumentOrImage();
+    }
+
+    // =========================================================================
+    // C. FILE PRIVAT — Dokumen Pesanan (berdasarkan kepemilikan orders/{orderId})
+    // =========================================================================
+
+    // Bukti pembayaran DP simulasi: hanya UMKM pemilik pesanan & Admin
+    match /private/orders/{orderId}/payment-proof/{fileName} {
+      allow read: if isOrderUmkm(orderId) || isAdmin();
+      allow write: if isOrderUmkm(orderId)
+        && orderDoc(orderId).data.status == 'waiting_dp_proof'
+        && isValidSize(4.5)
+        && isSafeDocumentOrImage();
+    }
+
+    // Hasil pekerjaan mahasiswa: peserta pesanan (UMKM & Mahasiswa terkait) & Admin;
+    // hanya Mahasiswa ditugaskan yang boleh menulis saat in_progress / revision_requested
+    match /private/orders/{orderId}/deliverables/{fileName} {
+      allow read: if isOrderParticipant(orderId) || isAdmin();
+      allow write: if isOrderStudent(orderId)
+        && orderDoc(orderId).data.status in ['in_progress', 'revision_requested']
+        && isValidSize(4.5)
+        && isSafeDeliverable();
+    }
+
+    // Lampiran permintaan revisi UMKM: peserta pesanan & Admin;
+    // hanya UMKM pemilik pesanan saat submitted_for_review dan kuota revisi masih ada
+    match /private/orders/{orderId}/revisions/{fileName} {
+      allow read: if isOrderParticipant(orderId) || isAdmin();
+      allow write: if isOrderUmkm(orderId)
+        && orderDoc(orderId).data.status == 'submitted_for_review'
+        && orderDoc(orderId).data.revisionsUsed < orderDoc(orderId).data.revisionLimit
+        && isValidSize(4.5)
+        && isSafeDocumentOrImage();
+    }
+
+    // Lampiran brief terikat pesanan: peserta pesanan & Admin
+    match /private/orders/{orderId}/brief-references/{fileName} {
+      allow read: if isOrderParticipant(orderId) || isAdmin();
+      allow write: if isOrderUmkm(orderId)
+        && isValidSize(4.5)
+        && isSafeDocumentOrImage();
+    }
+
+    // Kompatibilitas baca terproteksi untuk path orders lama (TANPA allow read bebas)
+    match /orders/{orderId}/payment-proof/{fileName} {
+      allow read: if isOrderUmkm(orderId) || isAdmin();
+      allow write: if false;
+    }
     match /orders/{orderId}/{folder}/{fileName} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn()
-        && folder in ['payment-proof', 'deliverables', 'revisions']
-        && isValidSize()
-        && isSafeContentType();
+      allow read: if folder in ['deliverables', 'revisions', 'brief-references']
+        && (isOrderParticipant(orderId) || isAdmin());
+      allow write: if false;
     }
 
-    // Default deny
+    // =========================================================================
+    // DEFAULT DENY
+    // =========================================================================
     match /{allPaths=**} {
       allow read, write: if false;
     }

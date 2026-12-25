@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, PageHeader } from "@/components/ui/Card";
 import { Select, Textarea } from "@/components/ui/FormControls";
 import { Modal } from "@/components/ui/Modal";
+import { PrivateFileLink, PrivateImage } from "@/components/ui/PrivateFileView";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
 
@@ -118,15 +119,14 @@ export default function AdminStudentVerificationPage() {
                     <p className="text-xs text-slate-700">Catatan: {row.profile.verificationNote}</p>
                   )}
                   {row.user?.studentCardUrl && (
-                    <a
-                      href={row.user.studentCardUrl}
-                      target="_blank"
-                      rel="noreferrer"
+                    <PrivateFileLink
+                      url={row.user.studentCardUrl}
+                      fileName={`ktm-${row.profile.fullName}.png`}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Lihat Foto KTM
-                    </a>
+                    </PrivateFileLink>
                   )}
                 </div>
 
@@ -154,7 +154,7 @@ export default function AdminStudentVerificationPage() {
       >
         <form onSubmit={handleConfirm} className="space-y-4">
           {selected?.user?.studentCardUrl && (
-            <img
+            <PrivateImage
               src={selected.user.studentCardUrl}
               alt="KTM Mahasiswa"
               className="max-h-56 w-full rounded-lg border border-slate-200 object-contain bg-slate-50"

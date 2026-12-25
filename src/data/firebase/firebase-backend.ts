@@ -27,7 +27,6 @@ import {
   writeBatch,
   type Firestore,
 } from "firebase/firestore";
-import { getDownloadURL, getStorage, ref, uploadBytes, type FirebaseStorage } from "firebase/storage";
 import { firebaseConfig } from "@/lib/env";
 import type { Attachment } from "@/types";
 import type { AuthAdapter, Backend, Repository, StorageAdapter } from "../types";
@@ -35,14 +34,12 @@ import type { AuthAdapter, Backend, Repository, StorageAdapter } from "../types"
 let app: FirebaseApp;
 let db: Firestore;
 let auth: Auth;
-let storage: FirebaseStorage;
 
 function init() {
   if (app) return;
   app = getApps()[0] ?? initializeApp(firebaseConfig);
   db = initializeFirestore(app, { ignoreUndefinedProperties: true });
   auth = getAuth(app);
-  storage = getStorage(app);
 }
 
 function clean(data: object): Record<string, unknown> {
@@ -113,6 +110,11 @@ const firebaseAuth: AuthAdapter = {
     init();
     return auth.currentUser?.uid ?? null;
   },
+  async getIdToken() {
+    init();
+    if (!auth.currentUser) return null;
+    return auth.currentUser.getIdToken();
+  },
   async changePassword(currentPassword, newPassword) {
     init();
     const user = auth.currentUser;
@@ -127,17 +129,20 @@ const firebaseAuth: AuthAdapter = {
 };
 
 const firebaseStorage: StorageAdapter = {
-  async upload(folder, file): Promise<Attachment> {
+  async upload(options, file): Promise<Attachment> {
     init();
     const idToken = await auth.currentUser?.getIdToken();
     if (!idToken) {
       throw new Error("Silakan login terlebih dahulu sebelum mengunggah file.");
     }
 
-    // Prioritaskan Vercel Blob (/api/upload) bila tersedia (gratis tanpa perlu Blaze di Firebase)
     const form = new FormData();
     form.append("file", file);
-    form.append("folder", folder);
+    form.append("purpose", options.purpose);
+    if (options.orderId) {
+      form.append("orderId", options.orderId);
+    }
+
     const res = await fetch("/api/upload", {
       method: "POST",
       headers: { Authorization: `Bearer ${idToken}` },
@@ -148,17 +153,9 @@ const firebaseStorage: StorageAdapter = {
       return (await res.json()) as Attachment;
     }
 
-    // Fallback ke Firebase Storage jika /api/upload belum dikonfigurasi (503)
-    if (res.status === 503) {
-      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
-      const r = ref(storage, `${folder}/${Date.now()}-${safe}`);
-      await uploadBytes(r, file, { contentType: file.type || "application/octet-stream" });
-      const url = await getDownloadURL(r);
-      return { name: file.name, url, contentType: file.type, size: file.size };
-    }
-
-    const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(errJson?.error ?? "Gagal mengunggah file.");
+    // PENTING: Jangan pernah fallback ke penyimpanan publik ketika private storage / server auth gagal.
+    const errJson = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+    throw new Error(errJson?.error ?? "Gagal mengunggah file. Periksa format, hak akses, atau konfigurasi server.");
   },
 };
 

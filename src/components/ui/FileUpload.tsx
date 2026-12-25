@@ -1,18 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Loader2, Trash2, Upload } from "lucide-react";
+import { FileText, Loader2, Lock, Trash2, Upload } from "lucide-react";
 import { storage } from "@/data";
-import { MAX_UPLOAD_MB } from "@/lib/constants";
+import { isPrivatePurpose, UPLOAD_POLICY, type UploadPurpose } from "@/lib/upload-policy";
 import { errorMessage } from "@/lib/utils";
 import type { Attachment } from "@/types";
 import { Button } from "./Button";
+import { PrivateFileLink, PrivateImage } from "./PrivateFileView";
 
 export function FileUpload({
   label,
   helper,
-  folder,
-  accept = "image/*,.pdf,.zip",
+  purpose,
+  orderId,
   multiple = false,
   maxFiles = 5,
   value,
@@ -20,8 +21,8 @@ export function FileUpload({
 }: {
   label?: string;
   helper?: string;
-  folder: string;
-  accept?: string;
+  purpose: UploadPurpose;
+  orderId?: string;
   multiple?: boolean;
   maxFiles?: number;
   value: Attachment[];
@@ -30,6 +31,10 @@ export function FileUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const rule = UPLOAD_POLICY[purpose];
+  const isPrivate = isPrivatePurpose(purpose);
+  const maxMbLabel = (rule.maxBytes / (1024 * 1024)).toFixed(1).replace(".0", "");
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -45,8 +50,16 @@ export function FileUpload({
     }
 
     for (const f of incoming) {
-      if (f.size > MAX_UPLOAD_MB * 1024 * 1024) {
-        setError(`Ukuran file "${f.name}" melebihi batas ${MAX_UPLOAD_MB} MB.`);
+      if (f.size <= 0) {
+        setError(`File "${f.name}" kosong dan tidak dapat diunggah.`);
+        return;
+      }
+      if (f.size > rule.maxBytes) {
+        setError(`Ukuran file "${f.name}" melebihi batas ${maxMbLabel} MB.`);
+        return;
+      }
+      if (f.type === "image/svg+xml" || /\.svg$/i.test(f.name)) {
+        setError("Format SVG tidak diizinkan demi keamanan. Gunakan JPG, PNG, atau WebP.");
         return;
       }
     }
@@ -55,7 +68,7 @@ export function FileUpload({
     try {
       const uploaded: Attachment[] = [];
       for (const f of incoming) {
-        uploaded.push(await storage.upload(folder, f));
+        uploaded.push(await storage.upload({ purpose, orderId }, f));
       }
       onChange(multiple ? [...value, ...uploaded] : uploaded);
     } catch (err) {
@@ -72,12 +85,22 @@ export function FileUpload({
 
   return (
     <div className="space-y-2">
-      {label && <label className="block text-sm font-medium text-slate-800">{label}</label>}
+      {label && (
+        <label className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+          <span>{label}</span>
+          {isPrivate && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+              <Lock className="h-2.5 w-2.5" />
+              Privat
+            </span>
+          )}
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <input
           ref={inputRef}
           type="file"
-          accept={accept}
+          accept={rule.accept}
           multiple={multiple}
           className="hidden"
           onChange={(e) => void handleFiles(e.target.files)}
@@ -91,7 +114,7 @@ export function FileUpload({
           {!uploading && <Upload className="h-4 w-4" />}
           {uploading ? "Mengunggah..." : multiple ? "Pilih File" : value.length > 0 ? "Ganti File" : "Unggah File"}
         </Button>
-        {helper && <span className="text-xs text-slate-500">{helper}</span>}
+        <span className="text-xs text-slate-500">{helper ?? rule.helperLabel}</span>
       </div>
 
       {error && <p className="text-xs font-medium text-red-700">{error}</p>}
@@ -101,15 +124,20 @@ export function FileUpload({
           {value.map((att, idx) => {
             const isImg =
               att.contentType?.startsWith("image/") ||
-              /\.(png|jpe?g|webp|gif|svg)$/i.test(att.name) ||
+              /\.(png|jpe?g|webp)$/i.test(att.name) ||
               att.url.startsWith("data:image/");
             return (
               <div
-                key={`${att.name}-${idx}`}
+                key={`${att.id ?? att.name}-${idx}`}
                 className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2"
               >
                 {isImg ? (
-                  <img src={att.url} alt={att.name} className="h-12 w-12 rounded object-cover border border-slate-200 bg-white" />
+                  <PrivateImage
+                    src={att.url}
+                    alt={att.name}
+                    orderId={orderId}
+                    className="h-12 w-12 rounded object-cover border border-slate-200 bg-white"
+                  />
                 ) : (
                   <div className="flex h-12 w-12 items-center justify-center rounded border border-slate-200 bg-white text-slate-500">
                     <FileText className="h-5 w-5" />
@@ -117,14 +145,14 @@ export function FileUpload({
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium text-slate-800">{att.name}</p>
-                  <a
-                    href={att.url}
-                    target="_blank"
-                    rel="noreferrer"
+                  <PrivateFileLink
+                    url={att.url}
+                    fileName={att.name}
+                    orderId={orderId}
                     className="text-xs font-medium text-navy-700 hover:underline"
                   >
                     Lihat file
-                  </a>
+                  </PrivateFileLink>
                 </div>
                 <button
                   type="button"

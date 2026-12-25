@@ -4,7 +4,7 @@ rules_version = '2';
 // KampusKarya MVP — Cloud Firestore Security Rules (Prototype)
 // =============================================================================
 //
-// Assumed Data Model (15 Collections):
+// Assumed Data Model (16 Collections):
 // All documents use `id`, `createdAt`, `updatedAt` (ISO 8601 strings) and an
 // optional `isDemo` boolean.
 //
@@ -74,6 +74,15 @@ rules_version = '2';
 // 13. reviews/{orderId} (publicly readable; UMKM creates once order is completed; admin moderates)
 // 14. notifications/{id} (recipient & admin read/update/delete; active user creates)
 // 15. admin_logs/{id} (immutable; admin read & create only)
+// 16. private_files/{fileId} (server-only via Firebase Admin SDK; client read/write denied)
+//    - id: string (== fileId)
+//    - purpose: 'student_ktm' | 'order_brief_reference' | 'order_payment_proof' |
+//      'order_deliverable' | 'order_revision'
+//    - visibility: 'private', storageProvider: 'vercel_blob_private'
+//    - blobPathname: string (private Vercel Blob pathname; never exposed to clients)
+//    - ownerId: string, ownerRole: 'umkm' | 'student' | 'admin', orderId: string|null
+//    - originalName: string, contentType: string (verified MIME), size: number
+//    - sha256: string, createdAt: ISODate
 // =============================================================================
 
 service cloud.firestore {
@@ -1028,6 +1037,18 @@ service cloud.firestore {
                        request.resource.data.adminId == request.auth.uid;
 
       allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 16. private_files/{fileId}
+    // =========================================================================
+    // Server-only metadata collection accessed exclusively by Firebase Admin SDK
+    // in `/api/upload` and `/api/files/[id]` (private Vercel Blob pathname
+    // mappings, ownerId, orderId, sha256, and verified MIME metadata).
+    // All direct client reads and writes are explicitly denied so clients can
+    // never enumerate documents, read raw private blob pathnames, or forge metadata.
+    match /private_files/{fileId} {
+      allow read, write: if false;
     }
 
     // =========================================================================

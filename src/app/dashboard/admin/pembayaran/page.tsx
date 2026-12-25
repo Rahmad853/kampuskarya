@@ -13,6 +13,7 @@ import { Card, CardContent, PageHeader } from "@/components/ui/Card";
 import { Select, Textarea } from "@/components/ui/FormControls";
 import { Modal } from "@/components/ui/Modal";
 import { SimulationNotice } from "@/components/ui/Notices";
+import { PrivateFileLink, PrivateImage } from "@/components/ui/PrivateFileView";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
 
@@ -104,13 +105,14 @@ export default function AdminPaymentVerificationPage() {
             <Card key={p.id}>
               <CardContent className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
                 <div className="flex items-start gap-4">
-                  <a href={p.proof.url} target="_blank" rel="noreferrer" className="shrink-0">
-                    <img
+                  <PrivateFileLink url={p.proof.url} fileName={p.proof.name} orderId={p.orderId} className="shrink-0">
+                    <PrivateImage
                       src={p.proof.url}
                       alt={p.proof.name}
+                      orderId={p.orderId}
                       className="h-20 w-28 rounded-lg border border-slate-200 object-cover bg-slate-50"
                     />
-                  </a>
+                  </PrivateFileLink>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-slate-900">{p.orderCode}</span>
@@ -129,15 +131,15 @@ export default function AdminPaymentVerificationPage() {
                         Verifikasi oleh {p.reviewedByName ?? "Admin"} ({formatDate(p.reviewedAt, true)}): {p.reviewNote}
                       </p>
                     )}
-                    <a
-                      href={p.proof.url}
-                      target="_blank"
-                      rel="noreferrer"
+                    <PrivateFileLink
+                      url={p.proof.url}
+                      fileName={p.proof.name}
+                      orderId={p.orderId}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Buka Bukti Ukuran Penuh
-                    </a>
+                    </PrivateFileLink>
                   </div>
                 </div>
 
@@ -167,9 +169,10 @@ export default function AdminPaymentVerificationPage() {
       >
         <form onSubmit={handleConfirm} className="space-y-4">
           {selected && (
-            <img
+            <PrivateImage
               src={selected.proof.url}
               alt="Bukti DP Simulasi"
+              orderId={selected.orderId}
               className="max-h-56 w-full rounded-lg border border-slate-200 object-contain bg-slate-50"
             />
           )}

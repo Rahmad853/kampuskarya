@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Upload } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { IS_DEMO } from "@/lib/env";
 import { errorMessage } from "@/lib/utils";
 import { listOrdersForStudent, uploadDeliverable } from "@/services/order.service";
 import type { Attachment, Order } from "@/types";
@@ -100,9 +101,9 @@ function StudentUploadContent() {
 
               <FileUpload
                 label="File Hasil Pekerjaan"
-                helper="Format JPG, PNG, PDF, atau ZIP (maks. 5 MB/file)"
-                folder={`orders/${orderId}/deliverables`}
-                accept="image/*,.pdf,.zip"
+                helper="Format JPG, PNG, WebP, PDF, atau ZIP (maks. 4,5 MB/file, tersimpan privat)"
+                purpose="order_deliverable"
+                orderId={orderId}
                 multiple
                 value={files}
                 onChange={setFiles}
@@ -121,18 +122,20 @@ function StudentUploadContent() {
                   <Upload className="h-4 w-4" />
                   Kirim Hasil Pekerjaan
                 </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setFiles([
-                      { name: "contoh-hasil-karya.jpg", url: "/demo/svc-katalog-digital.jpg", contentType: "image/jpeg" },
-                    ])
-                  }
-                >
-                  Pakai File Contoh (DEMO)
-                </Button>
+                {IS_DEMO && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setFiles([
+                        { name: "contoh-hasil-karya.jpg", url: "/demo/svc-katalog-digital.jpg", contentType: "image/jpeg" },
+                      ])
+                    }
+                  >
+                    Pakai File Contoh (DEMO)
+                  </Button>
+                )}
               </div>
             </form>
           </CardContent>
