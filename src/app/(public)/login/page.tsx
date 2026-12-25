@@ -34,6 +34,15 @@ function LoginFormContent() {
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
 
+  const resolveRedirectTarget = (role: keyof typeof ROLE_HOME): string => {
+    const home = ROLE_HOME[role];
+    if (!nextUrl || !nextUrl.startsWith("/") || nextUrl.startsWith("//")) return home;
+    if (nextUrl.startsWith("/dashboard/") && nextUrl !== home && !nextUrl.startsWith(`${home}/`)) {
+      return home;
+    }
+    return nextUrl;
+  };
+
   const doLogin = async (loginEmail: string, loginPass: string) => {
     setError(null);
     setLoading(true);
@@ -41,7 +50,7 @@ function LoginFormContent() {
       const logged = await loginUser({ email: loginEmail, password: loginPass });
       await refresh();
       toast.success(`Selamat datang, ${logged.displayName}!`);
-      router.push(nextUrl && nextUrl.startsWith("/") ? nextUrl : ROLE_HOME[logged.role]);
+      router.push(resolveRedirectTarget(logged.role));
     } catch (err) {
       setError(errorMessage(err));
     } finally {

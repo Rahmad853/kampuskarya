@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, CreditCard, RefreshCw, Star, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { PAYMENT_METHOD_LABEL, SIMULATED_PAYMENT_ACCOUNTS } from "@/lib/constants";
+import { ORDER_PAYMENT_STATUS_LABEL, PAYMENT_METHOD_LABEL, SIMULATED_PAYMENT_ACCOUNTS } from "@/lib/constants";
 import { ORDER_STATUS_META } from "@/lib/order-status";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import {
@@ -235,7 +235,7 @@ export default function UmkmOrderDetailPage() {
         <Card className="p-3.5">
           <p className="text-[11px] font-medium text-slate-500">DP Simulasi ({order.dpPercent}%)</p>
           <p className="mt-1 text-base font-bold text-navy-800">{formatRupiah(order.dpAmount)}</p>
-          <p className="text-[11px] text-slate-500">Status: {order.paymentStatus}</p>
+          <p className="text-[11px] text-slate-500">Status: {ORDER_PAYMENT_STATUS_LABEL[order.paymentStatus]}</p>
         </Card>
         <Card className="p-3.5">
           <p className="text-[11px] font-medium text-slate-500">Kuota Revisi</p>

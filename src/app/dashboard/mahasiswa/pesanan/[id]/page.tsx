@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Check, Upload, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { ORDER_PAYMENT_STATUS_LABEL } from "@/lib/constants";
+import { IS_DEMO } from "@/lib/env";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { acceptOrder, getOrderDetail, rejectOrder, uploadDeliverable, type OrderFullDetail } from "@/services/order.service";
 import type { Attachment } from "@/types";
@@ -169,7 +171,7 @@ export default function StudentOrderDetailPage() {
         <Card className="p-3.5">
           <p className="text-[11px] text-slate-500">DP Simulasi</p>
           <p className="mt-1 text-base font-bold text-navy-800">{formatRupiah(order.dpAmount)}</p>
-          <p className="text-[11px] text-slate-500">Status: {order.paymentStatus}</p>
+          <p className="text-[11px] text-slate-500">Status: {ORDER_PAYMENT_STATUS_LABEL[order.paymentStatus]}</p>
         </Card>
         <Card className="p-3.5">
           <p className="text-[11px] text-slate-500">Revisi Terpakai</p>
@@ -229,18 +231,20 @@ export default function StudentOrderDetailPage() {
                   <Upload className="h-4 w-4" />
                   Kirim Hasil untuk Review UMKM
                 </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setDelFiles([
-                      { name: "contoh-hasil-desain.jpg", url: "/demo/svc-poster-kopi.jpg", contentType: "image/jpeg" },
-                    ])
-                  }
-                >
-                  Pakai File Contoh (DEMO)
-                </Button>
+                {IS_DEMO && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setDelFiles([
+                        { name: "contoh-hasil-desain.jpg", url: "/demo/svc-poster-kopi.jpg", contentType: "image/jpeg" },
+                      ])
+                    }
+                  >
+                    Pakai File Contoh (DEMO)
+                  </Button>
+                )}
               </div>
             </form>
           </CardContent>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Save, ShieldCheck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { INDONESIA_PROVINCES, SUGGESTED_SKILLS } from "@/lib/constants";
+import { IS_DEMO } from "@/lib/env";
 import { errorMessage } from "@/lib/utils";
 import { saveStudentProfile, submitStudentVerification } from "@/services/profile.service";
 import type { Attachment } from "@/types";
@@ -293,15 +294,17 @@ export default function StudentProfilePage() {
                     ? "Menunggu Verifikasi Admin"
                     : "Ajukan Verifikasi Mahasiswa"}
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setKtmFiles([{ name: "contoh-ktm-demo.svg", url: "/demo/ktm-simulasi.svg", contentType: "image/svg+xml" }])
-                  }
-                >
-                  Pakai Contoh KTM (DEMO)
-                </Button>
+                {IS_DEMO && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setKtmFiles([{ name: "contoh-ktm-demo.svg", url: "/demo/ktm-simulasi.svg", contentType: "image/svg+xml" }])
+                    }
+                  >
+                    Pakai Contoh KTM (DEMO)
+                  </Button>
+                )}
               </div>
             </>
           )}

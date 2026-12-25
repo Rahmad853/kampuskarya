@@ -1,4 +1,4 @@
-import type { PaymentMethod, PaymentSimulationStatus, Role, VerificationStatus } from "@/types";
+import type { PaymentMethod, PaymentSimulationStatus, PaymentStatus, Role, VerificationStatus } from "@/types";
 import type { BadgeTone } from "./order-status";
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -24,6 +24,13 @@ export const PAYMENT_STATUS_META: Record<PaymentSimulationStatus, { label: strin
   pending: { label: "Menunggu Verifikasi", tone: "warning" },
   approved: { label: "Disetujui", tone: "success" },
   rejected: { label: "Ditolak", tone: "danger" },
+};
+
+export const ORDER_PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
+  none: "Belum Dibayar",
+  pending: "Menunggu Verifikasi",
+  approved: "Disetujui",
+  rejected: "Ditolak",
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
