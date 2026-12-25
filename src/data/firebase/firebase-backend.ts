@@ -129,11 +129,36 @@ const firebaseAuth: AuthAdapter = {
 const firebaseStorage: StorageAdapter = {
   async upload(folder, file): Promise<Attachment> {
     init();
-    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
-    const r = ref(storage, `${folder}/${Date.now()}-${safe}`);
-    await uploadBytes(r, file, { contentType: file.type || "application/octet-stream" });
-    const url = await getDownloadURL(r);
-    return { name: file.name, url, contentType: file.type, size: file.size };
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) {
+      throw new Error("Silakan login terlebih dahulu sebelum mengunggah file.");
+    }
+
+    // Prioritaskan Vercel Blob (/api/upload) bila tersedia (gratis tanpa perlu Blaze di Firebase)
+    const form = new FormData();
+    form.append("file", file);
+    form.append("folder", folder);
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${idToken}` },
+      body: form,
+    });
+
+    if (res.ok) {
+      return (await res.json()) as Attachment;
+    }
+
+    // Fallback ke Firebase Storage jika /api/upload belum dikonfigurasi (503)
+    if (res.status === 503) {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+      const r = ref(storage, `${folder}/${Date.now()}-${safe}`);
+      await uploadBytes(r, file, { contentType: file.type || "application/octet-stream" });
+      const url = await getDownloadURL(r);
+      return { name: file.name, url, contentType: file.type, size: file.size };
+    }
+
+    const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(errJson?.error ?? "Gagal mengunggah file.");
   },
 };
 
