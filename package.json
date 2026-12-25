@@ -1,0 +1,33 @@
+{
+  "name": "kampuskarya",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KampusKarya — Digital Service Marketplace untuk Mahasiswa dan UMKM (MVP)",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "seed:firebase": "tsx scripts/seed-firebase.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "firebase": "^13.5.1",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "firebase-admin": "^14.7.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,1029 @@
+rules_version = '2';
+
+// =============================================================================
+// KampusKarya MVP — Cloud Firestore Security Rules (Prototype)
+// =============================================================================
+//
+// Assumed Data Model (15 Collections):
+// All documents use `id`, `createdAt`, `updatedAt` (ISO 8601 strings) and an
+// optional `isDemo` boolean.
+//
+// 1. users/{uid}
+//    - id: string (== uid, immutable)
+//    - email: string (valid email, immutable, <= 254)
+//    - displayName: string (1..120)
+//    - role: 'umkm' | 'student' | 'admin' (immutable; create allows 'umkm'|'student' only)
+//    - status: 'active' | 'suspended' (create: 'active'; admin-updatable)
+//    - photoURL: string|null (optional, <= 2048)
+//    - studentCardUrl: string|null (optional, <= 2048; PII — owner & admin only)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 2. student_profiles/{uid} (publicly readable; contains no email/phone/KTM)
+//    - id: string (== uid, immutable), userId: string (== uid, immutable)
+//    - fullName: string (1..120), nim: string (0..50), university: string (0..150)
+//    - faculty: string (0..150), major: string (0..150), semester: int|null (1..20)
+//    - city: string (0..100), bio: string (0..2000), skills: list (<= 30)
+//    - photoURL: string|null (<= 2048)
+//    - verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected'
+//    - verificationNote: string|null (<= 1000), verificationRequestedAt: ISODate|null
+//    - verifiedAt: ISODate|null, verifiedBy: string|null (<= 128)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 3. umkm_profiles/{uid} (private PII: phone, address — owner & admin only)
+//    - id: string (== uid, immutable), userId: string (== uid, immutable)
+//    - businessName: string (1..150), ownerName: string (1..120)
+//    - businessType: string (0..100), description: string (0..2000)
+//    - address: string (0..500), city: string (0..100), phone: string (0..30)
+//    - logoUrl: string|null (<= 2048)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 4. categories/{id} (publicly readable; admin-only writes)
+//    - id: string (== id, immutable), name: string (1..100), slug: string (1..100)
+//    - description: string (0..500), isActive: bool, sortOrder: int (0..10000)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 5. services/{id} (publicly readable)
+//    - id: string (== id, immutable), studentId: string (immutable)
+//    - categoryId: string (1..128), title: string (1..150), description: string (1..5000)
+//    - thumbnailUrl: string (1..2048), galleryUrls: list (<= 10)
+//    - packages: list (1..3), tags: list (<= 15)
+//    - status: 'active' | 'inactive' | 'suspended'
+//    - moderationNote: string|null (<= 1000)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 6. portfolios/{id} (publicly readable)
+//    - id: string (== id, immutable), studentId: string (immutable)
+//    - categoryId: string (1..128), title: string (1..150), description: string (1..3000)
+//    - imageUrls: list (<= 10), projectYear: int|null (1990..2100)
+//    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
+//
+// 7. orders/{orderId} (participants & admin only)
+//    - Immutable: id, code, umkmId, studentId, serviceId, categoryId, serviceTitle,
+//      studentName, umkmName, packageSnapshot, totalPrice, dpPercent, dpAmount,
+//      revisionLimit, deadline, createdAt
+//    - Mutable via state machine: status, paymentStatus, revisionsUsed,
+//      deliverableCount, reviewed, lastStatusNote, acceptedAt, startedAt,
+//      completedAt, cancelledAt, updatedAt
+//
+// 8. order_briefs/{orderId} (immutable after creation; participants & admin read)
+// 9. order_status_history/{id} (immutable audit trail; participants & admin read)
+// 10. payment_simulations/{id} (UMKM creates pending simulation; admin verifies)
+// 11. deliverables/{id} (immutable after creation by student)
+// 12. revisions/{id} (UMKM creates open; student resolves open -> resolved)
+// 13. reviews/{orderId} (publicly readable; UMKM creates once order is completed; admin moderates)
+// 14. notifications/{id} (recipient & admin read/update/delete; active user creates)
+// 15. admin_logs/{id} (immutable; admin read & create only)
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Core Auth & RBAC Helpers
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function getUser(uid) {
+      return get(userPath(uid));
+    }
+
+    function isActiveUser() {
+      return isSignedIn() &&
+             exists(userPath(request.auth.uid)) &&
+             getUser(request.auth.uid).data.status == 'active';
+    }
+
+    function hasRole(role) {
+      return isActiveUser() &&
+             getUser(request.auth.uid).data.role == role;
+    }
+
+    // Supports atomic registration writeBatch creating users/{uid} alongside profile
+    function hasRoleAfter(role) {
+      return isSignedIn() &&
+             existsAfter(userPath(request.auth.uid)) &&
+             getAfter(userPath(request.auth.uid)).data.status == 'active' &&
+             getAfter(userPath(request.auth.uid)).data.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isParticipant(data) {
+      return isActiveUser() &&
+             (data.umkmId == request.auth.uid || data.studentId == request.auth.uid);
+    }
+
+    // =========================================================================
+    // Generic Schema & Field Validation Helpers
+    // =========================================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isStringMax(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptionalStringMax(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 254 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidISODate(val) {
+      return val is string &&
+             val.size() >= 10 &&
+             val.size() <= 40 &&
+             val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isOptionalISODate(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidISODate(data[field]);
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    function isValidOrderStatus(status) {
+      return status in [
+        'pending_acceptance',
+        'accepted',
+        'rejected',
+        'waiting_dp_proof',
+        'payment_verification',
+        'in_progress',
+        'submitted_for_review',
+        'revision_requested',
+        'completed',
+        'cancelled'
+      ];
+    }
+
+    function isTerminalOrderStatus(status) {
+      return status in ['completed', 'rejected', 'cancelled'];
+    }
+
+    // =========================================================================
+    // Domain Validators (Used in BOTH create and update)
+    // =========================================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+               'id', 'email', 'displayName', 'role', 'status',
+               'photoURL', 'studentCardUrl', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields(['id', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
+             data.id == uid &&
+             isValidEmail(data.email) &&
+             isNonEmptyString(data.displayName, 120) &&
+             data.role in ['umkm', 'student', 'admin'] &&
+             data.status in ['active', 'suspended'] &&
+             isOptionalStringMax(data, 'photoURL', 2048) &&
+             isOptionalStringMax(data, 'studentCardUrl', 2048) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidStudentProfile(data, uid) {
+      return hasOnlyAllowedFields([
+               'id', 'userId', 'fullName', 'nim', 'university', 'faculty', 'major',
+               'semester', 'city', 'bio', 'skills', 'photoURL',
+               'verificationStatus', 'verificationNote', 'verificationRequestedAt',
+               'verifiedAt', 'verifiedBy', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'userId', 'fullName', 'nim', 'university', 'faculty', 'major',
+               'city', 'bio', 'skills', 'verificationStatus', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == uid &&
+             data.userId == uid &&
+             isNonEmptyString(data.fullName, 120) &&
+             isStringMax(data.nim, 50) &&
+             isStringMax(data.university, 150) &&
+             isStringMax(data.faculty, 150) &&
+             isStringMax(data.major, 150) &&
+             (!('semester' in data) || data.semester == null ||
+              (data.semester is int && data.semester >= 1 && data.semester <= 20)) &&
+             isStringMax(data.city, 100) &&
+             isStringMax(data.bio, 2000) &&
+             isValidList(data.skills, 30) &&
+             isOptionalStringMax(data, 'photoURL', 2048) &&
+             data.verificationStatus in ['unverified', 'pending', 'verified', 'rejected'] &&
+             isOptionalStringMax(data, 'verificationNote', 1000) &&
+             isOptionalISODate(data, 'verificationRequestedAt') &&
+             isOptionalISODate(data, 'verifiedAt') &&
+             isOptionalStringMax(data, 'verifiedBy', 128) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidUmkmProfile(data, uid) {
+      return hasOnlyAllowedFields([
+               'id', 'userId', 'businessName', 'ownerName', 'businessType',
+               'description', 'address', 'city', 'phone', 'logoUrl',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'userId', 'businessName', 'ownerName', 'businessType',
+               'description', 'address', 'city', 'phone', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == uid &&
+             data.userId == uid &&
+             isNonEmptyString(data.businessName, 150) &&
+             isNonEmptyString(data.ownerName, 120) &&
+             isStringMax(data.businessType, 100) &&
+             isStringMax(data.description, 2000) &&
+             isStringMax(data.address, 500) &&
+             isStringMax(data.city, 100) &&
+             isStringMax(data.phone, 30) &&
+             isOptionalStringMax(data, 'logoUrl', 2048) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidCategory(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'name', 'slug', 'description', 'isActive', 'sortOrder',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'name', 'slug', 'description', 'isActive', 'sortOrder',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.name, 100) &&
+             isNonEmptyString(data.slug, 100) &&
+             isStringMax(data.description, 500) &&
+             data.isActive is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidService(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'studentId', 'categoryId', 'title', 'description',
+               'thumbnailUrl', 'galleryUrls', 'packages', 'tags', 'status',
+               'moderationNote', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'studentId', 'categoryId', 'title', 'description',
+               'thumbnailUrl', 'galleryUrls', 'packages', 'tags', 'status',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.studentId, 128) &&
+             isNonEmptyString(data.categoryId, 128) &&
+             isNonEmptyString(data.title, 150) &&
+             isNonEmptyString(data.description, 5000) &&
+             isNonEmptyString(data.thumbnailUrl, 2048) &&
+             isValidList(data.galleryUrls, 10) &&
+             data.packages is list && data.packages.size() >= 1 && data.packages.size() <= 3 &&
+             isValidList(data.tags, 15) &&
+             data.status in ['active', 'inactive', 'suspended'] &&
+             isOptionalStringMax(data, 'moderationNote', 1000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidPortfolio(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'studentId', 'categoryId', 'title', 'description',
+               'imageUrls', 'projectYear', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'studentId', 'categoryId', 'title', 'description',
+               'imageUrls', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.studentId, 128) &&
+             isNonEmptyString(data.categoryId, 128) &&
+             isNonEmptyString(data.title, 150) &&
+             isNonEmptyString(data.description, 3000) &&
+             isValidList(data.imageUrls, 10) &&
+             (!('projectYear' in data) || data.projectYear == null ||
+              (data.projectYear is int && data.projectYear >= 1990 && data.projectYear <= 2100)) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidOrder(data, orderId) {
+      return hasOnlyAllowedFields([
+               'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
+               'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
+               'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit', 'revisionsUsed',
+               'deadline', 'status', 'paymentStatus', 'deliverableCount', 'reviewed',
+               'lastStatusNote', 'acceptedAt', 'startedAt', 'completedAt', 'cancelledAt',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
+               'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
+               'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit', 'revisionsUsed',
+               'deadline', 'status', 'paymentStatus', 'deliverableCount', 'reviewed',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.id == orderId &&
+             isNonEmptyString(data.code, 40) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             isNonEmptyString(data.serviceId, 128) &&
+             isNonEmptyString(data.categoryId, 128) &&
+             isNonEmptyString(data.serviceTitle, 150) &&
+             isNonEmptyString(data.studentName, 120) &&
+             isNonEmptyString(data.umkmName, 150) &&
+             data.packageSnapshot is map &&
+             data.totalPrice is number && data.totalPrice > 0 && data.totalPrice <= 1000000000 &&
+             data.dpPercent is number && data.dpPercent >= 30 && data.dpPercent <= 100 &&
+             data.dpAmount is number && data.dpAmount >= 0 && data.dpAmount <= data.totalPrice &&
+             data.revisionLimit is int && data.revisionLimit >= 0 && data.revisionLimit <= 5 &&
+             data.revisionsUsed is int && data.revisionsUsed >= 0 && data.revisionsUsed <= data.revisionLimit &&
+             isValidISODate(data.deadline) &&
+             isValidOrderStatus(data.status) &&
+             data.paymentStatus in ['none', 'pending', 'approved', 'rejected'] &&
+             data.deliverableCount is int && data.deliverableCount >= 0 && data.deliverableCount <= 100 &&
+             data.reviewed is bool &&
+             isOptionalStringMax(data, 'lastStatusNote', 1000) &&
+             isOptionalISODate(data, 'acceptedAt') &&
+             isOptionalISODate(data, 'startedAt') &&
+             isOptionalISODate(data, 'completedAt') &&
+             isOptionalISODate(data, 'cancelledAt') &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidStudentOrderUpdate() {
+      let prev = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(prev).affectedKeys();
+      return hasRole('student') &&
+             prev.studentId == request.auth.uid &&
+             (
+               // Accept order: pending_acceptance -> waiting_dp_proof
+               (prev.status == 'pending_acceptance' &&
+                next.status == 'waiting_dp_proof' &&
+                changed.hasOnly(['status', 'acceptedAt', 'lastStatusNote', 'updatedAt'])) ||
+               // Reject order: pending_acceptance -> rejected
+               (prev.status == 'pending_acceptance' &&
+                next.status == 'rejected' &&
+                changed.hasOnly(['status', 'lastStatusNote', 'updatedAt'])) ||
+               // Submit deliverable: in_progress | revision_requested -> submitted_for_review
+               (prev.status in ['in_progress', 'revision_requested'] &&
+                next.status == 'submitted_for_review' &&
+                next.deliverableCount == prev.deliverableCount + 1 &&
+                changed.hasOnly(['status', 'deliverableCount', 'lastStatusNote', 'updatedAt']))
+             );
+    }
+
+    function isValidUmkmOrderUpdate() {
+      let prev = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(prev).affectedKeys();
+      return hasRole('umkm') &&
+             prev.umkmId == request.auth.uid &&
+             (
+               // Cancel before payment verification
+               (prev.status in ['pending_acceptance', 'accepted', 'waiting_dp_proof'] &&
+                next.status == 'cancelled' &&
+                changed.hasOnly(['status', 'cancelledAt', 'lastStatusNote', 'updatedAt'])) ||
+               // Upload DP proof: waiting_dp_proof -> payment_verification
+               (prev.status == 'waiting_dp_proof' &&
+                next.status == 'payment_verification' &&
+                next.paymentStatus == 'pending' &&
+                changed.hasOnly(['status', 'paymentStatus', 'lastStatusNote', 'updatedAt'])) ||
+               // Request revision within limit: submitted_for_review -> revision_requested
+               (prev.status == 'submitted_for_review' &&
+                next.status == 'revision_requested' &&
+                next.revisionsUsed == prev.revisionsUsed + 1 &&
+                next.revisionsUsed <= prev.revisionLimit &&
+                changed.hasOnly(['status', 'revisionsUsed', 'lastStatusNote', 'updatedAt'])) ||
+               // Complete order: submitted_for_review -> completed
+               (prev.status == 'submitted_for_review' &&
+                next.status == 'completed' &&
+                changed.hasOnly(['status', 'completedAt', 'lastStatusNote', 'updatedAt'])) ||
+               // Mark order as reviewed after completion without changing status
+               (prev.status == 'completed' &&
+                prev.reviewed == false &&
+                next.status == 'completed' &&
+                next.reviewed == true &&
+                changed.hasOnly(['reviewed', 'updatedAt']))
+             );
+    }
+
+    function isValidAdminOrderUpdate() {
+      let prev = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(prev).affectedKeys();
+      return isAdmin() &&
+             (
+               // Approve DP proof: payment_verification -> in_progress
+               (prev.status == 'payment_verification' &&
+                next.status == 'in_progress' &&
+                next.paymentStatus == 'approved' &&
+                changed.hasOnly(['status', 'paymentStatus', 'startedAt', 'lastStatusNote', 'updatedAt'])) ||
+               // Reject DP proof: payment_verification -> waiting_dp_proof
+               (prev.status == 'payment_verification' &&
+                next.status == 'waiting_dp_proof' &&
+                next.paymentStatus == 'rejected' &&
+                changed.hasOnly(['status', 'paymentStatus', 'lastStatusNote', 'updatedAt'])) ||
+               // Cancel any non-terminal order
+               (!isTerminalOrderStatus(prev.status) &&
+                next.status == 'cancelled' &&
+                changed.hasOnly(['status', 'cancelledAt', 'lastStatusNote', 'updatedAt']))
+             );
+    }
+
+    function isValidOrderBrief(data, orderId) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'title', 'serviceType',
+               'description', 'goal', 'references', 'referenceLinks',
+               'outputFormat', 'requiredText', 'colorConcept', 'deadline',
+               'packageName', 'revisionLimit', 'notes', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'title', 'serviceType',
+               'description', 'goal', 'references', 'referenceLinks',
+               'outputFormat', 'requiredText', 'colorConcept', 'deadline',
+               'packageName', 'revisionLimit', 'notes', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == orderId &&
+             data.orderId == orderId &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             isNonEmptyString(data.title, 200) &&
+             isNonEmptyString(data.serviceType, 100) &&
+             isNonEmptyString(data.description, 5000) &&
+             isNonEmptyString(data.goal, 2000) &&
+             isValidList(data.references, 10) &&
+             isValidList(data.referenceLinks, 10) &&
+             isNonEmptyString(data.outputFormat, 300) &&
+             isStringMax(data.requiredText, 5000) &&
+             isStringMax(data.colorConcept, 500) &&
+             isValidISODate(data.deadline) &&
+             isNonEmptyString(data.packageName, 120) &&
+             data.revisionLimit is int && data.revisionLimit >= 0 && data.revisionLimit <= 5 &&
+             isStringMax(data.notes, 3000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidOrderStatusHistory(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'fromStatus', 'toStatus',
+               'changedBy', 'changedByRole', 'changedByName', 'note',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'fromStatus', 'toStatus',
+               'changedBy', 'changedByRole', 'changedByName', 'note',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.orderId, 128) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             (data.fromStatus == null || isValidOrderStatus(data.fromStatus)) &&
+             isValidOrderStatus(data.toStatus) &&
+             isNonEmptyString(data.changedBy, 128) &&
+             data.changedByRole in ['umkm', 'student', 'admin', 'system'] &&
+             isNonEmptyString(data.changedByName, 150) &&
+             isStringMax(data.note, 1000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidPaymentSimulation(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'orderCode', 'umkmId', 'studentId', 'amount',
+               'totalPrice', 'dpPercent', 'method', 'senderName', 'proof',
+               'status', 'isSimulation', 'reviewedBy', 'reviewedByName',
+               'reviewedAt', 'reviewNote', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'orderCode', 'umkmId', 'studentId', 'amount',
+               'totalPrice', 'dpPercent', 'method', 'senderName', 'proof',
+               'status', 'isSimulation', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.orderId, 128) &&
+             isNonEmptyString(data.orderCode, 40) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             data.amount is number && data.amount >= 0 && data.amount <= 1000000000 &&
+             data.totalPrice is number && data.totalPrice > 0 && data.totalPrice <= 1000000000 &&
+             data.dpPercent is number && data.dpPercent >= 30 && data.dpPercent <= 100 &&
+             data.method in ['simulasi_transfer_bank', 'simulasi_ewallet'] &&
+             isNonEmptyString(data.senderName, 120) &&
+             data.proof is map &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             data.isSimulation == true &&
+             isOptionalStringMax(data, 'reviewedBy', 128) &&
+             isOptionalStringMax(data, 'reviewedByName', 120) &&
+             isOptionalISODate(data, 'reviewedAt') &&
+             isOptionalStringMax(data, 'reviewNote', 1000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidDeliverable(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'version',
+               'files', 'note', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'version',
+               'files', 'note', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.orderId, 128) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             data.version is int && data.version >= 1 && data.version <= 100 &&
+             data.files is list && data.files.size() >= 1 && data.files.size() <= 10 &&
+             isStringMax(data.note, 3000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidRevision(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'revisionNumber',
+               'note', 'attachments', 'status', 'resolvedDeliverableId',
+               'resolvedAt', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'umkmId', 'studentId', 'revisionNumber',
+               'note', 'attachments', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.orderId, 128) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             data.revisionNumber is int && data.revisionNumber >= 1 && data.revisionNumber <= 5 &&
+             isNonEmptyString(data.note, 3000) &&
+             isValidList(data.attachments, 10) &&
+             data.status in ['open', 'resolved'] &&
+             isOptionalStringMax(data, 'resolvedDeliverableId', 128) &&
+             isOptionalISODate(data, 'resolvedAt') &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidReview(data, orderId) {
+      return hasOnlyAllowedFields([
+               'id', 'orderId', 'serviceId', 'studentId', 'umkmId',
+               'reviewerName', 'serviceTitle', 'rating', 'comment',
+               'status', 'moderatedBy', 'moderationNote',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'orderId', 'serviceId', 'studentId', 'umkmId',
+               'reviewerName', 'serviceTitle', 'rating', 'comment',
+               'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == orderId &&
+             data.orderId == orderId &&
+             isNonEmptyString(data.serviceId, 128) &&
+             isNonEmptyString(data.studentId, 128) &&
+             isNonEmptyString(data.umkmId, 128) &&
+             isNonEmptyString(data.reviewerName, 150) &&
+             isNonEmptyString(data.serviceTitle, 150) &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             isNonEmptyString(data.comment, 2000) &&
+             data.status in ['published', 'hidden'] &&
+             isOptionalStringMax(data, 'moderatedBy', 128) &&
+             isOptionalStringMax(data, 'moderationNote', 1000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidNotification(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'userId', 'title', 'message', 'link', 'read',
+               'createdBy', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'userId', 'title', 'message', 'read',
+               'createdBy', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.userId, 128) &&
+             isNonEmptyString(data.title, 200) &&
+             isNonEmptyString(data.message, 1000) &&
+             isOptionalStringMax(data, 'link', 500) &&
+             data.read is bool &&
+             isNonEmptyString(data.createdBy, 128) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidAdminLog(data, id) {
+      return hasOnlyAllowedFields([
+               'id', 'adminId', 'adminName', 'action', 'targetType',
+               'targetId', 'details', 'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             hasRequiredFields([
+               'id', 'adminId', 'adminName', 'action', 'targetType',
+               'targetId', 'details', 'createdAt', 'updatedAt'
+             ]) &&
+             data.id == id &&
+             isNonEmptyString(data.adminId, 128) &&
+             isNonEmptyString(data.adminName, 120) &&
+             isNonEmptyString(data.action, 100) &&
+             isNonEmptyString(data.targetType, 100) &&
+             isNonEmptyString(data.targetId, 128) &&
+             isNonEmptyString(data.details, 2000) &&
+             isValidISODate(data.createdAt) &&
+             isValidISODate(data.updatedAt) &&
+             isOptionalBool(data, 'isDemo');
+    }
+
+    // =========================================================================
+    // 1. users/{uid}
+    // =========================================================================
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid) &&
+                       isValidUser(request.resource.data, uid) &&
+                       request.resource.data.role in ['umkm', 'student'] &&
+                       request.resource.data.status == 'active';
+
+      allow update: if isValidUser(request.resource.data, uid) &&
+                       areImmutableFieldsUnchanged(['id', 'email', 'role', 'createdAt']) &&
+                       (
+                         (isOwner(uid) &&
+                          isActiveUser() &&
+                          areImmutableFieldsUnchanged(['status'])) ||
+                         (isAdmin() &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
+                       );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 2. student_profiles/{uid}
+    // =========================================================================
+    match /student_profiles/{uid} {
+      allow read: if true;
+
+      allow create: if isOwner(uid) &&
+                       hasRoleAfter('student') &&
+                       isValidStudentProfile(request.resource.data, uid) &&
+                       request.resource.data.verificationStatus in ['unverified', 'pending'] &&
+                       (!('verifiedBy' in request.resource.data) || request.resource.data.verifiedBy == null) &&
+                       (!('verifiedAt' in request.resource.data) || request.resource.data.verifiedAt == null);
+
+      allow update: if isValidStudentProfile(request.resource.data, uid) &&
+                       areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']) &&
+                       (
+                         (isOwner(uid) &&
+                          hasRole('student') &&
+                          areImmutableFieldsUnchanged(['verifiedBy', 'verifiedAt']) &&
+                          (
+                            request.resource.data.verificationStatus == resource.data.verificationStatus ||
+                            (resource.data.verificationStatus in ['unverified', 'rejected'] &&
+                             request.resource.data.verificationStatus == 'pending')
+                          )) ||
+                         (isAdmin() &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                            'verificationStatus', 'verificationNote', 'verifiedAt', 'verifiedBy', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 3. umkm_profiles/{uid}
+    // =========================================================================
+    match /umkm_profiles/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isValidUmkmProfile(request.resource.data, uid) &&
+                       ((isOwner(uid) && hasRoleAfter('umkm')) || isAdmin());
+
+      allow update: if isValidUmkmProfile(request.resource.data, uid) &&
+                       areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']) &&
+                       ((isOwner(uid) && hasRole('umkm')) || isAdmin());
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 4. categories/{id}
+    // =========================================================================
+    match /categories/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidCategory(request.resource.data, id);
+      allow update: if isAdmin() &&
+                       isValidCategory(request.resource.data, id) &&
+                       areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 5. services/{id}
+    // =========================================================================
+    match /services/{id} {
+      allow read: if true;
+
+      allow create: if hasRole('student') &&
+                       isValidService(request.resource.data, id) &&
+                       request.resource.data.studentId == request.auth.uid &&
+                       request.resource.data.status == 'active';
+
+      allow update: if isValidService(request.resource.data, id) &&
+                       areImmutableFieldsUnchanged(['id', 'studentId', 'createdAt']) &&
+                       (
+                         (hasRole('student') &&
+                          resource.data.studentId == request.auth.uid &&
+                          areImmutableFieldsUnchanged(['moderationNote']) &&
+                          (
+                            (resource.data.status == 'suspended' &&
+                             request.resource.data.status == 'suspended') ||
+                            (resource.data.status != 'suspended' &&
+                             request.resource.data.status in ['active', 'inactive'])
+                          )) ||
+                         (isAdmin() &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                            'status', 'moderationNote', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if (hasRole('student') && resource.data.studentId == request.auth.uid) || isAdmin();
+    }
+
+    // =========================================================================
+    // 6. portfolios/{id}
+    // =========================================================================
+    match /portfolios/{id} {
+      allow read: if true;
+
+      allow create: if hasRole('student') &&
+                       isValidPortfolio(request.resource.data, id) &&
+                       request.resource.data.studentId == request.auth.uid;
+
+      allow update: if isValidPortfolio(request.resource.data, id) &&
+                       areImmutableFieldsUnchanged(['id', 'studentId', 'createdAt']) &&
+                       ((hasRole('student') && resource.data.studentId == request.auth.uid) || isAdmin());
+
+      allow delete: if (hasRole('student') && resource.data.studentId == request.auth.uid) || isAdmin();
+    }
+
+    // =========================================================================
+    // 7. orders/{orderId}
+    // =========================================================================
+    match /orders/{orderId} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if hasRole('umkm') &&
+                       isValidOrder(request.resource.data, orderId) &&
+                       request.resource.data.umkmId == request.auth.uid &&
+                       request.resource.data.status == 'pending_acceptance' &&
+                       request.resource.data.paymentStatus == 'none' &&
+                       request.resource.data.revisionsUsed == 0 &&
+                       request.resource.data.deliverableCount == 0 &&
+                       request.resource.data.reviewed == false;
+
+      allow update: if isValidOrder(request.resource.data, orderId) &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
+                         'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
+                         'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit',
+                         'deadline', 'createdAt'
+                       ]) &&
+                       (
+                         isValidStudentOrderUpdate() ||
+                         isValidUmkmOrderUpdate() ||
+                         isValidAdminOrderUpdate()
+                       );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 8. order_briefs/{orderId}
+    // =========================================================================
+    match /order_briefs/{orderId} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if hasRole('umkm') &&
+                       isValidOrderBrief(request.resource.data, orderId) &&
+                       request.resource.data.umkmId == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 9. order_status_history/{id}
+    // =========================================================================
+    match /order_status_history/{id} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if isValidOrderStatusHistory(request.resource.data, id) &&
+                       (isParticipant(request.resource.data) || isAdmin());
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 10. payment_simulations/{id}
+    // =========================================================================
+    match /payment_simulations/{id} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if hasRole('umkm') &&
+                       isValidPaymentSimulation(request.resource.data, id) &&
+                       request.resource.data.umkmId == request.auth.uid &&
+                       request.resource.data.isSimulation == true &&
+                       request.resource.data.status == 'pending' &&
+                       (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == null);
+
+      allow update: if isAdmin() &&
+                       isValidPaymentSimulation(request.resource.data, id) &&
+                       resource.data.status == 'pending' &&
+                       request.resource.data.status in ['approved', 'rejected'] &&
+                       request.resource.data.reviewedBy == request.auth.uid &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'orderId', 'orderCode', 'umkmId', 'studentId',
+                         'amount', 'totalPrice', 'dpPercent', 'method',
+                         'senderName', 'proof', 'isSimulation', 'createdAt'
+                       ]) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'status', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'reviewNote', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 11. deliverables/{id}
+    // =========================================================================
+    match /deliverables/{id} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if hasRole('student') &&
+                       isValidDeliverable(request.resource.data, id) &&
+                       request.resource.data.studentId == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 12. revisions/{id}
+    // =========================================================================
+    match /revisions/{id} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      allow create: if hasRole('umkm') &&
+                       isValidRevision(request.resource.data, id) &&
+                       request.resource.data.umkmId == request.auth.uid &&
+                       request.resource.data.status == 'open';
+
+      allow update: if hasRole('student') &&
+                       resource.data.studentId == request.auth.uid &&
+                       isValidRevision(request.resource.data, id) &&
+                       resource.data.status == 'open' &&
+                       request.resource.data.status == 'resolved' &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'orderId', 'umkmId', 'studentId', 'revisionNumber',
+                         'note', 'attachments', 'createdAt'
+                       ]) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'status', 'resolvedDeliverableId', 'resolvedAt', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 13. reviews/{orderId}
+    // =========================================================================
+    match /reviews/{orderId} {
+      allow read: if true;
+
+      allow create: if hasRole('umkm') &&
+                       isValidReview(request.resource.data, orderId) &&
+                       request.resource.data.umkmId == request.auth.uid &&
+                       request.resource.data.status == 'published' &&
+                       (!('moderatedBy' in request.resource.data) || request.resource.data.moderatedBy == null) &&
+                       exists(/databases/$(database)/documents/orders/$(orderId)) &&
+                       get(/databases/$(database)/documents/orders/$(orderId)).data.umkmId == request.auth.uid &&
+                       get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'completed' &&
+                       get(/databases/$(database)/documents/orders/$(orderId)).data.studentId == request.resource.data.studentId &&
+                       get(/databases/$(database)/documents/orders/$(orderId)).data.serviceId == request.resource.data.serviceId;
+
+      allow update: if isAdmin() &&
+                       isValidReview(request.resource.data, orderId) &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'orderId', 'serviceId', 'studentId', 'umkmId',
+                         'reviewerName', 'serviceTitle', 'rating', 'comment', 'createdAt'
+                       ]) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'status', 'moderatedBy', 'moderationNote', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 14. notifications/{id}
+    // =========================================================================
+    match /notifications/{id} {
+      allow read: if (isActiveUser() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      allow create: if isActiveUser() &&
+                       isValidNotification(request.resource.data, id) &&
+                       request.resource.data.createdBy == request.auth.uid;
+
+      allow update: if isValidNotification(request.resource.data, id) &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'userId', 'title', 'message', 'link', 'createdBy', 'createdAt'
+                       ]) &&
+                       (
+                         (isActiveUser() &&
+                          resource.data.userId == request.auth.uid &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'updatedAt'])) ||
+                         isAdmin()
+                       );
+
+      allow delete: if (isActiveUser() && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    // =========================================================================
+    // 15. admin_logs/{id}
+    // =========================================================================
+    match /admin_logs/{id} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidAdminLog(request.resource.data, id) &&
+                       request.resource.data.adminId == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // Default Deny-All Fallback
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

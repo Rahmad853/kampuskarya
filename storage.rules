@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidSize() {
+      return request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    function isSafeContentType() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|gif|svg\\+xml)')
+        || request.resource.contentType == 'application/pdf'
+        || request.resource.contentType == 'application/zip'
+        || request.resource.contentType == 'application/x-zip-compressed';
+    }
+
+    // Aset publik pengguna (foto profil, logo, thumbnail layanan, portofolio)
+    match /users/{uid}/{folder}/{fileName} {
+      allow read: if folder in ['avatar', 'logo', 'services', 'portfolio']
+        || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isSignedIn()
+        && request.auth.uid == uid
+        && isValidSize()
+        && isSafeContentType();
+    }
+
+    // File terkait pesanan (bukti DP simulasi, deliverable, revisi)
+    match /orders/{orderId}/{folder}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn()
+        && folder in ['payment-proof', 'deliverables', 'revisions']
+        && isValidSize()
+        && isSafeContentType();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

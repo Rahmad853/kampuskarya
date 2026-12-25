@@ -1,0 +1,63 @@
+import type { PaymentMethod, PaymentSimulationStatus, Role, VerificationStatus } from "@/types";
+import type { BadgeTone } from "./order-status";
+
+export const ROLE_LABEL: Record<Role, string> = {
+  umkm: "UMKM",
+  student: "Mahasiswa",
+  admin: "Admin",
+};
+
+export const ROLE_HOME: Record<Role, string> = {
+  umkm: "/dashboard/umkm",
+  student: "/dashboard/mahasiswa",
+  admin: "/dashboard/admin",
+};
+
+export const VERIFICATION_META: Record<VerificationStatus, { label: string; tone: BadgeTone }> = {
+  unverified: { label: "Belum Diverifikasi", tone: "neutral" },
+  pending: { label: "Menunggu Verifikasi", tone: "warning" },
+  verified: { label: "Terverifikasi", tone: "success" },
+  rejected: { label: "Verifikasi Ditolak", tone: "danger" },
+};
+
+export const PAYMENT_STATUS_META: Record<PaymentSimulationStatus, { label: string; tone: BadgeTone }> = {
+  pending: { label: "Menunggu Verifikasi", tone: "warning" },
+  approved: { label: "Disetujui", tone: "success" },
+  rejected: { label: "Ditolak", tone: "danger" },
+};
+
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  simulasi_transfer_bank: "Simulasi Transfer Bank",
+  simulasi_ewallet: "Simulasi E-Wallet",
+};
+
+/** Rekening fiktif untuk SIMULASI. Tidak ada uang sungguhan yang diproses. */
+export const SIMULATED_PAYMENT_ACCOUNTS = [
+  { method: "simulasi_transfer_bank" as PaymentMethod, provider: "Bank Simulasi", number: "0000-1234-5678", holder: "KampusKarya (SIMULASI)" },
+  { method: "simulasi_ewallet" as PaymentMethod, provider: "E-Wallet Simulasi", number: "0800-0000-0000", holder: "KampusKarya (SIMULASI)" },
+];
+
+export const PRICE_MIN = 10_000;
+export const PRICE_MAX = 5_000_000;
+export const REVISION_MAX = 5;
+export const DP_MIN = 30;
+export const DP_MAX = 100;
+export const MAX_UPLOAD_MB = 5;
+
+export const SUGGESTED_SKILLS = [
+  "Desain Poster",
+  "Desain Logo",
+  "Desain Menu",
+  "Spanduk & Banner",
+  "Konten Instagram",
+  "Copywriting",
+  "Katalog Digital",
+  "Ilustrasi",
+  "Canva",
+  "Adobe Illustrator",
+  "Adobe Photoshop",
+  "Figma",
+  "CorelDRAW",
+  "Fotografi Produk",
+  "Video Pendek",
+];

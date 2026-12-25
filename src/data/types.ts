@@ -1,0 +1,48 @@
+import type { CollectionName } from "@/lib/collections";
+import type { Attachment } from "@/types";
+
+export type WhereOp = "==" | "!=" | "in" | "array-contains";
+export type WhereClause = [field: string, op: WhereOp, value: unknown];
+
+export interface ListOptions {
+  where?: WhereClause[];
+}
+
+export type BatchOp =
+  | { type: "set"; col: CollectionName; id: string; data: object }
+  | { type: "update"; col: CollectionName; id: string; data: object }
+  | { type: "delete"; col: CollectionName; id: string };
+
+/** Abstraksi operasi database. Diimplementasikan oleh mode DEMO dan Firebase. */
+export interface Repository {
+  newId(col: CollectionName): string;
+  get<T>(col: CollectionName, id: string): Promise<T | null>;
+  list<T>(col: CollectionName, options?: ListOptions): Promise<T[]>;
+  set(col: CollectionName, id: string, data: object): Promise<void>;
+  update(col: CollectionName, id: string, data: object): Promise<void>;
+  remove(col: CollectionName, id: string): Promise<void>;
+  /** Operasi atomik: semua berhasil atau semua gagal. */
+  batch(ops: BatchOp[]): Promise<void>;
+}
+
+export interface AuthAdapter {
+  signUp(email: string, password: string): Promise<string>;
+  signIn(email: string, password: string): Promise<string>;
+  signOut(): Promise<void>;
+  onAuthChange(cb: (uid: string | null) => void): () => void;
+  currentUid(): string | null;
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  sendPasswordReset(email: string): Promise<void>;
+}
+
+export interface StorageAdapter {
+  /** path tanpa nama file, mis. `users/{uid}/portfolio`. */
+  upload(folder: string, file: File): Promise<Attachment>;
+}
+
+export interface Backend {
+  mode: "demo" | "firebase";
+  repo: Repository;
+  auth: AuthAdapter;
+  storage: StorageAdapter;
+}

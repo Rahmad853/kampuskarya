@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { SimulationNotice } from "@/components/ui/Notices";
+
+const umkmSteps = [
+  { n: "1", title: "Daftar & Lengkapi Profil Usaha", desc: "Buat akun UMKM dan isi informasi dasar usaha Anda." },
+  { n: "2", title: "Pilih Layanan & Paket Harga Tetap", desc: "Bandingkan portofolio mahasiswa terverifikasi, estimasi hari, dan batas revisi paket." },
+  { n: "3", title: "Isi Formulir Brief Standar", desc: "Masukkan tujuan, teks wajib, warna/konsep, ukuran hasil, referensi gambar, dan tenggat." },
+  { n: "4", title: "Unggah Bukti DP Simulasi", desc: "Setelah mahasiswa menerima pesanan, unggah bukti DP (simulasi MVP) untuk diverifikasi Admin." },
+  { n: "5", title: "Tinjau Hasil, Revisi & Beri Ulasan", desc: "Tinjau hasil pekerjaan, ajukan revisi dalam batas paket bila perlu, konfirmasi selesai, lalu beri rating." },
+];
+
+const studentSteps = [
+  { n: "1", title: "Daftar & Ajukan Verifikasi Mahasiswa", desc: "Lengkapi data kampus/prodi dan unggah KTM agar mendapatkan lencana Terverifikasi dari Admin." },
+  { n: "2", title: "Unggah Portofolio & Buat Paket Layanan", desc: "Susun 1–3 paket harga tetap dengan durasi, persentase DP simulasi, dan batas revisi pasti." },
+  { n: "3", title: "Tinjau Brief & Konfirmasi Pesanan", desc: "Periksa brief pesanan masuk sebelum menerima atau menolak pesanan." },
+  { n: "4", title: "Kerjakan & Unggah Hasil Pekerjaan", desc: "Mulai pengerjaan setelah Admin menyetujui bukti DP simulasi, lalu unggah hasil secara berversi." },
+  { n: "5", title: "Selesaikan Revisi & Bangun Reputasi", desc: "Tindak lanjuti catatan revisi (sesuai kuota paket) dan kumpulkan ulasan asli dari UMKM." },
+];
+
+export default function CaraKerjaPage() {
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="max-w-3xl">
+        <p className="text-xs font-bold uppercase tracking-wider text-navy-800">Panduan Alur Kerja</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          Cara Kerja KampusKarya
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          Setiap pesanan mengikuti alur status terstruktur dari pengajuan brief hingga penyelesaian dan ulasan agar
+          kedua pihak memiliki kepastian yang sama.
+        </p>
+      </div>
+
+      <SimulationNotice />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Alur untuk Pelaku UMKM</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {umkmSteps.map((s) => (
+              <div key={s.n} className="flex items-start gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-800 text-xs font-bold text-white">
+                  {s.n}
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">{s.title}</h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+            <div className="pt-2">
+              <Link href="/register?role=umkm">
+                <Button className="w-full">Daftar sebagai UMKM</Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Alur untuk Mahasiswa Penyedia Jasa</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {studentSteps.map((s) => (
+              <div key={s.n} className="flex items-start gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-800 text-xs font-bold text-white">
+                  {s.n}
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">{s.title}</h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+            <div className="pt-2">
+              <Link href="/register?role=student">
+                <Button variant="secondary" className="w-full">
+                  Daftar sebagai Mahasiswa
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

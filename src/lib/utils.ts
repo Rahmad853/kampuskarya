@@ -1,0 +1,145 @@
+export function cn(...classes: Array<string | false | null | undefined>): string {
+  return classes.filter(Boolean).join(" ");
+}
+
+const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+export function formatRupiah(value: number): string {
+  return rupiah.format(Math.round(value || 0)).replace(/\u00a0/g, " ");
+}
+
+export function formatDate(iso?: string | null, withTime = false): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
+}
+
+export function formatRelative(iso?: string | null): string {
+  if (!iso) return "-";
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.round(diff / 60000);
+  if (min < 1) return "baru saja";
+  if (min < 60) return `${min} menit lalu`;
+  const hr = Math.round(min / 60);
+  if (hr < 24) return `${hr} jam lalu`;
+  const day = Math.round(hr / 24);
+  if (day < 30) return `${day} hari lalu`;
+  return formatDate(iso);
+}
+
+export function nowISO(): string {
+  return new Date().toISOString();
+}
+
+export function addDays(iso: string, days: number): string {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + days);
+  return d.toISOString();
+}
+
+/** Tanggal (YYYY-MM-DD) untuk input type="date". */
+export function toDateInput(iso: string): string {
+  return iso.slice(0, 10);
+}
+
+export function daysBetween(fromISO: string, toISO: string): number {
+  return Math.ceil((new Date(toISO).getTime() - new Date(fromISO).getTime()) / 86_400_000);
+}
+
+export function randomId(len = 20): string {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let out = "";
+  const arr = new Uint32Array(len);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 2 ** 32);
+  for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+
+export function generateOrderCode(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  return `KK-${y}${m}-${randomId(5).toUpperCase()}`;
+}
+
+export function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("") || "?"
+  );
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+export function errorMessage(err: unknown): string {
+  if (err instanceof Error) return mapFirebaseError(err.message, (err as { code?: string }).code);
+  if (typeof err === "string") return err;
+  return "Terjadi kesalahan yang tidak diketahui.";
+}
+
+function mapFirebaseError(message: string, code?: string): string {
+  const map: Record<string, string> = {
+    "auth/invalid-credential": "Email atau kata sandi salah.",
+    "auth/wrong-password": "Email atau kata sandi salah.",
+    "auth/user-not-found": "Akun tidak ditemukan.",
+    "auth/email-already-in-use": "Email sudah terdaftar.",
+    "auth/weak-password": "Kata sandi terlalu lemah (minimal 8 karakter).",
+    "auth/invalid-email": "Format email tidak valid.",
+    "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi nanti.",
+    "auth/network-request-failed": "Koneksi jaringan bermasalah.",
+    "auth/requires-recent-login": "Silakan login ulang sebelum mengubah kata sandi.",
+    "permission-denied": "Akses ditolak: Anda tidak memiliki izin untuk tindakan ini.",
+    unavailable: "Layanan sedang tidak tersedia. Periksa koneksi Anda.",
+  };
+  if (code && map[code]) return map[code];
+  return message;
+}
+
+export function sum(values: number[]): number {
+  return values.reduce((a, b) => a + b, 0);
+}
+
+export function sortByDateDesc<T extends { createdAt: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function toCSV(rows: Array<Record<string, string | number | boolean | null | undefined>>): string {
+  if (rows.length === 0) return "";
+  const headers = Object.keys(rows[0]);
+  const esc = (v: unknown) => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [headers.join(","), ...rows.map((r) => headers.map((h) => esc(r[h])).join(","))].join("\n");
+}
+
+export function downloadText(filename: string, content: string, mime = "text/csv;charset=utf-8") {
+  const blob = new Blob(["\ufeff" + content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
