@@ -7,7 +7,6 @@ import {
   FileBarChart,
   FolderTree,
   Package,
-  Settings,
   ShieldCheck,
   ShoppingBag,
   Star,
@@ -27,7 +26,6 @@ const navItems: NavLinkItem[] = [
   { href: "/dashboard/admin/monitoring", label: "Monitoring Pekerjaan", icon: <Activity className="h-4 w-4" /> },
   { href: "/dashboard/admin/ulasan", label: "Manajemen Ulasan", icon: <Star className="h-4 w-4" /> },
   { href: "/dashboard/admin/laporan", label: "Laporan & Log Admin", icon: <FileBarChart className="h-4 w-4" /> },
-  { href: "/dashboard/admin/pengaturan", label: "Pengaturan Akun", icon: <Settings className="h-4 w-4" /> },
 ];
 
 export default function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
