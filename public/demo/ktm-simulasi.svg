@@ -10,10 +10,10 @@
   <path d="M125 350 C125 305 225 305 225 350" fill="#94A3B8"/>
   <text x="290" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">Nama Mahasiswa</text>
   <text x="290" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F172A">Fajar Hidayat (DEMO)</text>
-  <text x="290" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">NIM</text>
-  <text x="290" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#0F172A">60900122045 (Fiktif)</text>
+  <text x="290" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">Perguruan Tinggi</text>
+  <text x="290" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#0F172A">UIN Alauddin Makassar</text>
   <text x="290" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">Program Studi</text>
-  <text x="290" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#0F172A">Sistem Informasi • FST</text>
+  <text x="290" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#0F172A">Sistem Informasi</text>
   <rect x="520" y="395" width="190" height="32" rx="16" fill="#EEF2FA"/>
   <text x="615" y="416" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F2557">DATA CONTOH DEMO</text>
 </svg>

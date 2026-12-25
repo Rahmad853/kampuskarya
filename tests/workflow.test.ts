@@ -80,7 +80,35 @@ test("alur lengkap E2E: buat layanan -> pesan + brief -> terima -> DP tolak & se
   const umkm1 = (await repo.get<AppUser>(COLLECTIONS.users, "demo-umkm-1"))!;
   const umkm2 = (await repo.get<AppUser>(COLLECTIONS.users, "demo-umkm-2"))!;
   const student1 = (await repo.get<AppUser>(COLLECTIONS.users, "demo-student-1"))!;
+  const studentPending = (await repo.get<AppUser>(COLLECTIONS.users, "demo-student-3"))!;
   const admin1 = (await repo.get<AppUser>(COLLECTIONS.users, "demo-admin-1"))!;
+
+  // 0. Mahasiswa yang belum terverifikasi (pending) TIDAK boleh menerbitkan layanan
+  await assert.rejects(
+    () =>
+      saveService(studentPending, {
+        title: "Layanan Ilegal Belum Verifikasi",
+        categoryId: "cat-desain-promosi",
+        description: "Seharusnya ditolak karena mahasiswa belum diverifikasi Admin.",
+        thumbnailUrl: "/demo/svc-poster-kopi.jpg",
+        galleryUrls: ["/demo/svc-poster-kopi.jpg"],
+        tags: ["uji"],
+        packages: [
+          {
+            id: "pkg-illegal-1",
+            tier: "basic",
+            name: "Paket Dasar",
+            description: "1 desain poster.",
+            price: 35000,
+            durationDays: 2,
+            revisions: 1,
+            dpPercent: 50,
+            features: ["1 desain"],
+          },
+        ],
+      }),
+    /harus diverifikasi/i,
+  );
 
   // 1. Mahasiswa membuat layanan baru dengan batas revisi 1
   const svc = await saveService(student1, {

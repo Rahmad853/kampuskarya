@@ -71,9 +71,7 @@ export const umkmProfileSchema = z.object({
 
 export const studentProfileSchema = z.object({
   fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter.").max(80),
-  nim: z.string().trim().min(5, "NIM minimal 5 karakter.").max(30),
   university: z.string().trim().min(3, "Nama perguruan tinggi wajib diisi.").max(120),
-  faculty: z.string().trim().min(3, "Fakultas wajib diisi.").max(120),
   major: z.string().trim().min(2, "Program studi wajib diisi.").max(120),
   semester: z.coerce.number().int().min(1, "Semester minimal 1.").max(14, "Semester maksimal 14.").nullable().optional(),
   city: z.string().trim().min(2, "Kota domisili wajib diisi.").max(80),

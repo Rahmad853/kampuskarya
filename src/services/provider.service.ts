@@ -2,7 +2,7 @@ import { getRepo } from "@/data/runtime";
 import { COLLECTIONS } from "@/lib/collections";
 import { nowISO, sortByDateDesc } from "@/lib/utils";
 import { portfolioSchema, serviceSchema, validate } from "@/lib/validators";
-import type { AppUser, Portfolio, Service, ServicePackage } from "@/types";
+import type { AppUser, Portfolio, Service, ServicePackage, StudentProfile } from "@/types";
 import { assertRole, AuthorizationError } from "./helpers";
 
 /* ==================== PORTOFOLIO ==================== */
@@ -103,6 +103,12 @@ export async function saveService(
   if (!v.ok) throw new Error(v.message);
 
   const r = getRepo();
+  const profile = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, actor.id);
+  if (!profile || profile.verificationStatus !== "verified") {
+    throw new AuthorizationError(
+      "Akun mahasiswa Anda harus diverifikasi oleh Admin terlebih dahulu sebelum dapat menerbitkan layanan.",
+    );
+  }
   const now = nowISO();
 
   if (input.id) {
@@ -154,6 +160,14 @@ export async function toggleServiceStatus(actor: AppUser, serviceId: string): Pr
     throw new Error("Layanan ditangguhkan oleh Admin dan tidak dapat diaktifkan sendiri.");
   }
   const nextStatus = existing.status === "active" ? "inactive" : "active";
+  if (nextStatus === "active") {
+    const profile = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, actor.id);
+    if (!profile || profile.verificationStatus !== "verified") {
+      throw new AuthorizationError(
+        "Akun mahasiswa Anda harus diverifikasi oleh Admin sebelum mengaktifkan layanan.",
+      );
+    }
+  }
   const now = nowISO();
   await r.update(COLLECTIONS.services, serviceId, { status: nextStatus, updatedAt: now });
   return { ...existing, status: nextStatus, updatedAt: now };

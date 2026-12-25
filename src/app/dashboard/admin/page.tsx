@@ -132,7 +132,7 @@ export default function AdminDashboardHome() {
                     <div>
                       <p className="text-sm font-bold text-slate-900">{s.fullName}</p>
                       <p className="text-xs text-slate-600">
-                        {s.major} • {s.university} (NIM {s.nim || "-"})
+                        {s.major} • {s.university}
                       </p>
                     </div>
                     <Link href="/dashboard/admin/verifikasi">

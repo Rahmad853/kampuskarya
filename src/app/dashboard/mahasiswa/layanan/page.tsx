@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Edit2, Plus, Power, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Edit2, Plus, Power, ShieldAlert, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { DP_MAX, DP_MIN, REVISION_MAX } from "@/lib/constants";
 import { errorMessage, formatRupiah, randomId } from "@/lib/utils";
@@ -38,8 +39,9 @@ function makeDefaultPackage(tier: PackageTier): ServicePackage {
 }
 
 export default function StudentServicesPage() {
-  const { user } = useAuth();
+  const { user, studentProfile } = useAuth();
   const toast = useToast();
+  const isVerified = studentProfile?.verificationStatus === "verified";
 
   const [services, setServices] = useState<Service[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -179,12 +181,32 @@ export default function StudentServicesPage() {
         title="Manajemen Paket Layanan"
         description="Buat dan kelola layanan digital Anda dengan paket harga tetap, durasi, dan batas revisi terbatas (0–5 kali)."
         actions={
-          <Button onClick={openCreate}>
+          <Button onClick={openCreate} disabled={!isVerified}>
             <Plus className="h-4 w-4" />
             Buat Layanan Baru
           </Button>
         }
       />
+
+      {!isVerified && (
+        <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <div>
+              <p className="text-sm font-bold text-amber-950">Verifikasi KTM Diperlukan untuk Menerbitkan Layanan</p>
+              <p className="text-xs text-amber-900">
+                Sesuai konsep layanan mahasiswa terverifikasi, Anda hanya dapat membuat atau mengaktifkan paket layanan
+                setelah pengajuan verifikasi KTM Anda disetujui oleh Admin.
+              </p>
+            </div>
+          </div>
+          <Link href="/dashboard/mahasiswa/profil">
+            <Button size="sm" variant="secondary">
+              Ajukan Verifikasi KTM
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {loading ? (
         <LoadingState />
@@ -193,8 +215,20 @@ export default function StudentServicesPage() {
       ) : services.length === 0 ? (
         <EmptyState
           title="Belum ada layanan"
-          description="Buat paket layanan pertama Anda agar UMKM dapat menemukan dan memesan jasa Anda."
-          action={<Button onClick={openCreate}>Buat Layanan Pertama</Button>}
+          description={
+            isVerified
+              ? "Buat paket layanan pertama Anda agar UMKM dapat menemukan dan memesan jasa Anda."
+              : "Selesaikan verifikasi KTM oleh Admin terlebih dahulu untuk mulai menerbitkan layanan."
+          }
+          action={
+            isVerified ? (
+              <Button onClick={openCreate}>Buat Layanan Pertama</Button>
+            ) : (
+              <Link href="/dashboard/mahasiswa/profil">
+                <Button variant="secondary">Buka Profil &amp; Verifikasi</Button>
+              </Link>
+            )
+          }
         />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -228,7 +262,7 @@ export default function StudentServicesPage() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    disabled={svc.status === "suspended"}
+                    disabled={svc.status === "suspended" || (svc.status !== "active" && !isVerified)}
                     onClick={() => void handleToggle(svc)}
                   >
                     <Power className="h-3.5 w-3.5" />

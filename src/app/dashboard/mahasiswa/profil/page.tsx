@@ -19,9 +19,7 @@ export default function StudentProfilePage() {
   const toast = useToast();
 
   const [fullName, setFullName] = useState("");
-  const [nim, setNim] = useState("");
   const [university, setUniversity] = useState("UIN Alauddin Makassar");
-  const [faculty, setFaculty] = useState("");
   const [major, setMajor] = useState("");
   const [semester, setSemester] = useState("");
   const [city, setCity] = useState("");
@@ -36,9 +34,7 @@ export default function StudentProfilePage() {
   useEffect(() => {
     if (!studentProfile) return;
     setFullName(studentProfile.fullName);
-    setNim(studentProfile.nim);
     setUniversity(studentProfile.university);
-    setFaculty(studentProfile.faculty);
     setMajor(studentProfile.major);
     setSemester(studentProfile.semester ? String(studentProfile.semester) : "");
     setCity(studentProfile.city);
@@ -68,9 +64,7 @@ export default function StudentProfilePage() {
     try {
       await saveStudentProfile(user, {
         fullName,
-        nim,
         university,
-        faculty,
         major,
         semester: semester ? Number(semester) : null,
         city,
@@ -130,9 +124,7 @@ export default function StudentProfilePage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input label="Nama Lengkap" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-              <Input label="NIM" value={nim} onChange={(e) => setNim(e.target.value)} required />
               <Input label="Perguruan Tinggi" value={university} onChange={(e) => setUniversity(e.target.value)} required />
-              <Input label="Fakultas" value={faculty} onChange={(e) => setFaculty(e.target.value)} required />
               <Input label="Program Studi" value={major} onChange={(e) => setMajor(e.target.value)} required />
               <div className="grid grid-cols-2 gap-3">
                 <Input

@@ -56,9 +56,7 @@ export async function saveStudentProfile(
   actor: AppUser,
   input: {
     fullName: string;
-    nim: string;
     university: string;
-    faculty: string;
     major: string;
     semester?: number | null;
     city: string;
@@ -79,9 +77,7 @@ export async function saveStudentProfile(
     id: actor.id,
     userId: actor.id,
     fullName: v.data.fullName,
-    nim: v.data.nim,
     university: v.data.university,
-    faculty: v.data.faculty,
     major: v.data.major,
     semester: v.data.semester ?? null,
     city: v.data.city,
@@ -118,8 +114,8 @@ export async function submitStudentVerification(actor: AppUser, studentCardUrl: 
   const r = getRepo();
   const profile = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, actor.id);
   if (!profile) throw new Error("Lengkapi profil mahasiswa terlebih dahulu.");
-  if (!profile.nim || !profile.university || !profile.major) {
-    throw new Error("Lengkapi NIM, perguruan tinggi, dan program studi sebelum mengajukan verifikasi.");
+  if (!profile.university || !profile.major) {
+    throw new Error("Lengkapi perguruan tinggi dan program studi sebelum mengajukan verifikasi.");
   }
   if (profile.verificationStatus === "verified") {
     throw new Error("Profil mahasiswa Anda sudah terverifikasi.");

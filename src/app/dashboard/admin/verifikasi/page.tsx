@@ -49,7 +49,7 @@ export default function AdminStudentVerificationPage() {
   const openDecision = (row: StudentVerificationRow, dec: "verified" | "rejected") => {
     setSelected(row);
     setDecision(dec);
-    setNote(dec === "verified" ? "Data NIM dan KTM sesuai." : "");
+    setNote(dec === "verified" ? "Data profil mahasiswa dan KTM sesuai." : "");
   };
 
   const handleConfirm = async (e: React.FormEvent) => {
@@ -105,8 +105,7 @@ export default function AdminStudentVerificationPage() {
                     <VerificationBadge status={row.profile.verificationStatus} />
                   </div>
                   <p className="text-xs text-slate-600">
-                    NIM: <strong>{row.profile.nim || "-"}</strong> • {row.profile.major} ({row.profile.faculty}) —{" "}
-                    {row.profile.university}
+                    {row.profile.major} — {row.profile.university}
                   </p>
                   <p className="text-xs text-slate-500">
                     Email: {row.user?.email ?? "-"} • Diajukan: {formatDate(row.profile.verificationRequestedAt, true)}

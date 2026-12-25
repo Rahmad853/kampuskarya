@@ -7,10 +7,10 @@ Seluruh dokumen pada 15 koleksi menyimpan minimal `id`, `createdAt`, dan `update
 | # | Koleksi | Kunci Dokumen | Deskripsi & Relasi Utama |
 | --- | --- | --- | --- |
 | 1 | `users` | `uid` | Akun dasar (`email`, `displayName`, `role`: `umkm`/`student`/`admin`, `status`: `active`/`suspended`, `studentCardUrl` privat). |
-| 2 | `student_profiles` | `uid` | Profil publik mahasiswa (`userId`, `fullName`, `nim`, `university`, `faculty`, `major`, `skills[]`, `verificationStatus`: `unverified`/`pending`/`verified`/`rejected`). |
+| 2 | `student_profiles` | `uid` | Profil publik mahasiswa (`userId`, `fullName`, `university`, `major`, `skills[]`, `verificationStatus`: `unverified`/`pending`/`verified`/`rejected`). Tidak menyimpan data sensitif seperti NIM. |
 | 3 | `umkm_profiles` | `uid` | Profil usaha UMKM (`userId`, `businessName`, `ownerName`, `businessType`, `address`, `city`, `phone`, `logoUrl`). |
 | 4 | `categories` | auto ID | Kategori layanan (`name`, `slug`, `description`, `isActive`, `sortOrder`). |
-| 5 | `services` | auto ID | Katalog jasa mahasiswa (`studentId`, `categoryId`, `title`, `thumbnailUrl`, `packages[]` harga tetap dengan batas revisi 0–5, `status`). |
+| 5 | `services` | auto ID | Katalog jasa mahasiswa (`studentId`, `categoryId`, `title`, `thumbnailUrl`, `packages[]` harga tetap dengan batas revisi 0–5, `status`). Hanya mahasiswa dengan `verificationStatus == "verified"` yang dapat menerbitkan/mengaktifkan layanan. |
 | 6 | `portfolios` | auto ID | Galeri portofolio mahasiswa (`studentId`, `categoryId`, `title`, `description`, `imageUrls[]`, `projectYear`). |
 | 7 | `orders` | auto ID | Pesanan utama (`code`, `umkmId`, `studentId`, `serviceId`, `packageSnapshot`, `totalPrice`, `dpPercent`, `dpAmount`, `revisionLimit`, `revisionsUsed`, `status`, `paymentStatus`, `reviewed`). |
 | 8 | `order_briefs` | `orderId` | Formulir brief kerja standar 12 field (`orderId`, `title`, `serviceType`, `description`, `goal`, `references[]`, `referenceLinks[]`, `outputFormat`, `requiredText`, `colorConcept`, `deadline`, `packageName`, `revisionLimit`, `notes`). Immutable setelah dikirim. |

@@ -18,10 +18,10 @@ rules_version = '2';
 //    - studentCardUrl: string|null (optional, <= 2048; PII — owner & admin only)
 //    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
 //
-// 2. student_profiles/{uid} (publicly readable; contains no email/phone/KTM)
+// 2. student_profiles/{uid} (publicly readable; contains no email/phone/KTM/NIM)
 //    - id: string (== uid, immutable), userId: string (== uid, immutable)
-//    - fullName: string (1..120), nim: string (0..50), university: string (0..150)
-//    - faculty: string (0..150), major: string (0..150), semester: int|null (1..20)
+//    - fullName: string (1..120), university: string (0..150)
+//    - major: string (0..150), semester: int|null (1..20)
 //    - city: string (0..100), bio: string (0..2000), skills: list (<= 30)
 //    - photoURL: string|null (<= 2048)
 //    - verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected'
@@ -42,7 +42,7 @@ rules_version = '2';
 //    - description: string (0..500), isActive: bool, sortOrder: int (0..10000)
 //    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
 //
-// 5. services/{id} (publicly readable)
+// 5. services/{id} (publicly readable; verified student required to create/activate)
 //    - id: string (== id, immutable), studentId: string (immutable)
 //    - categoryId: string (1..128), title: string (1..150), description: string (1..5000)
 //    - thumbnailUrl: string (1..2048), galleryUrls: list (<= 10)
@@ -119,6 +119,12 @@ service cloud.firestore {
 
     function isAdmin() {
       return hasRole('admin');
+    }
+
+    function isVerifiedStudent() {
+      return hasRole('student') &&
+             exists(/databases/$(database)/documents/student_profiles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/student_profiles/$(request.auth.uid)).data.verificationStatus == 'verified';
     }
 
     function isParticipant(data) {
@@ -227,21 +233,19 @@ service cloud.firestore {
 
     function isValidStudentProfile(data, uid) {
       return hasOnlyAllowedFields([
-               'id', 'userId', 'fullName', 'nim', 'university', 'faculty', 'major',
+               'id', 'userId', 'fullName', 'university', 'major',
                'semester', 'city', 'bio', 'skills', 'photoURL',
                'verificationStatus', 'verificationNote', 'verificationRequestedAt',
                'verifiedAt', 'verifiedBy', 'createdAt', 'updatedAt', 'isDemo'
              ]) &&
              hasRequiredFields([
-               'id', 'userId', 'fullName', 'nim', 'university', 'faculty', 'major',
+               'id', 'userId', 'fullName', 'university', 'major',
                'city', 'bio', 'skills', 'verificationStatus', 'createdAt', 'updatedAt'
              ]) &&
              data.id == uid &&
              data.userId == uid &&
              isNonEmptyString(data.fullName, 120) &&
-             isStringMax(data.nim, 50) &&
              isStringMax(data.university, 150) &&
-             isStringMax(data.faculty, 150) &&
              isStringMax(data.major, 150) &&
              (!('semester' in data) || data.semester == null ||
               (data.semester is int && data.semester >= 1 && data.semester <= 20)) &&
@@ -783,7 +787,7 @@ service cloud.firestore {
     match /services/{id} {
       allow read: if true;
 
-      allow create: if hasRole('student') &&
+      allow create: if isVerifiedStudent() &&
                        isValidService(request.resource.data, id) &&
                        request.resource.data.studentId == request.auth.uid &&
                        request.resource.data.status == 'active';
@@ -798,7 +802,10 @@ service cloud.firestore {
                             (resource.data.status == 'suspended' &&
                              request.resource.data.status == 'suspended') ||
                             (resource.data.status != 'suspended' &&
-                             request.resource.data.status in ['active', 'inactive'])
+                             (
+                               request.resource.data.status == 'inactive' ||
+                               (request.resource.data.status == 'active' && isVerifiedStudent())
+                             ))
                           )) ||
                          (isAdmin() &&
                           request.resource.data.diff(resource.data).affectedKeys().hasOnly([

@@ -42,9 +42,7 @@ export type VerificationStatus = "unverified" | "pending" | "verified" | "reject
 export interface StudentProfile extends BaseDoc {
   userId: string;
   fullName: string;
-  nim: string;
   university: string;
-  faculty: string;
   major: string;
   semester?: number | null;
   city: string;

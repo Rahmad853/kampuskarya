@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: "Bagaimana cara memastikan mahasiswa penyedia jasa dapat dipercaya?",
-    a: "Mahasiswa dapat mengajukan verifikasi identitas mahasiswa (NIM, data kampus/prodi, dan KTM) yang diperiksa langsung oleh Admin. Mahasiswa yang lolos akan mendapatkan lencana Terverifikasi di katalog dan profilnya.",
+    a: "Mahasiswa dapat mengajukan verifikasi identitas mahasiswa (data kampus/prodi dan foto KTM privat) yang diperiksa langsung oleh Admin. Mahasiswa yang lolos akan mendapatkan lencana Terverifikasi dan dapat menerbitkan paket layanan di katalog.",
   },
   {
     q: "Mengapa batas revisi tidak bisa tanpa batas?",

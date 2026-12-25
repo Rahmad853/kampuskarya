@@ -87,8 +87,7 @@ export default function StudentPublicProfilePage() {
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
                   <GraduationCap className="h-4 w-4 text-navy-800" />
-                  {profile.major}
-                  {profile.faculty ? `, ${profile.faculty}` : ""} — {profile.university}
+                  {profile.major} — {profile.university}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-navy-800" />
