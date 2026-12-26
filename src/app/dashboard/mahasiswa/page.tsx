@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Briefcase, CheckCircle2, Inbox, ShieldCheck, Wallet } from "lucide-react";
+import { Briefcase, CheckCircle2, Clock, Inbox, ShieldCheck, Wallet } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { resolveOrderCommission } from "@/lib/commission";
 import { ACTIVE_WORK_STATUSES } from "@/lib/order-status";
 import { errorMessage, formatDate, formatRupiah, sum } from "@/lib/utils";
 import { computeRatingSummary } from "@/services/helpers";
@@ -47,7 +48,19 @@ export default function StudentDashboardHome() {
   const incoming = orders.filter((o) => o.status === "pending_acceptance");
   const active = orders.filter((o) => ACTIVE_WORK_STATUSES.includes(o.status));
   const completed = orders.filter((o) => o.status === "completed");
-  const earnings = sum(completed.map((o) => o.totalPrice));
+  const resolvedList = orders.map((o) => ({ order: o, comm: resolveOrderCommission(o) }));
+  const earnedNet = sum(
+    resolvedList.filter((x) => x.comm.commissionStatus === "earned").map((x) => x.comm.studentNetAmount),
+  );
+  const earnedCommission = sum(
+    resolvedList.filter((x) => x.comm.commissionStatus === "earned").map((x) => x.comm.effectiveCommissionAmount),
+  );
+  const estimatedNet = sum(
+    resolvedList.filter((x) => x.comm.commissionStatus === "estimated").map((x) => x.comm.studentNetAmount),
+  );
+  const estimatedCommission = sum(
+    resolvedList.filter((x) => x.comm.commissionStatus === "estimated").map((x) => x.comm.baseCommissionAmount),
+  );
   const rating = computeRatingSummary(reviews);
 
   return (
@@ -88,15 +101,21 @@ export default function StudentDashboardHome() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Pesanan Masuk" value={incoming.length} hint="Menunggu konfirmasi Anda" icon={<Inbox className="h-5 w-5" />} />
         <StatCard label="Pekerjaan Berlangsung" value={active.length} icon={<Briefcase className="h-5 w-5" />} />
         <StatCard label="Pekerjaan Selesai" value={completed.length} icon={<CheckCircle2 className="h-5 w-5" />} />
         <StatCard
-          label="Pendapatan Tercatat"
-          value={formatRupiah(earnings)}
-          hint="Simulasi MVP dari pesanan selesai"
+          label="Pendapatan Diperoleh (Bersih)"
+          value={formatRupiah(earnedNet)}
+          hint={`Setelah komisi ${formatRupiah(earnedCommission)}`}
           icon={<Wallet className="h-5 w-5" />}
+        />
+        <StatCard
+          label="Pendapatan Estimasi"
+          value={formatRupiah(estimatedNet)}
+          hint={`Estimasi komisi ${formatRupiah(estimatedCommission)}`}
+          icon={<Clock className="h-5 w-5" />}
         />
       </div>
 

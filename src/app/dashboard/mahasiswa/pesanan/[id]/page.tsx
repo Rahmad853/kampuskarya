@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Check, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, Upload, Wallet, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { resolveOrderCommission } from "@/lib/commission";
 import { ORDER_PAYMENT_STATUS_LABEL } from "@/lib/constants";
 import { IS_DEMO } from "@/lib/env";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { acceptOrder, getOrderDetail, rejectOrder, uploadDeliverable, type OrderFullDetail } from "@/services/order.service";
 import type { Attachment } from "@/types";
-import { OrderStatusBadge } from "@/components/ui/Badge";
+import { CommissionStatusBadge, OrderStatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { FileUpload } from "@/components/ui/FileUpload";
@@ -77,6 +78,7 @@ export default function StudentOrderDetailPage() {
   }
 
   const { order } = detail;
+  const comm = resolveOrderCommission(order);
   const canUpload = order.status === "in_progress" || order.status === "revision_requested";
   const openRevision = detail.revisions.find((r) => r.status === "open");
 
@@ -184,6 +186,58 @@ export default function StudentOrderDetailPage() {
           <p className="mt-1 text-base font-bold text-slate-900">{formatDate(order.deadline)}</p>
         </Card>
       </div>
+
+      {/* Rincian Komisi Transaksi & Pendapatan Bersih Mahasiswa */}
+      <Card className="border-slate-200">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <Wallet className="h-4 w-4 text-navy-800" aria-hidden="true" />
+              Rincian Pendapatan &amp; Komisi Transaksi
+            </CardTitle>
+            <CommissionStatusBadge status={comm.commissionStatus} refunded={comm.refunded} />
+          </div>
+          <CardDescription>
+            {comm.commissionStatus === "earned"
+              ? comm.refunded
+                ? "Pesanan selesai ini memiliki catatan koreksi refund dari Admin."
+                : "Pesanan selesai — komisi transaksi dan pendapatan bersih Anda telah tercatat."
+              : comm.commissionStatus === "cancelled"
+                ? "Pesanan dibatalkan atau ditolak — komisi transaksi bernilai Rp0."
+                : "Status masih estimasi. Komisi hanya dipotong apabila pesanan selesai dan dikonfirmasi."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] text-slate-600">Harga Layanan (Dibayar UMKM)</p>
+              <p className="mt-0.5 text-sm font-bold text-slate-900">{formatRupiah(comm.grossAmount)}</p>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] text-slate-600">Komisi Transaksi ({comm.ruleSummary})</p>
+              <p className="mt-0.5 text-sm font-bold text-navy-800">- {formatRupiah(comm.effectiveCommissionAmount)}</p>
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
+              <p className="text-[11px] text-emerald-900">
+                {comm.commissionStatus === "earned" ? "Pendapatan Bersih Diperoleh" : "Perkiraan Pendapatan Bersih"}
+              </p>
+              <p className="mt-0.5 text-sm font-extrabold text-emerald-800">{formatRupiah(comm.studentNetAmount)}</p>
+            </div>
+          </div>
+
+          {detail.commissionAdjustments.length > 0 && (
+            <div className="rounded-lg border border-red-200 bg-red-50/70 p-3 text-xs text-red-900">
+              <p className="font-semibold">Catatan Koreksi Refund</p>
+              {detail.commissionAdjustments.map((adj) => (
+                <p key={adj.id} className="mt-1">
+                  {formatDate(adj.createdAt, true)} — Koreksi komisi {formatRupiah(adj.commissionDelta)} • Alasan:{" "}
+                  {adj.reason}
+                </p>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {openRevision && (
         <Card className="border-amber-300 bg-amber-50/50">

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { ORDER_STATUS_META, type BadgeTone } from "@/lib/order-status";
-import { PAYMENT_STATUS_META, VERIFICATION_META } from "@/lib/constants";
-import type { OrderStatus, PaymentSimulationStatus, VerificationStatus } from "@/types";
+import { COMMISSION_STATUS_META, PAYMENT_STATUS_META, VERIFICATION_META } from "@/lib/constants";
+import type { CommissionStatus, OrderStatus, PaymentSimulationStatus, VerificationStatus } from "@/types";
 import { CheckCircle2 } from "lucide-react";
 
 const toneClasses: Record<BadgeTone, string> = {
@@ -52,5 +52,19 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
 
 export function PaymentStatusBadge({ status }: { status: PaymentSimulationStatus }) {
   const meta = PAYMENT_STATUS_META[status];
+  return <Badge tone={meta.tone}>{meta.label}</Badge>;
+}
+
+export function CommissionStatusBadge({
+  status,
+  refunded = false,
+}: {
+  status: CommissionStatus;
+  refunded?: boolean;
+}) {
+  if (refunded) {
+    return <Badge tone="danger">Dikoreksi Refund</Badge>;
+  }
+  const meta = COMMISSION_STATUS_META[status];
   return <Badge tone={meta.tone}>{meta.label}</Badge>;
 }

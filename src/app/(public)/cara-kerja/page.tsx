@@ -23,7 +23,11 @@ const studentSteps = [
   { n: "2", title: "Unggah Portofolio & Buat Paket Layanan", desc: "Susun 1–3 paket harga tetap dengan durasi, persentase DP simulasi, dan batas revisi pasti." },
   { n: "3", title: "Tinjau Brief & Konfirmasi Pesanan", desc: "Periksa brief pesanan masuk sebelum menerima atau menolak pesanan." },
   { n: "4", title: "Kerjakan & Unggah Hasil Pekerjaan", desc: "Mulai pengerjaan setelah Admin menyetujui bukti DP simulasi, lalu unggah hasil secara berversi." },
-  { n: "5", title: "Selesaikan Revisi & Bangun Reputasi", desc: "Tindak lanjuti catatan revisi (sesuai kuota paket) dan kumpulkan ulasan asli dari UMKM." },
+  {
+    n: "5",
+    title: "Selesaikan Revisi, Terima Pendapatan Bersih & Bangun Reputasi",
+    desc: "Tindak lanjuti catatan revisi (sesuai kuota paket) dan kumpulkan ulasan asli. Komisi transaksi hanya dipotong dari pendapatan mahasiswa apabila pesanan selesai.",
+  },
 ];
 
 export default function CaraKerjaPage() {
@@ -91,6 +95,35 @@ export default function CaraKerjaPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="border-navy-200 bg-navy-50/40">
+        <CardHeader>
+          <CardTitle>Transparansi Komisi Transaksi (Khusus Mahasiswa)</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm leading-relaxed text-slate-700">
+          <p>
+            KampusKarya menerapkan skema <strong>komisi berbasis keberhasilan (success-based fee)</strong> untuk
+            mendukung operasional platform secara berkelanjutan — <strong>tanpa pajak tambahan dan tanpa biaya admin</strong>.
+          </p>
+          <ul className="list-disc space-y-1 pl-5 text-xs sm:text-sm">
+            <li>
+              <strong>UMKM membayar sesuai harga paket layanan</strong> tanpa tambahan biaya apa pun.
+            </li>
+            <li>
+              <strong>Komisi hanya dipotong dari pendapatan mahasiswa apabila pesanan selesai</strong> dan dikonfirmasi.
+              Pendapatan bersih mahasiswa = harga layanan dikurangi komisi transaksi.
+            </li>
+            <li>
+              <strong>Pesanan dibatalkan atau ditolak tidak dikenakan komisi (Rp0)</strong>. Selama proses revisi,
+              status komisi tetap estimasi.
+            </li>
+            <li>
+              Mahasiswa dapat melihat perkiraan komisi dan pendapatan bersih secara transparan saat membuat paket layanan
+              maupun pada halaman dashboard dan detail pesanan.
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   );
 }

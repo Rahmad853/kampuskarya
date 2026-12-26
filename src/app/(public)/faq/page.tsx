@@ -28,6 +28,10 @@ const faqs = [
     a: "Ya. KampusKarya terbuka untuk mahasiswa aktif dari berbagai perguruan tinggi negeri maupun swasta di seluruh Indonesia serta pelaku UMKM dari seluruh kota, kabupaten, dan provinsi di Indonesia.",
   },
   {
+    q: "Bagaimana skema komisi transaksi bagi mahasiswa di KampusKarya?",
+    a: "KampusKarya menggunakan komisi berbasis keberhasilan (success-based fee) tanpa pajak tambahan dan tanpa biaya admin. UMKM selalu membayar sesuai harga layanan. Komisi hanya dipotong dari pendapatan mahasiswa ketika pesanan selesai dan dikonfirmasi (pendapatan bersih = harga layanan dikurangi komisi). Jika pesanan dibatalkan atau ditolak, komisi bernilai Rp0. Mahasiswa dapat melihat perkiraan komisi dan pendapatan bersih langsung saat membuat paket layanan dan pada detail pesanan. Perubahan tarif oleh Admin tidak memengaruhi pesanan yang sudah dibuat sebelumnya.",
+  },
+  {
     q: "Apa yang terjadi jika bukti pembayaran DP simulasi ditolak oleh Admin?",
     a: "Status pesanan akan kembali ke 'Menunggu Bukti DP' beserta catatan alasan penolakan dari Admin, sehingga UMKM dapat mengunggah ulang bukti pembayaran simulasi yang sesuai.",
   },

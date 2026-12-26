@@ -2,14 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Edit2, Plus, Power, ShieldAlert, Trash2 } from "lucide-react";
+import { Edit2, Info, Plus, Power, ShieldAlert, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { DP_MAX, DP_MIN, REVISION_MAX } from "@/lib/constants";
+import {
+  calculateCommission,
+  formatCommissionRuleSummary,
+  resolveApplicableRule,
+} from "@/lib/commission";
+import { COMMISSION_SCOPE_LABEL, DP_MAX, DP_MIN, REVISION_MAX } from "@/lib/constants";
 import { IS_DEMO } from "@/lib/env";
 import { errorMessage, formatRupiah, randomId } from "@/lib/utils";
 import { listCategories } from "@/services/catalog.service";
+import { getCommissionRules } from "@/services/commission.service";
 import { deleteService, listMyServices, saveService, toggleServiceStatus } from "@/services/provider.service";
-import type { Attachment, Category, PackageTier, Service, ServicePackage } from "@/types";
+import type { Attachment, Category, CommissionRule, PackageTier, Service, ServicePackage } from "@/types";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/Card";
@@ -50,6 +56,7 @@ export default function StudentServicesPage() {
 
   const [services, setServices] = useState<Service[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [commissionRules, setCommissionRules] = useState<CommissionRule[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,9 +78,14 @@ export default function StudentServicesPage() {
     setLoading(true);
     setError(null);
     try {
-      const [svcs, cats] = await Promise.all([listMyServices(user), listCategories(true)]);
+      const [svcs, cats, commBundle] = await Promise.all([
+        listMyServices(user),
+        listCategories(true),
+        getCommissionRules(user, false).catch(() => null),
+      ]);
       setServices(svcs);
       setCategories(cats);
+      setCommissionRules(commBundle?.rules ?? []);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -449,6 +461,54 @@ export default function StudentServicesPage() {
                   onChange={(e) => updatePkg(idx, { featuresText: e.target.value })}
                   required
                 />
+
+                {/* Perkiraan Komisi Transaksi & Pendapatan Bersih Mahasiswa */}
+                {(() => {
+                  const applicableRule = resolveApplicableRule(commissionRules, {
+                    serviceId: editing?.id ?? null,
+                    categoryId: categoryId || null,
+                  });
+                  const validPrice = Number.isFinite(pkg.price) && pkg.price >= 0 ? Math.trunc(pkg.price) : 0;
+                  try {
+                    const preview = calculateCommission(validPrice, applicableRule);
+                    return (
+                      <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-navy-900">
+                            <Info className="h-3.5 w-3.5 text-navy-700" aria-hidden="true" />
+                            Perkiraan Komisi &amp; Pendapatan Bersih (saat pesanan selesai)
+                          </span>
+                          <span className="text-[11px] text-slate-600">
+                            Aturan {COMMISSION_SCOPE_LABEL[preview.rule.scope]}: {formatCommissionRuleSummary(preview.rule)}
+                          </span>
+                        </div>
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <div className="rounded-md bg-slate-50 px-2.5 py-2">
+                            <p className="text-[11px] text-slate-600">Harga Dibayar UMKM</p>
+                            <p className="font-bold text-slate-900">{formatRupiah(preview.grossAmount)}</p>
+                          </div>
+                          <div className="rounded-md bg-slate-50 px-2.5 py-2">
+                            <p className="text-[11px] text-slate-600">Perkiraan Komisi</p>
+                            <p className="font-bold text-navy-800">- {formatRupiah(preview.commissionAmount)}</p>
+                          </div>
+                          <div className="rounded-md bg-emerald-50 px-2.5 py-2">
+                            <p className="text-[11px] text-emerald-900">Pendapatan Bersih Anda</p>
+                            <p className="font-bold text-emerald-800">{formatRupiah(preview.studentNetAmount)}</p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  } catch (err) {
+                    return (
+                      <div
+                        role="alert"
+                        className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"
+                      >
+                        <strong>Perhatian tarif komisi:</strong> {errorMessage(err)}
+                      </div>
+                    );
+                  }
+                })()}
               </div>
             ))}
           </div>

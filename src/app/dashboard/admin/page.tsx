@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, CreditCard, Package, ShieldCheck, ShoppingBag, Users } from "lucide-react";
+import { Activity, CreditCard, Package, Percent, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { getAdminDashboardStats } from "@/services/admin.service";
@@ -81,6 +81,25 @@ export default function AdminDashboardHome() {
           value={formatRupiah(stats.approvedDpTotal)}
           hint={`Total selesai: ${formatRupiah(stats.completedOrderVolume)}`}
           icon={<Activity className="h-5 w-5" />}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <StatCard
+          label="Komisi Transaksi Diperoleh (Bersih)"
+          value={formatRupiah(stats.commissionEarnedNetTotal)}
+          hint={
+            stats.commissionRefundTotal < 0
+              ? `Termasuk koreksi refund ${formatRupiah(stats.commissionRefundTotal)}`
+              : "Dari pesanan berstatus Selesai"
+          }
+          icon={<Percent className="h-5 w-5" />}
+        />
+        <StatCard
+          label="Komisi Transaksi Estimasi"
+          value={formatRupiah(stats.commissionEstimatedTotal)}
+          hint="Pesanan masih berjalan / revisi (belum final)"
+          icon={<Percent className="h-5 w-5" />}
         />
       </div>
 
