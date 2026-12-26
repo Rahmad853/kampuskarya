@@ -43,7 +43,7 @@ rules_version = '2';
 //    - description: string (0..500), isActive: bool, sortOrder: int (0..10000)
 //    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
 //
-// 5. services/{id} (publicly readable; verified student required to create/activate)
+// 5. services/{id} (active publicly readable; owner & admin read all; verified student to create/activate)
 //    - id: string (== id, immutable), studentId: string (immutable)
 //    - categoryId: string (1..128), title: string (1..150), description: string (1..5000)
 //    - thumbnailUrl: string (1..2048), galleryUrls: list (<= 10)
@@ -71,8 +71,8 @@ rules_version = '2';
 // 10. payment_simulations/{id} (UMKM creates pending simulation; admin verifies)
 // 11. deliverables/{id} (immutable after creation by student)
 // 12. revisions/{id} (UMKM creates open; student resolves open -> resolved)
-// 13. reviews/{orderId} (publicly readable; UMKM creates once order is completed; admin moderates)
-// 14. notifications/{id} (recipient & admin read/update/delete; active user creates)
+// 13. reviews/{orderId} (published publicly readable; participants & admin read hidden; UMKM creates once completed; admin moderates)
+// 14. notifications/{id} (recipient & admin read/update/delete; active user creates; safe relative internal links only)
 // 15. admin_logs/{id} (immutable; admin read & create only)
 // 16. private_files/{fileId} (server-only via Firebase Admin SDK; client read/write denied)
 //    - id: string (== fileId)
@@ -108,23 +108,29 @@ service cloud.firestore {
       return get(userPath(uid));
     }
 
+    function isActiveRoleDoc(u, role) {
+      return u is map &&
+             u.get('status', '') == 'active' &&
+             u.get('role', '') == role;
+    }
+
     function isActiveUser() {
-      return isSignedIn() &&
-             exists(userPath(request.auth.uid)) &&
-             getUser(request.auth.uid).data.status == 'active';
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', '') == 'active';
     }
 
     function hasRole(role) {
-      return isActiveUser() &&
-             getUser(request.auth.uid).data.role == role;
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             isActiveRoleDoc(get(/databases/$(database)/documents/users/$(request.auth.uid)).data, role);
     }
 
     // Supports atomic registration writeBatch creating users/{uid} alongside profile
     function hasRoleAfter(role) {
-      return isSignedIn() &&
-             existsAfter(userPath(request.auth.uid)) &&
-             getAfter(userPath(request.auth.uid)).data.status == 'active' &&
-             getAfter(userPath(request.auth.uid)).data.role == role;
+      return request.auth != null &&
+             existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             isActiveRoleDoc(getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data, role);
     }
 
     function isAdmin() {
@@ -134,12 +140,25 @@ service cloud.firestore {
     function isVerifiedStudent() {
       return hasRole('student') &&
              exists(/databases/$(database)/documents/student_profiles/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/student_profiles/$(request.auth.uid)).data.verificationStatus == 'verified';
+             get(/databases/$(database)/documents/student_profiles/$(request.auth.uid)).data.get('verificationStatus', '') == 'verified';
     }
 
     function isParticipant(data) {
       return isActiveUser() &&
              (data.umkmId == request.auth.uid || data.studentId == request.auth.uid);
+    }
+
+    function isOrderDocParticipant(ord) {
+      return ord is map &&
+             (ord.get('umkmId', null) == request.auth.uid ||
+              ord.get('studentId', null) == request.auth.uid);
+    }
+
+    function isOrderParticipant(orderId) {
+      let ordPath = /databases/$(database)/documents/orders/$(orderId);
+      return isActiveUser() &&
+             exists(ordPath) &&
+             isOrderDocParticipant(get(ordPath).data);
     }
 
     // =========================================================================
@@ -183,9 +202,15 @@ service cloud.firestore {
              email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
+    function isValidDocId(val) {
+      return val is string &&
+             val.size() <= 128 &&
+             val.matches('^[^/]+$') &&
+             !(val in ['.', '..']);
+    }
+
     function isValidISODate(val) {
       return val is string &&
-             val.size() >= 10 &&
              val.size() <= 40 &&
              val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
     }
@@ -198,6 +223,35 @@ service cloud.firestore {
 
     function isValidList(val, maxSize) {
       return val is list && val.size() <= maxSize;
+    }
+
+    function isSafeHttpUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             url.matches('^https?://[^\\s]+$');
+    }
+
+    function areValidReferenceLinks(links) {
+      return links is list &&
+             links.size() <= 10 &&
+             (links.size() < 1 || isSafeHttpUrl(links[0])) &&
+             (links.size() < 2 || isSafeHttpUrl(links[1])) &&
+             (links.size() < 3 || isSafeHttpUrl(links[2])) &&
+             (links.size() < 4 || isSafeHttpUrl(links[3])) &&
+             (links.size() < 5 || isSafeHttpUrl(links[4])) &&
+             (links.size() < 6 || isSafeHttpUrl(links[5])) &&
+             (links.size() < 7 || isSafeHttpUrl(links[6])) &&
+             (links.size() < 8 || isSafeHttpUrl(links[7])) &&
+             (links.size() < 9 || isSafeHttpUrl(links[8])) &&
+             (links.size() < 10 || isSafeHttpUrl(links[9]));
+    }
+
+    function isOptionalSafeInternalLink(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() <= maxLen &&
+              data[field].matches('^/[^/\\\\][^\\r\\n\\\\]*$'));
     }
 
     function isValidOrderStatus(status) {
@@ -370,8 +424,50 @@ service cloud.firestore {
              isOptionalBool(data, 'isDemo');
     }
 
-    function isValidOrder(data, orderId) {
-      return hasOnlyAllowedFields([
+    function matchesServicePackage(pkg, pkgId, data) {
+      return pkg is map &&
+             pkg.get('id', null) == pkgId &&
+             pkg.get('price', null) == data.totalPrice &&
+             pkg.get('dpPercent', null) == data.dpPercent &&
+             pkg.get('revisions', null) == data.revisionLimit;
+    }
+
+    function matchesActiveServiceDoc(svc, data) {
+      let snap = data.packageSnapshot;
+      let rawDp = data.totalPrice * data.dpPercent / 100.0;
+      let pkgs = svc.get('packages', null);
+      return svc is map &&
+             svc.get('status', '') == 'active' &&
+             svc.get('studentId', null) is string &&
+             svc.studentId == data.studentId &&
+             svc.get('categoryId', null) is string &&
+             svc.categoryId == data.categoryId &&
+             snap.get('id', null) is string &&
+             snap.id.size() > 0 &&
+             snap.get('price', null) == data.totalPrice &&
+             snap.get('dpPercent', null) == data.dpPercent &&
+             snap.get('revisions', null) == data.revisionLimit &&
+             data.dpAmount >= math.floor(rawDp) &&
+             data.dpAmount <= math.ceil(rawDp) &&
+             pkgs is list &&
+             pkgs.size() >= 1 &&
+             (
+               matchesServicePackage(pkgs[0], snap.id, data) ||
+               (pkgs.size() > 1 && matchesServicePackage(pkgs[1], snap.id, data)) ||
+               (pkgs.size() > 2 && matchesServicePackage(pkgs[2], snap.id, data))
+             );
+    }
+
+    function matchesActiveService(data) {
+      let svcPath = /databases/$(database)/documents/services/$(data.serviceId);
+      return exists(svcPath) && matchesActiveServiceDoc(get(svcPath).data, data);
+    }
+
+    function isValidOrderCreate(orderId) {
+      let data = request.resource.data;
+      let keys = data.keys();
+      return hasRole('umkm') &&
+             keys.hasOnly([
                'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
                'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
                'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit', 'revisionsUsed',
@@ -379,7 +475,7 @@ service cloud.firestore {
                'lastStatusNote', 'acceptedAt', 'startedAt', 'completedAt', 'cancelledAt',
                'createdAt', 'updatedAt', 'isDemo'
              ]) &&
-             hasRequiredFields([
+             keys.hasAll([
                'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
                'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
                'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit', 'revisionsUsed',
@@ -387,114 +483,225 @@ service cloud.firestore {
                'createdAt', 'updatedAt'
              ]) &&
              data.id == orderId &&
-             isNonEmptyString(data.code, 40) &&
-             isNonEmptyString(data.umkmId, 128) &&
-             isNonEmptyString(data.studentId, 128) &&
-             isNonEmptyString(data.serviceId, 128) &&
-             isNonEmptyString(data.categoryId, 128) &&
-             isNonEmptyString(data.serviceTitle, 150) &&
-             isNonEmptyString(data.studentName, 120) &&
-             isNonEmptyString(data.umkmName, 150) &&
+             data.umkmId == request.auth.uid &&
+             data.status == 'pending_acceptance' &&
+             data.paymentStatus == 'none' &&
+             data.revisionsUsed == 0 &&
+             data.deliverableCount == 0 &&
+             data.reviewed == false &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 40 &&
+             data.serviceId is string && data.serviceId.size() <= 128 &&
+             data.serviceId.matches('^[^/]+$') && !(data.serviceId in ['.', '..']) &&
+             data.serviceTitle is string && data.serviceTitle.size() > 0 && data.serviceTitle.size() <= 150 &&
+             data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 120 &&
+             data.umkmName is string && data.umkmName.size() > 0 && data.umkmName.size() <= 150 &&
              data.packageSnapshot is map &&
              data.totalPrice is number && data.totalPrice > 0 && data.totalPrice <= 1000000000 &&
              data.dpPercent is number && data.dpPercent >= 30 && data.dpPercent <= 100 &&
-             data.dpAmount is number && data.dpAmount >= 0 && data.dpAmount <= data.totalPrice &&
+             data.dpAmount is number && data.dpAmount <= data.totalPrice &&
              data.revisionLimit is int && data.revisionLimit >= 0 && data.revisionLimit <= 5 &&
-             data.revisionsUsed is int && data.revisionsUsed >= 0 && data.revisionsUsed <= data.revisionLimit &&
              isValidISODate(data.deadline) &&
-             isValidOrderStatus(data.status) &&
-             data.paymentStatus in ['none', 'pending', 'approved', 'rejected'] &&
-             data.deliverableCount is int && data.deliverableCount >= 0 && data.deliverableCount <= 100 &&
-             data.reviewed is bool &&
-             isOptionalStringMax(data, 'lastStatusNote', 1000) &&
-             isOptionalISODate(data, 'acceptedAt') &&
-             isOptionalISODate(data, 'startedAt') &&
-             isOptionalISODate(data, 'completedAt') &&
-             isOptionalISODate(data, 'cancelledAt') &&
              isValidISODate(data.createdAt) &&
              isValidISODate(data.updatedAt) &&
-             isOptionalBool(data, 'isDemo');
+             (data.get('lastStatusNote', null) == null ||
+              (data.lastStatusNote is string && data.lastStatusNote.size() <= 1000)) &&
+             data.get('acceptedAt', null) == null &&
+             data.get('startedAt', null) == null &&
+             data.get('completedAt', null) == null &&
+             data.get('cancelledAt', null) == null &&
+             (!('isDemo' in data) || data.isDemo is bool) &&
+             matchesActiveService(data);
     }
 
-    function isValidStudentOrderUpdate() {
-      let prev = resource.data;
-      let next = request.resource.data;
-      let changed = next.diff(prev).affectedKeys();
-      return hasRole('student') &&
-             prev.studentId == request.auth.uid &&
+    function isValidOrderMutableFields(next) {
+      return next.keys().hasAll([
+               'status', 'paymentStatus', 'revisionsUsed',
+               'deliverableCount', 'reviewed', 'updatedAt'
+             ]) &&
+             isValidOrderStatus(next.status) &&
+             next.paymentStatus in ['none', 'pending', 'approved', 'rejected'] &&
+             next.get('revisionLimit', null) is int &&
+             next.revisionsUsed is int && next.revisionsUsed >= 0 && next.revisionsUsed <= next.revisionLimit &&
+             next.deliverableCount is int && next.deliverableCount >= 0 && next.deliverableCount <= 100 &&
+             next.reviewed is bool &&
+             isOptionalStringMax(next, 'lastStatusNote', 1000) &&
+             isOptionalISODate(next, 'acceptedAt') &&
+             isOptionalISODate(next, 'startedAt') &&
+             isOptionalISODate(next, 'completedAt') &&
+             isOptionalISODate(next, 'cancelledAt') &&
+             isValidISODate(next.updatedAt);
+    }
+
+    function isValidStudentOrderTransition(prev, next, changed) {
+      return prev.get('studentId', null) == request.auth.uid &&
              (
                // Accept order: pending_acceptance -> waiting_dp_proof
-               (prev.status == 'pending_acceptance' &&
+               (prev.get('status', null) == 'pending_acceptance' &&
                 next.status == 'waiting_dp_proof' &&
                 changed.hasOnly(['status', 'acceptedAt', 'lastStatusNote', 'updatedAt'])) ||
                // Reject order: pending_acceptance -> rejected
-               (prev.status == 'pending_acceptance' &&
+               (prev.get('status', null) == 'pending_acceptance' &&
                 next.status == 'rejected' &&
                 changed.hasOnly(['status', 'lastStatusNote', 'updatedAt'])) ||
                // Submit deliverable: in_progress | revision_requested -> submitted_for_review
-               (prev.status in ['in_progress', 'revision_requested'] &&
+               (prev.get('status', null) in ['in_progress', 'revision_requested'] &&
+                prev.get('deliverableCount', null) is int &&
                 next.status == 'submitted_for_review' &&
                 next.deliverableCount == prev.deliverableCount + 1 &&
                 changed.hasOnly(['status', 'deliverableCount', 'lastStatusNote', 'updatedAt']))
              );
     }
 
-    function isValidUmkmOrderUpdate() {
-      let prev = resource.data;
-      let next = request.resource.data;
-      let changed = next.diff(prev).affectedKeys();
-      return hasRole('umkm') &&
-             prev.umkmId == request.auth.uid &&
+    function isValidUmkmOrderTransition(prev, next, changed) {
+      return prev.get('umkmId', null) == request.auth.uid &&
              (
                // Cancel before payment verification
-               (prev.status in ['pending_acceptance', 'accepted', 'waiting_dp_proof'] &&
+               (prev.get('status', null) in ['pending_acceptance', 'accepted', 'waiting_dp_proof'] &&
                 next.status == 'cancelled' &&
                 changed.hasOnly(['status', 'cancelledAt', 'lastStatusNote', 'updatedAt'])) ||
                // Upload DP proof: waiting_dp_proof -> payment_verification
-               (prev.status == 'waiting_dp_proof' &&
+               (prev.get('status', null) == 'waiting_dp_proof' &&
                 next.status == 'payment_verification' &&
                 next.paymentStatus == 'pending' &&
                 changed.hasOnly(['status', 'paymentStatus', 'lastStatusNote', 'updatedAt'])) ||
                // Request revision within limit: submitted_for_review -> revision_requested
-               (prev.status == 'submitted_for_review' &&
+               (prev.get('status', null) == 'submitted_for_review' &&
+                prev.get('revisionsUsed', null) is int &&
+                prev.get('revisionLimit', null) is int &&
                 next.status == 'revision_requested' &&
                 next.revisionsUsed == prev.revisionsUsed + 1 &&
                 next.revisionsUsed <= prev.revisionLimit &&
                 changed.hasOnly(['status', 'revisionsUsed', 'lastStatusNote', 'updatedAt'])) ||
                // Complete order: submitted_for_review -> completed
-               (prev.status == 'submitted_for_review' &&
+               (prev.get('status', null) == 'submitted_for_review' &&
                 next.status == 'completed' &&
                 changed.hasOnly(['status', 'completedAt', 'lastStatusNote', 'updatedAt'])) ||
                // Mark order as reviewed after completion without changing status
-               (prev.status == 'completed' &&
-                prev.reviewed == false &&
+               (prev.get('status', null) == 'completed' &&
+                prev.get('reviewed', null) == false &&
                 next.status == 'completed' &&
                 next.reviewed == true &&
                 changed.hasOnly(['reviewed', 'updatedAt']))
              );
     }
 
-    function isValidAdminOrderUpdate() {
-      let prev = resource.data;
-      let next = request.resource.data;
-      let changed = next.diff(prev).affectedKeys();
-      return isAdmin() &&
-             (
+    function isValidAdminOrderTransition(prev, next, changed) {
+      return (
                // Approve DP proof: payment_verification -> in_progress
-               (prev.status == 'payment_verification' &&
+               (prev.get('status', null) == 'payment_verification' &&
                 next.status == 'in_progress' &&
                 next.paymentStatus == 'approved' &&
                 changed.hasOnly(['status', 'paymentStatus', 'startedAt', 'lastStatusNote', 'updatedAt'])) ||
                // Reject DP proof: payment_verification -> waiting_dp_proof
-               (prev.status == 'payment_verification' &&
+               (prev.get('status', null) == 'payment_verification' &&
                 next.status == 'waiting_dp_proof' &&
                 next.paymentStatus == 'rejected' &&
                 changed.hasOnly(['status', 'paymentStatus', 'lastStatusNote', 'updatedAt'])) ||
                // Cancel any non-terminal order
-               (!isTerminalOrderStatus(prev.status) &&
+               (!isTerminalOrderStatus(prev.get('status', '')) &&
                 next.status == 'cancelled' &&
                 changed.hasOnly(['status', 'cancelledAt', 'lastStatusNote', 'updatedAt']))
              );
+    }
+
+    function isValidOrderUpdateForActor(actorDoc) {
+      let prev = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(prev).affectedKeys();
+      return actorDoc is map &&
+             actorDoc.get('status', '') == 'active' &&
+             isValidOrderMutableFields(next) &&
+             (
+               (actorDoc.get('role', '') == 'student' && isValidStudentOrderTransition(prev, next, changed)) ||
+               (actorDoc.get('role', '') == 'umkm' && isValidUmkmOrderTransition(prev, next, changed)) ||
+               (actorDoc.get('role', '') == 'admin' && isValidAdminOrderTransition(prev, next, changed))
+             );
+    }
+
+    function isValidOrderUpdate() {
+      return isSignedIn() &&
+             exists(userPath(request.auth.uid)) &&
+             isValidOrderUpdateForActor(getUser(request.auth.uid).data);
+    }
+
+    function matchesOrderAfterForBrief(ord, data) {
+      return ord is map &&
+             ord.get('umkmId', null) == request.auth.uid &&
+             ord.get('studentId', null) == data.studentId;
+    }
+
+    function isValidOrderBriefParent(orderId, data) {
+      let ordPath = /databases/$(database)/documents/orders/$(orderId);
+      return existsAfter(ordPath) && matchesOrderAfterForBrief(getAfter(ordPath).data, data);
+    }
+
+    function matchesOrderAfterParticipants(ord, data) {
+      return ord is map &&
+             ord.get('umkmId', null) == data.umkmId &&
+             ord.get('studentId', null) == data.studentId;
+    }
+
+    function isValidOrderStatusHistoryParent(data) {
+      let ordPath = /databases/$(database)/documents/orders/$(data.orderId);
+      return existsAfter(ordPath) && matchesOrderAfterParticipants(getAfter(ordPath).data, data);
+    }
+
+    function matchesOrderForPayment(ord, data) {
+      return ord is map &&
+             ord.get('umkmId', null) == request.auth.uid &&
+             ord.get('studentId', null) == data.studentId &&
+             ord.get('status', null) == 'waiting_dp_proof' &&
+             ord.get('dpAmount', null) == data.amount &&
+             ord.get('totalPrice', null) == data.totalPrice &&
+             ord.get('dpPercent', null) == data.dpPercent;
+    }
+
+    function isValidPaymentOrderParent(data) {
+      let ordPath = /databases/$(database)/documents/orders/$(data.orderId);
+      return exists(ordPath) && matchesOrderForPayment(get(ordPath).data, data);
+    }
+
+    function matchesOrderForDeliverable(ord, data) {
+      return ord is map &&
+             ord.get('studentId', null) == request.auth.uid &&
+             ord.get('umkmId', null) == data.umkmId &&
+             ord.get('status', null) in ['in_progress', 'revision_requested'] &&
+             ord.get('deliverableCount', null) is int &&
+             data.version == ord.deliverableCount + 1;
+    }
+
+    function isValidDeliverableOrderParent(data) {
+      let ordPath = /databases/$(database)/documents/orders/$(data.orderId);
+      return exists(ordPath) && matchesOrderForDeliverable(get(ordPath).data, data);
+    }
+
+    function matchesOrderForRevision(ord, data) {
+      return ord is map &&
+             ord.get('umkmId', null) == request.auth.uid &&
+             ord.get('studentId', null) == data.studentId &&
+             ord.get('status', null) == 'submitted_for_review' &&
+             ord.get('revisionsUsed', null) is int &&
+             ord.get('revisionLimit', null) is int &&
+             ord.revisionsUsed < ord.revisionLimit &&
+             data.revisionNumber == ord.revisionsUsed + 1;
+    }
+
+    function isValidRevisionOrderParent(data) {
+      let ordPath = /databases/$(database)/documents/orders/$(data.orderId);
+      return exists(ordPath) && matchesOrderForRevision(get(ordPath).data, data);
+    }
+
+    function matchesCompletedOrderDoc(ord, data) {
+      return ord is map &&
+             ord.get('umkmId', null) == request.auth.uid &&
+             ord.get('status', null) == 'completed' &&
+             ord.get('studentId', null) == data.studentId &&
+             ord.get('serviceId', null) == data.serviceId;
+    }
+
+    function matchesCompletedOrderForReview(orderId, data) {
+      let ordPath = /databases/$(database)/documents/orders/$(orderId);
+      return exists(ordPath) && matchesCompletedOrderDoc(get(ordPath).data, data);
     }
 
     function isValidOrderBrief(data, orderId) {
@@ -519,7 +726,7 @@ service cloud.firestore {
              isNonEmptyString(data.description, 5000) &&
              isNonEmptyString(data.goal, 2000) &&
              isValidList(data.references, 10) &&
-             isValidList(data.referenceLinks, 10) &&
+             areValidReferenceLinks(data.referenceLinks) &&
              isNonEmptyString(data.outputFormat, 300) &&
              isStringMax(data.requiredText, 5000) &&
              isStringMax(data.colorConcept, 500) &&
@@ -544,7 +751,7 @@ service cloud.firestore {
                'createdAt', 'updatedAt'
              ]) &&
              data.id == id &&
-             isNonEmptyString(data.orderId, 128) &&
+             isValidDocId(data.orderId) &&
              isNonEmptyString(data.umkmId, 128) &&
              isNonEmptyString(data.studentId, 128) &&
              (data.fromStatus == null || isValidOrderStatus(data.fromStatus)) &&
@@ -571,7 +778,7 @@ service cloud.firestore {
                'status', 'isSimulation', 'createdAt', 'updatedAt'
              ]) &&
              data.id == id &&
-             isNonEmptyString(data.orderId, 128) &&
+             isValidDocId(data.orderId) &&
              isNonEmptyString(data.orderCode, 40) &&
              isNonEmptyString(data.umkmId, 128) &&
              isNonEmptyString(data.studentId, 128) &&
@@ -602,7 +809,7 @@ service cloud.firestore {
                'files', 'note', 'createdAt', 'updatedAt'
              ]) &&
              data.id == id &&
-             isNonEmptyString(data.orderId, 128) &&
+             isValidDocId(data.orderId) &&
              isNonEmptyString(data.umkmId, 128) &&
              isNonEmptyString(data.studentId, 128) &&
              data.version is int && data.version >= 1 && data.version <= 100 &&
@@ -624,7 +831,7 @@ service cloud.firestore {
                'note', 'attachments', 'status', 'createdAt', 'updatedAt'
              ]) &&
              data.id == id &&
-             isNonEmptyString(data.orderId, 128) &&
+             isValidDocId(data.orderId) &&
              isNonEmptyString(data.umkmId, 128) &&
              isNonEmptyString(data.studentId, 128) &&
              data.revisionNumber is int && data.revisionNumber >= 1 && data.revisionNumber <= 5 &&
@@ -680,7 +887,7 @@ service cloud.firestore {
              isNonEmptyString(data.userId, 128) &&
              isNonEmptyString(data.title, 200) &&
              isNonEmptyString(data.message, 1000) &&
-             isOptionalStringMax(data, 'link', 500) &&
+             isOptionalSafeInternalLink(data, 'link', 500) &&
              data.read is bool &&
              isNonEmptyString(data.createdBy, 128) &&
              isValidISODate(data.createdAt) &&
@@ -798,7 +1005,13 @@ service cloud.firestore {
     // 5. services/{id}
     // =========================================================================
     match /services/{id} {
-      allow read: if true;
+      allow get: if (resource != null && resource.data.status == 'active') ||
+                    isAdmin() ||
+                    (resource != null && isActiveUser() && resource.data.studentId == request.auth.uid);
+
+      allow list: if resource.data.status == 'active' ||
+                     isAdmin() ||
+                     (isActiveUser() && resource.data.studentId == request.auth.uid);
 
       allow create: if isVerifiedStudent() &&
                        isValidService(request.resource.data, id) &&
@@ -852,27 +1065,9 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow read: if isParticipant(resource.data) || isAdmin();
 
-      allow create: if hasRole('umkm') &&
-                       isValidOrder(request.resource.data, orderId) &&
-                       request.resource.data.umkmId == request.auth.uid &&
-                       request.resource.data.status == 'pending_acceptance' &&
-                       request.resource.data.paymentStatus == 'none' &&
-                       request.resource.data.revisionsUsed == 0 &&
-                       request.resource.data.deliverableCount == 0 &&
-                       request.resource.data.reviewed == false;
+      allow create: if isValidOrderCreate(orderId);
 
-      allow update: if isValidOrder(request.resource.data, orderId) &&
-                       areImmutableFieldsUnchanged([
-                         'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
-                         'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
-                         'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit',
-                         'deadline', 'createdAt'
-                       ]) &&
-                       (
-                         isValidStudentOrderUpdate() ||
-                         isValidUmkmOrderUpdate() ||
-                         isValidAdminOrderUpdate()
-                       );
+      allow update: if isValidOrderUpdate();
 
       allow delete: if false;
     }
@@ -885,7 +1080,8 @@ service cloud.firestore {
 
       allow create: if hasRole('umkm') &&
                        isValidOrderBrief(request.resource.data, orderId) &&
-                       request.resource.data.umkmId == request.auth.uid;
+                       request.resource.data.umkmId == request.auth.uid &&
+                       isValidOrderBriefParent(orderId, request.resource.data);
 
       allow update, delete: if false;
     }
@@ -897,7 +1093,8 @@ service cloud.firestore {
       allow read: if isParticipant(resource.data) || isAdmin();
 
       allow create: if isValidOrderStatusHistory(request.resource.data, id) &&
-                       (isParticipant(request.resource.data) || isAdmin());
+                       (isParticipant(request.resource.data) || isAdmin()) &&
+                       isValidOrderStatusHistoryParent(request.resource.data);
 
       allow update, delete: if false;
     }
@@ -913,7 +1110,8 @@ service cloud.firestore {
                        request.resource.data.umkmId == request.auth.uid &&
                        request.resource.data.isSimulation == true &&
                        request.resource.data.status == 'pending' &&
-                       (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == null);
+                       request.resource.data.get('reviewedBy', null) == null &&
+                       isValidPaymentOrderParent(request.resource.data);
 
       allow update: if isAdmin() &&
                        isValidPaymentSimulation(request.resource.data, id) &&
@@ -940,7 +1138,8 @@ service cloud.firestore {
 
       allow create: if hasRole('student') &&
                        isValidDeliverable(request.resource.data, id) &&
-                       request.resource.data.studentId == request.auth.uid;
+                       request.resource.data.studentId == request.auth.uid &&
+                       isValidDeliverableOrderParent(request.resource.data);
 
       allow update, delete: if false;
     }
@@ -954,7 +1153,8 @@ service cloud.firestore {
       allow create: if hasRole('umkm') &&
                        isValidRevision(request.resource.data, id) &&
                        request.resource.data.umkmId == request.auth.uid &&
-                       request.resource.data.status == 'open';
+                       request.resource.data.status == 'open' &&
+                       isValidRevisionOrderParent(request.resource.data);
 
       allow update: if hasRole('student') &&
                        resource.data.studentId == request.auth.uid &&
@@ -976,18 +1176,25 @@ service cloud.firestore {
     // 13. reviews/{orderId}
     // =========================================================================
     match /reviews/{orderId} {
-      allow read: if true;
+      allow get: if (resource != null && resource.data.status == 'published') ||
+                    isAdmin() ||
+                    (resource != null && isActiveUser() &&
+                     (resource.data.umkmId == request.auth.uid ||
+                      resource.data.studentId == request.auth.uid)) ||
+                    (resource == null && isOrderParticipant(orderId));
+
+      allow list: if resource.data.status == 'published' ||
+                     isAdmin() ||
+                     (isActiveUser() &&
+                      (resource.data.umkmId == request.auth.uid ||
+                       resource.data.studentId == request.auth.uid));
 
       allow create: if hasRole('umkm') &&
                        isValidReview(request.resource.data, orderId) &&
                        request.resource.data.umkmId == request.auth.uid &&
                        request.resource.data.status == 'published' &&
-                       (!('moderatedBy' in request.resource.data) || request.resource.data.moderatedBy == null) &&
-                       exists(/databases/$(database)/documents/orders/$(orderId)) &&
-                       get(/databases/$(database)/documents/orders/$(orderId)).data.umkmId == request.auth.uid &&
-                       get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'completed' &&
-                       get(/databases/$(database)/documents/orders/$(orderId)).data.studentId == request.resource.data.studentId &&
-                       get(/databases/$(database)/documents/orders/$(orderId)).data.serviceId == request.resource.data.serviceId;
+                       request.resource.data.get('moderatedBy', null) == null &&
+                       matchesCompletedOrderForReview(orderId, request.resource.data);
 
       allow update: if isAdmin() &&
                        isValidReview(request.resource.data, orderId) &&

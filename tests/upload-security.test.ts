@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { handleDownloadRequest, handleUploadRequest, type UploadHandlerDeps } from "../src/lib/server/upload-handlers";
 import { HttpAuthError, type AuthenticatedActor } from "../src/lib/server/auth";
 import { ServerConfigError } from "../src/lib/server/firebase-admin";
+import { createMemoryRateLimiter } from "../src/lib/server/rate-limit";
 import type { BlobStorageAdapter } from "../src/lib/server/blob-storage";
 import { detectMimeFromMagicBytes, sanitizeFilename, validateUploadedBuffer } from "../src/lib/server/file-validation";
 import type { Order, OrderBrief, PrivateFileMetadata, StudentProfile } from "../src/types";
@@ -133,6 +134,7 @@ function makeHarness() {
   };
 
   const deps: UploadHandlerDeps = {
+    rateLimiter: createMemoryRateLimiter(),
     async authenticate(request) {
       const auth = request.headers.get("authorization") ?? "";
       if (!auth.startsWith("Bearer ")) {
@@ -536,4 +538,22 @@ test("Lampiran brief privat: hanya UMKM pemilik, mahasiswa peserta pesanan terka
     (await handleDownloadRequest(makeDownloadReq(id, "tok-umkm-2", "?orderId=ord-in-progress"), id, h.deps)).status,
     403,
   );
+});
+
+test("Rate limiting menolak burst request melebihi batas dengan HTTP 429 & header Retry-After", async () => {
+  const h = makeHarness();
+  let lastStatus = 0;
+  let retryAfter: string | null = null;
+
+  // Batas upload per IP adalah 20/menit -> kirim 21 permintaan dari IP sama
+  for (let i = 0; i < 21; i++) {
+    const req = makeUploadReq({ purpose: "student_ktm" });
+    req.headers.set("x-forwarded-for", "203.0.113.99");
+    const res = await handleUploadRequest(req, h.deps);
+    lastStatus = res.status;
+    retryAfter = res.headers.get("retry-after");
+  }
+
+  assert.equal(lastStatus, 429);
+  assert.ok(retryAfter && Number(retryAfter) >= 1);
 });

@@ -4,7 +4,7 @@ import { Download, ExternalLink, FileText, History, Image as ImageIcon, Lock, Re
 import { useAuth } from "@/context/AuthContext";
 import { ACTOR_LABEL, ORDER_STATUS_META } from "@/lib/order-status";
 import { PAYMENT_METHOD_LABEL } from "@/lib/constants";
-import { formatDate, formatRupiah } from "@/lib/utils";
+import { formatDate, formatRupiah, isSafeHttpUrl } from "@/lib/utils";
 import type { OrderFullDetail } from "@/services/order.service";
 import { Badge, OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -52,23 +52,25 @@ export function OrderBriefCard({ detail }: { detail: OrderFullDetail }) {
           ))}
         </dl>
 
-        {brief.referenceLinks.length > 0 && (
+        {brief.referenceLinks.filter((u) => isSafeHttpUrl(u)).length > 0 && (
           <div className="border-t border-slate-100 pt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tautan Referensi</p>
             <ul className="mt-2 space-y-1">
-              {brief.referenceLinks.map((url, idx) => (
-                <li key={idx}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-navy-700 hover:underline break-all"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                    {url}
-                  </a>
-                </li>
-              ))}
+              {brief.referenceLinks
+                .filter((u) => isSafeHttpUrl(u))
+                .map((url, idx) => (
+                  <li key={idx}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-navy-700 hover:underline break-all"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      {url}
+                    </a>
+                  </li>
+                ))}
             </ul>
           </div>
         )}
@@ -288,7 +290,7 @@ export function OrderHistoryCard({ detail }: { detail: OrderFullDetail }) {
                   </>
                 )}
                 <OrderStatusBadge status={h.toStatus} />
-                <span className="text-xs text-slate-400">{formatDate(h.createdAt, true)}</span>
+                <span className="text-xs text-slate-600">{formatDate(h.createdAt, true)}</span>
               </div>
               <p className="mt-1 text-xs text-slate-700">{h.note}</p>
               <p className="mt-0.5 text-[11px] text-slate-500">

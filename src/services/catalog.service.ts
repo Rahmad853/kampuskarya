@@ -29,7 +29,7 @@ export async function listPublicServices(filters?: CatalogFilters): Promise<Serv
     r.list<Service>(COLLECTIONS.services, { where: [["status", "==", "active"]] }),
     r.list<StudentProfile>(COLLECTIONS.studentProfiles),
     r.list<Category>(COLLECTIONS.categories),
-    r.list<Review>(COLLECTIONS.reviews),
+    r.list<Review>(COLLECTIONS.reviews, { where: [["status", "==", "published"]] }),
   ]);
 
   const studentMap = new Map(students.map((s) => [s.id, s]));
@@ -116,8 +116,18 @@ export async function getServiceDetail(serviceId: string): Promise<ServiceDetail
   const [student, category, serviceReviews, studentReviews] = await Promise.all([
     r.get<StudentProfile>(COLLECTIONS.studentProfiles, service.studentId),
     r.get<Category>(COLLECTIONS.categories, service.categoryId),
-    r.list<Review>(COLLECTIONS.reviews, { where: [["serviceId", "==", serviceId]] }),
-    r.list<Review>(COLLECTIONS.reviews, { where: [["studentId", "==", service.studentId]] }),
+    r.list<Review>(COLLECTIONS.reviews, {
+      where: [
+        ["serviceId", "==", serviceId],
+        ["status", "==", "published"],
+      ],
+    }),
+    r.list<Review>(COLLECTIONS.reviews, {
+      where: [
+        ["studentId", "==", service.studentId],
+        ["status", "==", "published"],
+      ],
+    }),
   ]);
 
   const publishedServiceReviews = sortByDateDesc(serviceReviews.filter((rev) => rev.status === "published"));
@@ -147,8 +157,18 @@ export async function getStudentPublicDetail(studentId: string): Promise<Student
 
   const [portfolios, services, reviews, categories] = await Promise.all([
     r.list<Portfolio>(COLLECTIONS.portfolios, { where: [["studentId", "==", studentId]] }),
-    r.list<Service>(COLLECTIONS.services, { where: [["studentId", "==", studentId]] }),
-    r.list<Review>(COLLECTIONS.reviews, { where: [["studentId", "==", studentId]] }),
+    r.list<Service>(COLLECTIONS.services, {
+      where: [
+        ["studentId", "==", studentId],
+        ["status", "==", "active"],
+      ],
+    }),
+    r.list<Review>(COLLECTIONS.reviews, {
+      where: [
+        ["studentId", "==", studentId],
+        ["status", "==", "published"],
+      ],
+    }),
     r.list<Category>(COLLECTIONS.categories),
   ]);
 

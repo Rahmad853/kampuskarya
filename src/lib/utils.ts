@@ -102,7 +102,7 @@ function mapFirebaseError(message: string, code?: string): string {
   const map: Record<string, string> = {
     "auth/invalid-credential": "Email atau kata sandi salah.",
     "auth/wrong-password": "Email atau kata sandi salah.",
-    "auth/user-not-found": "Akun tidak ditemukan.",
+    "auth/user-not-found": "Email atau kata sandi salah.",
     "auth/email-already-in-use": "Email sudah terdaftar.",
     "auth/weak-password": "Kata sandi terlalu lemah (minimal 8 karakter).",
     "auth/invalid-email": "Format email tidak valid.",
@@ -114,6 +114,28 @@ function mapFirebaseError(message: string, code?: string): string {
   };
   if (code && map[code]) return map[code];
   return message;
+}
+
+/** Validasi ketat agar tautan eksternal hanya mengizinkan skema http:// atau https:// (cegah javascript: XSS). */
+export function isSafeHttpUrl(raw: string | null | undefined): boolean {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/** Validasi ketat agar tautan navigasi internal hanya mengizinkan path relatif aman (cegah open redirect). */
+export function isSafeInternalPath(raw: string | null | undefined): boolean {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) return false;
+  if (/[\r\n\0]/.test(trimmed)) return false;
+  return true;
 }
 
 export function sum(values: number[]): number {

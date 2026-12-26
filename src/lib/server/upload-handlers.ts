@@ -8,6 +8,7 @@ import { authenticateRequest, HttpAuthError, type AuthenticatedActor } from "./a
 import { vercelBlobStorageAdapter, type BlobStorageAdapter } from "./blob-storage";
 import { buildSafeContentDisposition, validateUploadedBuffer } from "./file-validation";
 import { getAdminDb, ServerConfigError } from "./firebase-admin";
+import { defaultRateLimiter, getClientIp, type RateLimiter } from "./rate-limit";
 import {
   authorizeDownload,
   authorizeUpload,
@@ -18,6 +19,7 @@ import {
 export interface UploadHandlerDeps {
   authenticate?: (request: Request) => Promise<AuthenticatedActor>;
   storage?: BlobStorageAdapter;
+  rateLimiter?: RateLimiter;
   getOrder?: (orderId: string) => Promise<Order | null>;
   getOrderBrief?: (orderId: string) => Promise<OrderBrief | null>;
   getStudentProfile?: (uid: string) => Promise<StudentProfile | null>;
@@ -29,6 +31,7 @@ export interface UploadHandlerDeps {
 const defaultDeps = {
   authenticate: authenticateRequest,
   storage: vercelBlobStorageAdapter,
+  rateLimiter: defaultRateLimiter,
   async getOrder(orderId: string): Promise<Order | null> {
     const snap = await getAdminDb().collection(COLLECTIONS.orders).doc(orderId).get();
     return snap.exists ? ({ ...snap.data(), id: snap.id } as Order) : null;
@@ -79,6 +82,20 @@ function handleKnownError(err: unknown): NextResponse {
   return NextResponse.json({ error: "Terjadi kesalahan server saat memproses file." }, { status: 500 });
 }
 
+function rateLimitResponse(retryAfterSeconds: number, limit: number): NextResponse {
+  return NextResponse.json(
+    { error: "Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi." },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfterSeconds),
+        "X-RateLimit-Limit": String(limit),
+        "X-RateLimit-Remaining": "0",
+      },
+    },
+  );
+}
+
 export async function handleUploadRequest(
   request: Request,
   overrides: UploadHandlerDeps = {},
@@ -86,8 +103,21 @@ export async function handleUploadRequest(
   const deps = { ...defaultDeps, ...overrides };
 
   try {
+    // 0. Rate limiting per IP untuk mencegah burst / brute-force token
+    const clientIp = getClientIp(request);
+    const ipLimit = deps.rateLimiter.check(`upload:ip:${clientIp}`, 20, 60_000);
+    if (!ipLimit.allowed) {
+      return rateLimitResponse(ipLimit.retryAfterSeconds, ipLimit.limit);
+    }
+
     // 1. Verifikasi Firebase ID Token, role, dan status akun aktif di server
     const actor = await deps.authenticate(request);
+
+    // 1b. Rate limiting per UID terverifikasi
+    const uidLimit = deps.rateLimiter.check(`upload:uid:${actor.uid}`, 15, 60_000);
+    if (!uidLimit.allowed) {
+      return rateLimitResponse(uidLimit.retryAfterSeconds, uidLimit.limit);
+    }
 
     // 2. Parse FormData secara ketat (abaikan UID / folder / role yang dimanipulasi client)
     let formData: FormData;
@@ -211,6 +241,13 @@ export async function handleDownloadRequest(
   const deps = { ...defaultDeps, ...overrides };
 
   try {
+    // 0. Rate limiting per IP untuk mencegah enumeration/flooding
+    const clientIp = getClientIp(request);
+    const ipLimit = deps.rateLimiter.check(`download:ip:${clientIp}`, 60, 60_000);
+    if (!ipLimit.allowed) {
+      return rateLimitResponse(ipLimit.retryAfterSeconds, ipLimit.limit);
+    }
+
     // 1. Validasi ketat parameter ID (tolak URL eksternal / path traversal)
     if (!isValidEntityId(fileId)) {
       return NextResponse.json({ error: "ID file tidak valid." }, { status: 400 });
@@ -218,6 +255,11 @@ export async function handleDownloadRequest(
 
     // 2. Autentikasi & verifikasi status akun aktif via Firebase Admin SDK
     const actor = await deps.authenticate(request);
+
+    const uidLimit = deps.rateLimiter.check(`download:uid:${actor.uid}`, 60, 60_000);
+    if (!uidLimit.allowed) {
+      return rateLimitResponse(uidLimit.retryAfterSeconds, uidLimit.limit);
+    }
 
     // 3. Ambil metadata file dari koleksi privat server-only
     const meta = await deps.getPrivateFileMetadata(fileId);

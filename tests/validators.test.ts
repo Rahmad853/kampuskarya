@@ -102,6 +102,40 @@ test("formulir brief standar memvalidasi 12 field wajib dan menolak tenggat masa
     notes: "",
   });
   assert.equal(pastBrief.ok, false);
+
+  const xssLinkBrief = validate(orderBriefSchema, {
+    title: "Poster Promo Kopi",
+    serviceType: "Desain Promosi",
+    description: "Poster promosi minuman kopi susu gula aren untuk UMKM.",
+    goal: "Promosi harian.",
+    references: [],
+    referenceLinks: ["javascript:alert(document.domain)"],
+    outputFormat: "PNG",
+    requiredText: "Kopi Susu",
+    colorConcept: "Navy",
+    deadline: tomorrow,
+    packageName: "Paket Dasar",
+    revisionLimit: 1,
+    notes: "",
+  });
+  assert.equal(xssLinkBrief.ok, false);
+
+  const safeLinkBrief = validate(orderBriefSchema, {
+    title: "Poster Promo Kopi",
+    serviceType: "Desain Promosi",
+    description: "Poster promosi minuman kopi susu gula aren untuk UMKM.",
+    goal: "Promosi harian.",
+    references: [],
+    referenceLinks: ["https://example.com/referensi-poster"],
+    outputFormat: "PNG",
+    requiredText: "Kopi Susu",
+    colorConcept: "Navy",
+    deadline: tomorrow,
+    packageName: "Paket Dasar",
+    revisionLimit: 1,
+    notes: "",
+  });
+  assert.equal(safeLinkBrief.ok, true);
 });
 
 test("ulasan hanya menerima rating 1 sampai 5", () => {

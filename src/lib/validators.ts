@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DP_MAX, DP_MIN, PRICE_MAX, PRICE_MIN, REVISION_MAX } from "./constants";
+import { isSafeHttpUrl } from "./utils";
 
 export type ValidationResult<T> =
   | { ok: true; data: T }
@@ -156,7 +157,17 @@ export const orderBriefSchema = z.object({
   description: z.string().trim().min(15, "Deskripsi kebutuhan minimal 15 karakter.").max(2000),
   goal: z.string().trim().min(5, "Tujuan desain/pekerjaan minimal 5 karakter.").max(500),
   references: z.array(attachmentSchema).max(5).default([]),
-  referenceLinks: z.array(z.string().trim().min(1)).max(5).default([]),
+  referenceLinks: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(2048, "Tautan referensi terlalu panjang.")
+        .refine((u) => isSafeHttpUrl(u), "Tautan referensi harus menggunakan alamat http:// atau https:// yang valid."),
+    )
+    .max(5)
+    .default([]),
   outputFormat: z.string().trim().min(3, "Ukuran atau format hasil wajib diisi.").max(200),
   requiredText: z.string().trim().min(3, "Teks yang harus dimasukkan wajib diisi.").max(1000),
   colorConcept: z.string().trim().min(3, "Warna atau konsep yang diinginkan wajib diisi.").max(300),
