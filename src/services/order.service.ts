@@ -205,6 +205,15 @@ export async function createOrderWithBrief(
 
 export async function acceptOrder(actor: AppUser, orderId: string, note = "Pesanan diterima."): Promise<Order> {
   assertRole(actor, ["student"]);
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ order: Order }>(`/api/orders/${encodeURIComponent(orderId)}/accept`, {
+      method: "POST",
+      body: { note },
+    });
+    return res.order;
+  }
+
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
   if (!order) throw new Error("Pesanan tidak ditemukan.");
@@ -422,6 +431,17 @@ export async function submitPaymentProof(
   const v = validate(paymentProofSchema, input);
   if (!v.ok) throw new Error(v.message);
 
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ payment: PaymentSimulation }>(
+      `/api/orders/${encodeURIComponent(orderId)}/payment-proof`,
+      {
+        method: "POST",
+        body: v.data,
+      },
+    );
+    return res.payment;
+  }
+
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
   if (!order) throw new Error("Pesanan tidak ditemukan.");
@@ -508,6 +528,17 @@ export async function verifyPayment(
   const cleanNote = note.trim();
   if (decision === "rejected" && cleanNote.length < 5) {
     throw new Error("Berikan alasan penolakan bukti pembayaran minimal 5 karakter.");
+  }
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ payment: PaymentSimulation }>(
+      `/api/admin/payments/${encodeURIComponent(paymentId)}/verify`,
+      {
+        method: "POST",
+        body: { decision, note: cleanNote },
+      },
+    );
+    return res.payment;
   }
 
   const r = getRepo();
@@ -620,6 +651,17 @@ export async function uploadDeliverable(
   const v = validate(deliverableSchema, input);
   if (!v.ok) throw new Error(v.message);
 
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ deliverable: Deliverable }>(
+      `/api/orders/${encodeURIComponent(orderId)}/deliverables`,
+      {
+        method: "POST",
+        body: v.data,
+      },
+    );
+    return res.deliverable;
+  }
+
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
   if (!order) throw new Error("Pesanan tidak ditemukan.");
@@ -704,6 +746,17 @@ export async function requestRevision(
   assertRole(actor, ["umkm"]);
   const v = validate(revisionRequestSchema, { note: input.note, attachments: input.attachments ?? [] });
   if (!v.ok) throw new Error(v.message);
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ revision: Revision }>(
+      `/api/orders/${encodeURIComponent(orderId)}/revisions`,
+      {
+        method: "POST",
+        body: v.data,
+      },
+    );
+    return res.revision;
+  }
 
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
@@ -916,6 +969,14 @@ export async function submitReview(
   assertRole(actor, ["umkm"]);
   const v = validate(reviewSchema, input);
   if (!v.ok) throw new Error(v.message);
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ review: Review }>(`/api/orders/${encodeURIComponent(orderId)}/review`, {
+      method: "POST",
+      body: v.data,
+    });
+    return res.review;
+  }
 
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);

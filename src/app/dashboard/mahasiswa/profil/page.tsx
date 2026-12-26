@@ -33,6 +33,8 @@ export default function StudentProfilePage() {
   const [ktmFiles, setKtmFiles] = useState<Attachment[]>([]);
   const [saving, setSaving] = useState(false);
   const [submittingVerif, setSubmittingVerif] = useState(false);
+  const identityLocked =
+    studentProfile?.verificationStatus === "verified" || studentProfile?.verificationStatus === "pending";
 
   useEffect(() => {
     if (!studentProfile) return;
@@ -129,12 +131,29 @@ export default function StudentProfilePage() {
             />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Input label="Nama Lengkap" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+              <Input
+                label="Nama Lengkap"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                disabled={identityLocked}
+                helper={
+                  identityLocked
+                    ? "Dikunci saat verifikasi KTM sedang diproses atau sudah terverifikasi."
+                    : undefined
+                }
+                required
+              />
               <Input
                 label="Asal Perguruan Tinggi"
                 placeholder="Contoh: Universitas Indonesia / UGM / ITB / Unhas"
                 value={university}
                 onChange={(e) => setUniversity(e.target.value)}
+                disabled={identityLocked}
+                helper={
+                  identityLocked
+                    ? "Dikunci sesuai KTM terverifikasi. Hubungi Admin jika perlu koreksi."
+                    : undefined
+                }
                 required
               />
               <Input

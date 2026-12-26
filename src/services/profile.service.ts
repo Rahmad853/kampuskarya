@@ -1,4 +1,5 @@
 import { getRepo } from "@/data/runtime";
+import { apiRequest, shouldUseServerApi } from "@/lib/api-client";
 import { COLLECTIONS } from "@/lib/collections";
 import { nowISO } from "@/lib/utils";
 import { studentProfileSchema, umkmProfileSchema, validate } from "@/lib/validators";
@@ -76,6 +77,16 @@ export async function saveStudentProfile(
   const existing = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, actor.id);
   const now = nowISO();
 
+  if (
+    existing &&
+    (existing.verificationStatus === "verified" || existing.verificationStatus === "pending") &&
+    (v.data.fullName !== existing.fullName || v.data.university !== existing.university)
+  ) {
+    throw new Error(
+      "Nama lengkap dan asal perguruan tinggi dikunci saat verifikasi KTM sedang diproses atau sudah terverifikasi. Hubungi Admin jika perlu koreksi.",
+    );
+  }
+
   const doc: StudentProfile = {
     id: actor.id,
     userId: actor.id,
@@ -115,6 +126,14 @@ export async function saveStudentProfile(
 export async function submitStudentVerification(actor: AppUser, studentCardUrl: string): Promise<void> {
   assertRole(actor, ["student"]);
   if (!studentCardUrl.trim()) throw new Error("Unggah foto KTM atau bukti mahasiswa terlebih dahulu.");
+
+  if (shouldUseServerApi()) {
+    await apiRequest("/api/student/verification", {
+      method: "POST",
+      body: { studentCardUrl: studentCardUrl.trim() },
+    });
+    return;
+  }
 
   const r = getRepo();
   const profile = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, actor.id);
