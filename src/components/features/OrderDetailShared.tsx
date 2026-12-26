@@ -4,7 +4,7 @@ import { Download, ExternalLink, FileText, History, Image as ImageIcon, Lock, Re
 import { useAuth } from "@/context/AuthContext";
 import { ACTOR_LABEL, ORDER_STATUS_META } from "@/lib/order-status";
 import { PAYMENT_METHOD_LABEL } from "@/lib/constants";
-import { formatDate, formatRupiah, isSafeHttpUrl } from "@/lib/utils";
+import { formatDate, formatRupiah, isSafeHttpsUrl } from "@/lib/utils";
 import type { OrderFullDetail } from "@/services/order.service";
 import { Badge, OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -52,12 +52,12 @@ export function OrderBriefCard({ detail }: { detail: OrderFullDetail }) {
           ))}
         </dl>
 
-        {brief.referenceLinks.filter((u) => isSafeHttpUrl(u)).length > 0 && (
+        {brief.referenceLinks.filter((u) => isSafeHttpsUrl(u)).length > 0 && (
           <div className="border-t border-slate-100 pt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tautan Referensi</p>
             <ul className="mt-2 space-y-1">
               {brief.referenceLinks
-                .filter((u) => isSafeHttpUrl(u))
+                .filter((u) => isSafeHttpsUrl(u))
                 .map((url, idx) => (
                   <li key={idx}>
                     <a

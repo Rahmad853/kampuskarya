@@ -76,16 +76,31 @@ test("resolvePostAuthDestination mengarahkan Google baru, belum terverifikasi, d
   );
 });
 
-test("completeGoogleProfileSchema menolak eskalasi role=admin dan memvalidasi data wajib UMKM & Mahasiswa", () => {
+test("completeGoogleProfileSchema menolak eskalasi role=admin, menolak tanpa persetujuan Syarat & Privasi, dan memvalidasi data wajib UMKM & Mahasiswa", () => {
   const adminAttempt = validate(completeGoogleProfileSchema, {
     role: "admin",
+    acceptedTerms: true,
     city: "Makassar",
     province: "Sulawesi Selatan",
   });
   assert.equal(adminAttempt.ok, false);
 
+  const noConsentStudent = validate(completeGoogleProfileSchema, {
+    role: "student",
+    acceptedTerms: false,
+    fullName: "Nadia Putri",
+    university: "Universitas Indonesia",
+    faculty: "Ilmu Komputer",
+    major: "Sistem Informasi",
+    skills: ["Desain Grafis"],
+    city: "Depok",
+    province: "Jawa Barat",
+  });
+  assert.equal(noConsentStudent.ok, false);
+
   const validStudent = validate(completeGoogleProfileSchema, {
     role: "student",
+    acceptedTerms: true,
     fullName: "Nadia Putri",
     university: "Universitas Indonesia",
     faculty: "Ilmu Komputer",
@@ -98,6 +113,7 @@ test("completeGoogleProfileSchema menolak eskalasi role=admin dan memvalidasi da
 
   const invalidStudentNoSkills = validate(completeGoogleProfileSchema, {
     role: "student",
+    acceptedTerms: true,
     fullName: "Nadia Putri",
     university: "Universitas Indonesia",
     major: "Sistem Informasi",
@@ -109,6 +125,7 @@ test("completeGoogleProfileSchema menolak eskalasi role=admin dan memvalidasi da
 
   const validUmkm = validate(completeGoogleProfileSchema, {
     role: "umkm",
+    acceptedTerms: true,
     ownerName: "Budi Santoso",
     businessName: "Kopi Nusantara",
     businessType: "Kuliner & Minuman",

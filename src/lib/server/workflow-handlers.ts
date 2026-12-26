@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { Firestore } from "firebase-admin/firestore";
 import { COLLECTIONS } from "@/lib/collections";
 import { assertTransition, TransitionError } from "@/lib/order-status";
-import { isSafeHttpUrl, isSafeInternalPath, nowISO } from "@/lib/utils";
+import { isSafeAttachmentUrl, nowISO } from "@/lib/utils";
 import {
   deliverableSchema,
   paymentProofSchema,
@@ -83,7 +83,7 @@ function makeAdminLogDoc(
 }
 
 function isSafeFileUrl(url: string): boolean {
-  return isSafeInternalPath(url) || isSafeHttpUrl(url);
+  return isSafeAttachmentUrl(url);
 }
 
 async function listActiveAdminUids(db: Firestore): Promise<string[]> {

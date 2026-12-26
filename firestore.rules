@@ -25,6 +25,9 @@ rules_version = '2';
 //    - photoURL: string|null (optional, <= 2048)
 //    - studentCardUrl: string|null (optional, <= 2048; PII — owner & admin read only;
 //      null on create; immutable to clients — written only via `/api/student/verification`)
+//    - termsAcceptedAt: ISODate|null (required valid ISODate on create; optional on update for legacy docs; immutable)
+//    - termsVersion: string|null (required 1..40 on create; optional on update for legacy docs; immutable)
+//    - privacyVersion: string|null (required 1..40 on create; optional on update for legacy docs; immutable)
 //    - createdAt: ISODate (immutable), updatedAt: ISODate, isDemo: bool (optional)
 //
 // 2. student_profiles/{uid} (publicly readable; contains no email/phone/KTM/NIM)
@@ -248,7 +251,9 @@ service cloud.firestore {
     function isValidUser(data, uid) {
       return hasOnlyAllowedFields([
                'id', 'email', 'displayName', 'role', 'status',
-               'photoURL', 'studentCardUrl', 'createdAt', 'updatedAt', 'isDemo'
+               'photoURL', 'studentCardUrl',
+               'termsAcceptedAt', 'termsVersion', 'privacyVersion',
+               'createdAt', 'updatedAt', 'isDemo'
              ]) &&
              hasRequiredFields(['id', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
              data.id == uid &&
@@ -258,6 +263,9 @@ service cloud.firestore {
              data.status in ['active', 'suspended'] &&
              isOptionalStringMax(data, 'photoURL', 2048) &&
              isOptionalStringMax(data, 'studentCardUrl', 2048) &&
+             isOptionalISODate(data, 'termsAcceptedAt') &&
+             isOptionalStringMax(data, 'termsVersion', 40) &&
+             isOptionalStringMax(data, 'privacyVersion', 40) &&
              isValidISODate(data.createdAt) &&
              isValidISODate(data.updatedAt) &&
              isOptionalBool(data, 'isDemo');
@@ -467,9 +475,12 @@ service cloud.firestore {
     // 1. users/{uid}
     // =========================================================================
     // Owner can read own document even before email verification (for `/verifikasi-email`).
+    // Create requires valid, non-empty legal consent proof (`termsAcceptedAt`,
+    // `termsVersion`, `privacyVersion`).
     // Owner updates require `isActiveUser()` (enforces `email_verified == true` for non-admin)
-    // and lock `id`, `email`, `role`, `createdAt`, `status`, and `studentCardUrl`
-    // (KTM submission is server-only via `/api/student/verification`).
+    // and lock `id`, `email`, `role`, `createdAt`, `status`, `studentCardUrl`
+    // (KTM submission is server-only via `/api/student/verification`), and legal consent
+    // fields (`termsAcceptedAt`, `termsVersion`, `privacyVersion`) for both owners and admins.
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
 
@@ -477,10 +488,16 @@ service cloud.firestore {
                        isValidUser(request.resource.data, uid) &&
                        request.resource.data.role in ['umkm', 'student'] &&
                        request.resource.data.status == 'active' &&
-                       request.resource.data.get('studentCardUrl', null) == null;
+                       request.resource.data.get('studentCardUrl', null) == null &&
+                       isValidISODate(request.resource.data.get('termsAcceptedAt', '')) &&
+                       isNonEmptyString(request.resource.data.get('termsVersion', ''), 40) &&
+                       isNonEmptyString(request.resource.data.get('privacyVersion', ''), 40);
 
       allow update: if isValidUser(request.resource.data, uid) &&
-                       areImmutableFieldsUnchanged(['id', 'email', 'role', 'createdAt', 'studentCardUrl']) &&
+                       areImmutableFieldsUnchanged([
+                         'id', 'email', 'role', 'createdAt', 'studentCardUrl',
+                         'termsAcceptedAt', 'termsVersion', 'privacyVersion'
+                       ]) &&
                        (
                          (isOwner(uid) &&
                           isActiveUser() &&

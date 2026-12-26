@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Clock, RefreshCw, Send } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -26,7 +26,7 @@ function NewOrderBriefForm() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [serviceId, setServiceId] = useState(searchParams.get("serviceId") ?? "");
+  const [serviceId, setServiceId] = useState(searchParams.get("serviceId") ?? searchParams.get("service") ?? "");
   const [packageId, setPackageId] = useState(searchParams.get("packageId") ?? "");
 
   // 12 field brief standar
@@ -43,24 +43,32 @@ function NewOrderBriefForm() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    listPublicServices()
-      .then((res) => {
-        setListings(res);
-        const qSvc = searchParams.get("serviceId");
-        const initial = res.find((l) => l.service.id === qSvc) ?? res[0];
-        if (initial) {
-          setServiceId(initial.service.id);
-          const qPkg = searchParams.get("packageId");
-          const pkg = initial.service.packages.find((p) => p.id === qPkg) ?? initial.service.packages[0];
-          setPackageId(pkg?.id ?? "");
-          setServiceType(initial.category?.name ?? initial.service.title);
-          if (pkg) setDeadline(toDateInput(addDays(nowISO(), Math.max(pkg.durationDays + 1, 2))));
-        }
-      })
-      .catch((err) => setError(errorMessage(err)))
-      .finally(() => setLoading(false));
+  const loadServices = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await listPublicServices();
+      setListings(res);
+      const qSvc = searchParams.get("serviceId") ?? searchParams.get("service");
+      const initial = res.find((l) => l.service.id === qSvc) ?? res[0];
+      if (initial) {
+        setServiceId(initial.service.id);
+        const qPkg = searchParams.get("packageId");
+        const pkg = initial.service.packages.find((p) => p.id === qPkg) ?? initial.service.packages[0];
+        setPackageId(pkg?.id ?? "");
+        setServiceType(initial.category?.name ?? initial.service.title);
+        if (pkg) setDeadline(toDateInput(addDays(nowISO(), Math.max(pkg.durationDays + 1, 2))));
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, [searchParams]);
+
+  useEffect(() => {
+    void loadServices();
+  }, [loadServices]);
 
   const selectedListing = useMemo(
     () => listings.find((l) => l.service.id === serviceId) ?? null,
@@ -120,7 +128,7 @@ function NewOrderBriefForm() {
   };
 
   if (loading) return <LoadingState message="Menyiapkan formulir brief..." />;
-  if (error) return <ErrorState message={error} />;
+  if (error) return <ErrorState message={error} onRetry={() => void loadServices()} />;
 
   const dpAmount = selectedPackage ? Math.round((selectedPackage.price * selectedPackage.dpPercent) / 100) : 0;
 

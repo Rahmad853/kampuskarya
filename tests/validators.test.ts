@@ -10,13 +10,14 @@ import {
   validate,
 } from "../src/lib/validators";
 
-test("registrasi menolak peran admin dan kata sandi kurang dari 8 karakter", () => {
+test("registrasi menolak peran admin, kata sandi kurang dari 8 karakter, dan tanpa persetujuan Syarat & Privasi", () => {
   const adminAttempt = validate(registerSchema, {
     displayName: "Admin Palsu",
     email: "palsu@example.com",
     role: "admin",
     password: "password123",
     confirmPassword: "password123",
+    acceptedTerms: true,
   });
   assert.equal(adminAttempt.ok, false);
 
@@ -26,8 +27,19 @@ test("registrasi menolak peran admin dan kata sandi kurang dari 8 karakter", () 
     role: "umkm",
     password: "123",
     confirmPassword: "123",
+    acceptedTerms: true,
   });
   assert.equal(weakPass.ok, false);
+
+  const noConsent = validate(registerSchema, {
+    displayName: "Kedai Kopi Maju",
+    email: "kopi@example.com",
+    role: "umkm",
+    password: "password123",
+    confirmPassword: "password123",
+    acceptedTerms: false,
+  });
+  assert.equal(noConsent.ok, false);
 
   const valid = validate(registerSchema, {
     displayName: "Kedai Kopi Maju",
@@ -35,6 +47,7 @@ test("registrasi menolak peran admin dan kata sandi kurang dari 8 karakter", () 
     role: "umkm",
     password: "password123",
     confirmPassword: "password123",
+    acceptedTerms: true,
   });
   assert.equal(valid.ok, true);
 });

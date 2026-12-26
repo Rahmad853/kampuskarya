@@ -49,6 +49,7 @@ function RegisterFormContent() {
   // Lokasi Nasional
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -110,6 +111,9 @@ function RegisterFormContent() {
       if (city.trim().length < 2) return setError("Kota/kabupaten usaha wajib diisi.");
       if (description.trim().length < 10) return setError("Deskripsi usaha minimal 10 karakter.");
     }
+    if (!acceptedTerms) {
+      return setError("Anda wajib mencentang persetujuan Syarat & Ketentuan serta Kebijakan Privasi.");
+    }
 
     setLoading(true);
     try {
@@ -118,6 +122,7 @@ function RegisterFormContent() {
         email,
         password,
         confirmPassword,
+        acceptedTerms,
         displayName: role === "student" ? fullName : businessName,
         ...(role === "student"
           ? { university, faculty, major, skills, city, province }
@@ -445,6 +450,37 @@ function RegisterFormContent() {
                 </p>
               </div>
             </div>
+
+            <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs leading-relaxed text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-navy-800 focus:ring-navy-700"
+              />
+              <span>
+                Saya telah membaca dan menyetujui{" "}
+                <Link
+                  href="/syarat-ketentuan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-navy-800 underline"
+                >
+                  Syarat &amp; Ketentuan
+                </Link>{" "}
+                serta{" "}
+                <Link
+                  href="/privasi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-navy-800 underline"
+                >
+                  Kebijakan Privasi
+                </Link>{" "}
+                KampusKarya (termasuk pemrosesan data akun/KTM dan mekanisme DP simulasi MVP).
+              </span>
+            </label>
 
             <Button type="submit" className="w-full" size="lg" loading={loading} disabled={googleLoading}>
               <UserPlus className="h-4 w-4" aria-hidden="true" />
