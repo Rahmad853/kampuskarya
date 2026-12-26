@@ -76,8 +76,11 @@ async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
   const allowLive = args.includes("--allow-live");
+  const includeDemoAdmin = args.includes("--include-demo-admin");
   const bIdx = args.indexOf("--backup-file");
   const backupFile = bIdx >= 0 && args[bIdx + 1] ? path.resolve(args[bIdx + 1]) : "";
+  const eIdx = args.indexOf("--expect-snapshot");
+  const expectSnapshotFile = eIdx >= 0 && args[eIdx + 1] ? path.resolve(args[eIdx + 1]) : "";
 
   if (apply) {
     if (!allowLive) {
@@ -93,16 +96,41 @@ async function main() {
   const db = getFirestore(app);
   const auth = getAuth(app);
 
-  // 1. Pindai users: hanya targetkan non-admin dengan isDemo === true; lindungi mutlak semua Admin & user non-demo
+  // 1. Pindai users: hanya targetkan non-admin dengan isDemo === true (+ demo-admin-1 HANYA bila --include-demo-admin diberikan)
   const usersSnap = await db.collection("users").get();
   const demoUserTargets: Array<{ uid: string; summary: string; hasAuthAccount: boolean }> = [];
   const protectedUsers: Array<{ uid: string; role: string; reason: string }> = [];
+
+  const activeNonDemoAdmins = usersSnap.docs.filter((d) => {
+    const data = d.data();
+    return data.role === "admin" && data.status === "active" && d.id !== "demo-admin-1" && data.isDemo !== true;
+  });
 
   for (const d of usersSnap.docs.sort((a, b) => a.id.localeCompare(b.id))) {
     const data = d.data();
     const role = String(data.role ?? "");
     if (role === "admin") {
-      protectedUsers.push({ uid: d.id, role, reason: "ADMIN_PROTECTED" });
+      if (includeDemoAdmin && d.id === "demo-admin-1" && data.isDemo === true) {
+        if (activeNonDemoAdmins.length === 0) {
+          throw new Error(
+            "Penolakan keamanan: tidak ditemukan akun Admin aktif selain demo-admin-1. Penghapusan demo-admin-1 dibatalkan.",
+          );
+        }
+        let hasAuthAccount = false;
+        try {
+          await auth.getUser(d.id);
+          hasAuthAccount = true;
+        } catch {
+          hasAuthAccount = false;
+        }
+        demoUserTargets.push({
+          uid: d.id,
+          summary: summarizeDoc("users", d.id, data),
+          hasAuthAccount,
+        });
+      } else {
+        protectedUsers.push({ uid: d.id, role, reason: "ADMIN_PROTECTED" });
+      }
       continue;
     }
     if (data.isDemo === true) {
@@ -165,6 +193,26 @@ async function main() {
       ),
     );
     return;
+  }
+
+  // Verifikasi daftar persis sama dengan snapshot dry-run bila --expect-snapshot diberikan
+  const currentTargetKey = JSON.stringify({
+    users: demoUserTargets.map((u) => u.uid),
+    collections: Object.fromEntries(
+      Object.entries(collectionTargets).map(([c, items]) => [c, items.map((i) => i.id)]),
+    ),
+  });
+
+  if (expectSnapshotFile) {
+    if (!fs.existsSync(expectSnapshotFile)) {
+      throw new Error(`File snapshot dry-run tidak ditemukan: ${expectSnapshotFile}`);
+    }
+    const expectedKey = fs.readFileSync(expectSnapshotFile, "utf8").trim();
+    if (currentTargetKey !== expectedKey) {
+      throw new Error(
+        `SNAPSHOT_MISMATCH: Daftar target hapus saat ini BERBEDA dari dry-run! Penghapusan dibatalkan.\nExpected: ${expectedKey}\nActual:   ${currentTargetKey}`,
+      );
+    }
   }
 
   // Eksekusi hapus (hanya bila --apply --allow-live --backup-file diberikan)

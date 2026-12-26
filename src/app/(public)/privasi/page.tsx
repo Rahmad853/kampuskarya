@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Lock, ShieldCheck } from "lucide-react";
-import { LEGAL_CONTACT_EMAIL, LEGAL_CONTACT_IS_PLACEHOLDER, PRIVACY_VERSION } from "@/lib/legal";
+import { Lock, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+  LEGAL_CONTACT_EMAIL,
+  LEGAL_OPERATOR_ADDRESS,
+  LEGAL_OPERATOR_NAME,
+  LEGAL_RESPONSE_SLA,
+  LEGAL_RETENTION_POLICY,
+  PRIVACY_VERSION,
+} from "@/lib/legal";
 import { Card, CardContent } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi (Draf UU PDP — MVP)",
   description:
-    "Draf Kebijakan Privasi KampusKarya yang diselaraskan dengan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) untuk versi MVP.",
+    "Draf Kebijakan Privasi KampusKarya (GRUP A MPSI) yang diselaraskan dengan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) untuk versi MVP.",
 };
-
-function PlaceholderTag({ text }: { text: string }) {
-  return (
-    <span className="inline-block rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-900">
-      {text}
-    </span>
-  );
-}
 
 export default function PrivasiPage() {
   return (
@@ -33,49 +32,35 @@ export default function PrivasiPage() {
         </p>
       </div>
 
-      {/* Daftar bagian wajib diisi pengelola */}
       <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-        <div className="space-y-1.5">
-          <p className="font-bold">Bagian yang Wajib Diisi Pengelola Sebelum Rilis Publik:</p>
-          <p>
-            Dokumen ini merupakan <strong>draf kebijakan versi MVP</strong> yang disusun sesuai perilaku teknis
-            aplikasi saat ini. Seluruh bagian bertanda kuning seperti{" "}
-            <PlaceholderTag text="[ISI OLEH PENGELOLA: ...]" /> wajib dilengkapi dengan identitas resmi pengelola dan
-            ditinjau sebelum pembukaan layanan komersial penuh.
-          </p>
-        </div>
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <p>
+          <strong>Status Draf MVP:</strong> Kebijakan Privasi ini disusun secara transparan sesuai cara kerja teknis
+          aplikasi KampusKarya pada tahap MVP saat ini. Sebelum komersialisasi penuh atau integrasi pembayaran uang
+          sungguhan, dokumen ini akan ditinjau kembali bersama penasihat hukum terkait.
+        </p>
       </div>
 
       <Card>
         <CardContent className="space-y-7 py-6 text-sm leading-relaxed text-slate-700">
           <section className="space-y-2">
             <h2 className="text-base font-bold text-slate-900">1. Identitas Pengendali Data Pribadi</h2>
-            <p>
-              Pengendali Data Pribadi atas layanan digital KampusKarya adalah:
-            </p>
+            <p>Pengendali Data Pribadi atas layanan digital KampusKarya adalah:</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                <strong>Nama Pengelola / Badan Hukum:</strong>{" "}
-                <PlaceholderTag text="[ISI OLEH PENGELOLA: Nama Perorangan/Tim/PT/CV Pengelola KampusKarya]" />
+                <strong>Nama Pengelola:</strong> {LEGAL_OPERATOR_NAME}
               </li>
               <li>
-                <strong>Alamat Domisili / Kantor Resmi:</strong>{" "}
-                <PlaceholderTag text="[ISI OLEH PENGELOLA: Alamat Lengkap & Kota]" />
+                <strong>Alamat Pengelola:</strong> {LEGAL_OPERATOR_ADDRESS}
               </li>
               <li>
-                <strong>Email Kontak &amp; Penanggung Jawab Pelindungan Data (PIC/DPO):</strong>{" "}
-                {LEGAL_CONTACT_IS_PLACEHOLDER ? (
-                  <PlaceholderTag text={LEGAL_CONTACT_EMAIL} />
-                ) : (
-                  <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="font-semibold text-navy-800 hover:underline">
-                    {LEGAL_CONTACT_EMAIL}
-                  </a>
-                )}
-              </li>
-              <li>
-                <strong>Nomor Kontak Resmi (Opsional):</strong>{" "}
-                <PlaceholderTag text="[ISI OLEH PENGELOLA: Nomor Telepon/WhatsApp Resmi]" />
+                <strong>Email Kontak &amp; Penanggung Jawab Pelindungan Data (PIC):</strong>{" "}
+                <a
+                  href={`mailto:${LEGAL_CONTACT_EMAIL}`}
+                  className="font-semibold text-navy-800 hover:underline break-all"
+                >
+                  {LEGAL_CONTACT_EMAIL}
+                </a>
               </li>
             </ul>
           </section>
@@ -191,18 +176,20 @@ export default function PrivasiPage() {
 
           <section className="space-y-2">
             <h2 className="text-base font-bold text-slate-900">6. Jangka Waktu Penyimpanan / Retensi Data (Pasal 21 UU PDP)</h2>
-            <p>
-              Transparansi kondisi teknis versi MVP saat ini:
-            </p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                Sistem MVP <strong>belum</strong> memiliki mekanisme penghapusan otomatis terjadwal (*automated purge*).
-                Data profil, dokumen KTM, riwayat pesanan, dan log transaksi disimpan selama akun aktif atau hingga
-                permintaan penghapusan diproses secara manual oleh Pengelola.
+                <strong>Dokumen KTM &amp; Bukti Pembayaran DP Simulasi:</strong> disimpan selama{" "}
+                <strong>{LEGAL_RETENTION_POLICY}</strong>.
               </li>
               <li>
-                Kebijakan masa retensi standar yang ditetapkan Pengelola:{" "}
-                <PlaceholderTag text="[ISI OLEH PENGELOLA: mis. Data akun & KTM dihapus maksimal 30 hari setelah permintaan hapus akun; data ringkasan transaksi disimpan X tahun untuk audit]" />
+                <strong>Transparansi teknis MVP:</strong> saat ini aplikasi <strong>belum</strong> memiliki penghapusan
+                otomatis terjadwal (<em>automated purge</em>); penghapusan berkala maupun berdasarkan permintaan
+                dilaksanakan secara manual oleh Pengelola.
+              </li>
+              <li>
+                <strong>Data akun &amp; ringkasan transaksi:</strong> disimpan selama akun aktif atau hingga permintaan
+                penghapusan akun diproses oleh Pengelola, kecuali catatan audit yang tetap diperlukan untuk penyelesaian
+                sengketa.
               </li>
             </ul>
           </section>
@@ -221,15 +208,14 @@ export default function PrivasiPage() {
                 <strong>Meminta penghapusan akun/data, penarikan persetujuan, atau salinan data:</strong> saat ini
                 aplikasi <strong>belum menyediakan tombol hapus akun mandiri maupun ekspor data pribadi otomatis</strong>{" "}
                 di dashboard. Permintaan tersebut dapat diajukan secara tertulis ke{" "}
-                {LEGAL_CONTACT_IS_PLACEHOLDER ? (
-                  <PlaceholderTag text={LEGAL_CONTACT_EMAIL} />
-                ) : (
-                  <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="font-semibold text-navy-800 hover:underline">
-                    {LEGAL_CONTACT_EMAIL}
-                  </a>
-                )}{" "}
-                menggunakan alamat email akun terdaftar untuk diproses secara manual oleh Pengelola dalam target waktu{" "}
-                <PlaceholderTag text="[ISI OLEH PENGELOLA: mis. paling lambat 3×24 jam / 7 hari kerja]" />.
+                <a
+                  href={`mailto:${LEGAL_CONTACT_EMAIL}`}
+                  className="font-semibold text-navy-800 hover:underline break-all"
+                >
+                  {LEGAL_CONTACT_EMAIL}
+                </a>{" "}
+                menggunakan alamat email akun terdaftar untuk ditanggapi dan diproses oleh Pengelola{" "}
+                <strong>{LEGAL_RESPONSE_SLA}</strong>.
               </li>
             </ul>
           </section>

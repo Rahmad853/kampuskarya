@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Clock, HelpCircle, Mail, MapPin, ShieldCheck } from "lucide-react";
-import { LEGAL_CONTACT_EMAIL, LEGAL_CONTACT_IS_PLACEHOLDER } from "@/lib/legal";
+import { Clock, HelpCircle, Mail, MapPin, ShieldCheck, Users } from "lucide-react";
+import {
+  LEGAL_CONTACT_EMAIL,
+  LEGAL_OPERATOR_ADDRESS,
+  LEGAL_OPERATOR_NAME,
+  LEGAL_RESPONSE_SLA,
+} from "@/lib/legal";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
   title: "Kontak & Bantuan",
   description:
-    "Hubungi tim pengelola KampusKarya untuk bantuan verifikasi mahasiswa, kendala akun, laporan pesanan, permintaan data pribadi, atau kerja sama.",
+    "Hubungi pengelola KampusKarya (GRUP A MPSI) untuk bantuan verifikasi mahasiswa, kendala akun, laporan pesanan, permintaan data pribadi, atau kerja sama.",
 };
 
 export default function KontakPage() {
@@ -27,18 +32,6 @@ export default function KontakPage() {
         </p>
       </div>
 
-      {LEGAL_CONTACT_IS_PLACEHOLDER && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-          <p>
-            <strong>Catatan Pengelola:</strong> Alamat email dukungan masih berupa placeholder. Ubah konstanta{" "}
-            <code className="rounded bg-white px-1 py-0.5 font-mono">LEGAL_CONTACT_EMAIL</code> di{" "}
-            <code className="rounded bg-white px-1 py-0.5 font-mono">src/lib/legal.ts</code> dengan alamat email aktif
-            Anda sebelum rilis publik.
-          </p>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -52,29 +45,24 @@ export default function KontakPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-slate-700">
             <p>
-              {LEGAL_CONTACT_IS_PLACEHOLDER ? (
-                <span className="inline-block rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-xs font-bold text-amber-900">
-                  {LEGAL_CONTACT_EMAIL}
-                </span>
-              ) : (
-                <a
-                  href={`mailto:${LEGAL_CONTACT_EMAIL}`}
-                  className="font-semibold text-navy-800 hover:underline"
-                >
-                  {LEGAL_CONTACT_EMAIL}
-                </a>
-              )}
+              <a
+                href={`mailto:${LEGAL_CONTACT_EMAIL}`}
+                className="font-semibold text-navy-800 hover:underline break-all"
+              >
+                {LEGAL_CONTACT_EMAIL}
+              </a>
             </p>
             <div className="flex items-center gap-2 text-xs text-slate-600">
-              <Clock className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-              <span>Layanan tinjauan Admin: Senin – Sabtu, 09.00 – 17.00 WITA</span>
+              <Users className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <span>Pengelola: {LEGAL_OPERATOR_NAME}</span>
             </div>
             <div className="flex items-start gap-2 text-xs text-slate-600">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-              <span>
-                Berbasis di Makassar, melayani Mahasiswa &amp; UMKM seluruh Indonesia (
-                <span className="font-medium text-amber-900">[ISI ALAMAT PENGELOLA / SEKRETARIAT RESMI]</span>)
-              </span>
+              <span>{LEGAL_OPERATOR_ADDRESS} (melayani Mahasiswa &amp; UMKM seluruh Indonesia)</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <Clock className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <span>Target tanggapan permintaan data &amp; bantuan: {LEGAL_RESPONSE_SLA}</span>
             </div>
           </CardContent>
         </Card>
