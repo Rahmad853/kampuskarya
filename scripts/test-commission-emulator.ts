@@ -33,6 +33,7 @@ import {
   handleSaveCommissionRule,
   handleSimulateCommission,
 } from "../src/lib/server/commission-handlers";
+import { handleAcceptOrder } from "../src/lib/server/workflow-handlers";
 import { runCommissionMigration } from "./migrate-commission";
 import type { Order } from "../src/types";
 
@@ -205,11 +206,20 @@ async function main() {
   assert.equal(order.commissionStatus, "estimated");
 
   // 5. Uji Firestore Rules pada pesanan yang memiliki field komisi:
-  //    a) Mahasiswa 1 dapat menerima pesanan via client update (tanpa menyentuh field komisi & < 1000 ekspresi)
+  //    a) Client DITOLAK memperbarui orders langsung (harus lewat server API /api/orders/[id]/accept)
   await signInWithEmailAndPassword(auth, "cstu1@emu.local", "Password123!");
-  await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
-    status: "waiting_dp_proof", acceptedAt: now, lastStatusNote: "Diterima", updatedAt: now,
-  });
+  await expectDenied(
+    updateDoc(doc(db, COLLECTIONS.orders, order.id), {
+      status: "waiting_dp_proof", acceptedAt: now, lastStatusNote: "Diterima", updatedAt: now,
+    }),
+    "Mahasiswa mengubah status orders langsung tanpa server API",
+  );
+  //    a2) Mahasiswa 1 menerima pesanan secara sah lewat server API
+  const rAccept = await handleAcceptOrder(
+    jsonReq(`http://localhost/api/orders/${order.id}/accept`, "POST", tokStu1, { note: "Diterima via API" }),
+    order.id,
+  );
+  assert.equal(rAccept.status, 200);
   //    b) Mahasiswa 1 DITOLAK bila mencoba mengubah commissionStatus atau commissionSnapshot langsung
   await expectDenied(
     updateDoc(doc(db, COLLECTIONS.orders, order.id), {

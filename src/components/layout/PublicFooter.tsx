@@ -5,11 +5,11 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-800 text-white">
-                <Briefcase className="h-4 w-4" />
+                <Briefcase className="h-4 w-4" aria-hidden="true" />
               </div>
               <span className="text-base font-extrabold text-navy-900">KampusKarya</span>
             </div>
@@ -44,6 +44,32 @@ export function PublicFooter() {
               <li>
                 <Link href="/faq" className="hover:text-navy-800">
                   FAQ
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">Kebijakan &amp; Bantuan</h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>
+                <Link href="/syarat-ketentuan" className="hover:text-navy-800">
+                  Syarat &amp; Ketentuan
+                </Link>
+              </li>
+              <li>
+                <Link href="/privasi" className="hover:text-navy-800">
+                  Kebijakan Privasi
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund" className="hover:text-navy-800">
+                  Kebijakan Refund
+                </Link>
+              </li>
+              <li>
+                <Link href="/kontak" className="hover:text-navy-800">
+                  Kontak
                 </Link>
               </li>
             </ul>

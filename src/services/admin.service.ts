@@ -1,4 +1,5 @@
 import { getRepo } from "@/data/runtime";
+import { apiRequest, shouldUseServerApi } from "@/lib/api-client";
 import { COLLECTIONS } from "@/lib/collections";
 import { resolveOrderCommission } from "@/lib/commission";
 import { ACTIVE_WORK_STATUSES } from "@/lib/order-status";
@@ -149,6 +150,14 @@ export async function decideStudentVerification(
     throw new Error("Berikan alasan penolakan verifikasi minimal 5 karakter.");
   }
 
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/admin/students/${encodeURIComponent(studentId)}/verify`, {
+      method: "POST",
+      body: { decision, note: cleanNote },
+    });
+    return;
+  }
+
   const r = getRepo();
   const profile = await r.get<StudentProfile>(COLLECTIONS.studentProfiles, studentId);
   if (!profile) throw new Error("Profil mahasiswa tidak ditemukan.");
@@ -280,6 +289,15 @@ export async function moderateService(
   note: string,
 ): Promise<void> {
   assertRole(actor, ["admin"]);
+
+  if (shouldUseServerApi()) {
+    await apiRequest(`/api/admin/services/${encodeURIComponent(serviceId)}/moderate`, {
+      method: "POST",
+      body: { status, note: note.trim() },
+    });
+    return;
+  }
+
   const r = getRepo();
   const svc = await r.get<Service>(COLLECTIONS.services, serviceId);
   if (!svc) throw new Error("Layanan tidak ditemukan.");
