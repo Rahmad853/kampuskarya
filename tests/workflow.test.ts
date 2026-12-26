@@ -224,9 +224,21 @@ test("alur lengkap E2E: buat layanan -> pesan + brief -> terima -> DP tolak & se
     /Batas revisi paket/i,
   );
 
-  // 11. UMKM1 konfirmasi selesai -> completed
+  // 11. UMKM1 konfirmasi selesai -> completed & komisi tercatat sebagai earned
   const completed = await completeOrder(umkm1, order.id);
   assert.equal(completed.status, "completed");
+  assert.equal(completed.commissionStatus, "earned");
+
+  // Konfirmasi ganda ditolak
+  await assert.rejects(() => completeOrder(umkm1, order.id), /sudah dikonfirmasi selesai/i);
+
+  // UMKM tidak menerima detail internal commissionEntry
+  const umkmView = await getOrderDetail(umkm1, order.id);
+  assert.equal(umkmView?.commissionEntry, null);
+
+  // Mahasiswa pemilik menerima commissionEntry miliknya
+  const stuView = await getOrderDetail(student1, order.id);
+  assert.equal(stuView?.commissionEntry?.orderId, order.id);
 
   // 12. UMKM1 kirim ulasan -> berhasil, lalu ulasan ganda ditolak
   const rev = await submitReview(umkm1, order.id, {
