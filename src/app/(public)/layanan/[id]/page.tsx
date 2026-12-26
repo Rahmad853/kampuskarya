@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Clock, GraduationCap, MapPin, RefreshCw, ShieldCheck } from "lucide-react";
@@ -25,21 +25,27 @@ export default function ServiceDetailPage() {
   const [selectedPkgId, setSelectedPkgId] = useState<string>("");
   const [activeImage, setActiveImage] = useState<string>("");
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!params?.id) return;
     setLoading(true);
     setError(null);
-    getServiceDetail(params.id)
-      .then((res) => {
-        setData(res);
-        if (res) {
-          setSelectedPkgId(res.service.packages[0]?.id ?? "");
-          setActiveImage(res.service.thumbnailUrl);
-        }
-      })
-      .catch((err) => setError(errorMessage(err)))
-      .finally(() => setLoading(false));
+    try {
+      const res = await getServiceDetail(params.id);
+      setData(res);
+      if (res) {
+        setSelectedPkgId(res.service.packages[0]?.id ?? "");
+        setActiveImage(res.service.thumbnailUrl);
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, [params?.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   if (loading) {
     return (
@@ -52,7 +58,7 @@ export default function ServiceDetailPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <ErrorState message={error} />
+        <ErrorState message={error} onRetry={() => void load()} />
       </div>
     );
   }

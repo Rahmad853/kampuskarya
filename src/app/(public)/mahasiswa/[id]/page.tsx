@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, GraduationCap, MapPin } from "lucide-react";
@@ -22,14 +22,23 @@ export default function StudentPublicProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [previewPortfolio, setPreviewPortfolio] = useState<Portfolio | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!params?.id) return;
     setLoading(true);
-    getStudentPublicDetail(params.id)
-      .then(setData)
-      .catch((err) => setError(errorMessage(err)))
-      .finally(() => setLoading(false));
+    setError(null);
+    try {
+      const res = await getStudentPublicDetail(params.id);
+      setData(res);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, [params?.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   if (loading) {
     return (
@@ -41,7 +50,7 @@ export default function StudentPublicProfilePage() {
   if (error) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <ErrorState message={error} />
+        <ErrorState message={error} onRetry={() => void load()} />
       </div>
     );
   }

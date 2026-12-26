@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, CheckCircle2, GraduationCap, LogOut, Plus, UserCheck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -37,6 +38,7 @@ function CompleteProfileContent() {
 
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -97,11 +99,15 @@ function CompleteProfileContent() {
       if (city.trim().length < 2) return setError("Kota/kabupaten usaha wajib diisi.");
       if (description.trim().length < 10) return setError("Deskripsi usaha minimal 10 karakter.");
     }
+    if (!acceptedTerms) {
+      return setError("Anda wajib mencentang persetujuan Syarat & Ketentuan serta Kebijakan Privasi.");
+    }
 
     setSubmitting(true);
     try {
       const created = await completeOAuthProfile({
         role,
+        acceptedTerms,
         province,
         city,
         ...(role === "student"
@@ -395,6 +401,37 @@ function CompleteProfileContent() {
                 />
               </div>
             )}
+
+            <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs leading-relaxed text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-navy-800 focus:ring-navy-700"
+              />
+              <span>
+                Saya telah membaca dan menyetujui{" "}
+                <Link
+                  href="/syarat-ketentuan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-navy-800 underline"
+                >
+                  Syarat &amp; Ketentuan
+                </Link>{" "}
+                serta{" "}
+                <Link
+                  href="/privasi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-navy-800 underline"
+                >
+                  Kebijakan Privasi
+                </Link>{" "}
+                KampusKarya (termasuk pemrosesan data akun/KTM dan mekanisme DP simulasi MVP).
+              </span>
+            </label>
 
             <div className="flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-between">
               <Button type="button" variant="ghost" onClick={() => void handleCancel()} disabled={submitting}>

@@ -34,6 +34,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { COLLECTIONS } from "../src/lib/collections";
+import { PRIVACY_VERSION, TERMS_VERSION } from "../src/lib/legal";
 import { getAdminAuth, getAdminDb } from "../src/lib/server/firebase-admin";
 import {
   handleCancelOrder,
@@ -288,6 +289,24 @@ async function main() {
   let unverifiedUmkmUid = "";
   let unverifiedUmkmToken = "";
 
+  await check("ATK-13-NO-CONSENT-DENIED", "Registrasi users tanpa persetujuan Syarat & Privasi DITOLAK oleh Firestore Rules", async () => {
+    const cred = await createUserWithEmailAndPassword(auth, "noconsent@emu.local", "Password123!");
+    await expectDenied(
+      setDoc(doc(db, COLLECTIONS.users, cred.user.uid), {
+        id: cred.user.uid,
+        email: "noconsent@emu.local",
+        displayName: "Tanpa Persetujuan",
+        role: "umkm",
+        status: "active",
+        photoURL: null,
+        createdAt: now,
+        updatedAt: now,
+      }),
+      "create user without termsAcceptedAt/termsVersion/privacyVersion",
+    );
+    return "users/{uid} create without consent -> PERMISSION_DENIED";
+  });
+
   await check("FLOW-01-SIGNUP-UNVERIFIED", "Alur daftar Email+Sandi (email_verified=false) tetap bisa buat users & profile + baca bundle sendiri", async () => {
     const cred = await createUserWithEmailAndPassword(auth, "baru.umkm@emu.local", "Password123!");
     unverifiedUmkmUid = cred.user.uid;
@@ -301,6 +320,9 @@ async function main() {
       role: "umkm",
       status: "active",
       photoURL: null,
+      termsAcceptedAt: now,
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
       createdAt: now,
       updatedAt: now,
     });
@@ -369,6 +391,9 @@ async function main() {
       role: "student",
       status: "active",
       photoURL: null,
+      termsAcceptedAt: now,
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
       createdAt: now,
       updatedAt: now,
     });
@@ -430,6 +455,11 @@ async function main() {
     await auth.currentUser!.getIdToken(true);
 
     await updateDoc(doc(db, COLLECTIONS.umkmProfiles, unverifiedUmkmUid), { city: "Gowa", updatedAt: now });
+    // Pastikan catatan persetujuan termsVersion bersifat immutable (tidak dapat diubah pengguna)
+    await expectDenied(
+      updateDoc(doc(db, COLLECTIONS.users, unverifiedUmkmUid), { termsVersion: "tampered", updatedAt: now }),
+      "verified user tamper termsVersion",
+    );
     const ruleSnap = await getDoc(doc(db, COLLECTIONS.commissionRules, "global"));
     assert.equal(ruleSnap.exists(), true);
 
@@ -450,6 +480,9 @@ async function main() {
       role: "umkm",
       status: "active",
       photoURL: "https://lh3.googleusercontent.com/a/example",
+      termsAcceptedAt: now,
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
       createdAt: now,
       updatedAt: now,
     });

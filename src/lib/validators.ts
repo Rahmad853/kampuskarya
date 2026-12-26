@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DP_MAX, DP_MIN, PRICE_MAX, PRICE_MIN, REVISION_MAX } from "./constants";
-import { isSafeHttpUrl } from "./utils";
+import { isSafeAttachmentUrl, isSafeHttpsUrl } from "./utils";
 
 export type ValidationResult<T> =
   | { ok: true; data: T }
@@ -23,8 +23,16 @@ export function validate<T>(schema: z.ZodType<T>, input: unknown): ValidationRes
 
 export const attachmentSchema = z.object({
   id: z.string().trim().max(128).optional(),
-  name: z.string().trim().min(1, "Nama file wajib diisi."),
-  url: z.string().trim().min(1, "URL file tidak valid."),
+  name: z.string().trim().min(1, "Nama file wajib diisi.").max(255),
+  url: z
+    .string()
+    .trim()
+    .min(1, "URL file tidak valid.")
+    .max(2048, "URL file terlalu panjang.")
+    .refine(
+      (u) => isSafeAttachmentUrl(u),
+      "URL lampiran tidak diizinkan. Hanya tautan https:// atau path internal aman yang diperbolehkan.",
+    ),
   contentType: z.string().optional(),
   size: z.number().optional(),
   visibility: z.enum(["public", "private"]).optional(),
@@ -39,6 +47,9 @@ export const registerSchema = z
     }),
     password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(100, "Kata sandi terlalu panjang."),
     confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi."),
+    acceptedTerms: z.literal(true, {
+      message: "Anda wajib menyetujui Syarat & Ketentuan serta Kebijakan Privasi.",
+    }),
     // Field profil nasional opsional di level schema dasar (divalidasi sesuai role pada form registrasi)
     university: z.string().trim().max(120).optional(),
     faculty: z.string().trim().max(120).optional(),
@@ -65,6 +76,9 @@ export const completeGoogleProfileSchema = z
   .object({
     role: z.enum(["umkm", "student"], {
       message: "Pilih peran UMKM atau Mahasiswa.",
+    }),
+    acceptedTerms: z.literal(true, {
+      message: "Anda wajib menyetujui Syarat & Ketentuan serta Kebijakan Privasi.",
     }),
     fullName: z.string().trim().max(80).optional(),
     university: z.string().trim().max(120).optional(),
@@ -235,7 +249,7 @@ export const orderBriefSchema = z.object({
         .trim()
         .min(1)
         .max(2048, "Tautan referensi terlalu panjang.")
-        .refine((u) => isSafeHttpUrl(u), "Tautan referensi harus menggunakan alamat http:// atau https:// yang valid."),
+        .refine((u) => isSafeHttpsUrl(u), "Tautan referensi wajib menggunakan alamat https:// yang valid."),
     )
     .max(5)
     .default([]),

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 import { authAdapter } from "@/data";
 import { isPrivateFileUrl } from "@/lib/upload-policy";
-import { cn } from "@/lib/utils";
+import { cn, isSafeAttachmentUrl } from "@/lib/utils";
 
 function buildPrivateRequestUrl(baseUrl: string, orderId?: string, download?: boolean): string {
   const params = new URLSearchParams();
@@ -76,6 +76,19 @@ export function PrivateImage({
   }, [src, orderId, isPrivate]);
 
   if (!isPrivate) {
+    if (!isSafeAttachmentUrl(src)) {
+      return (
+        <div
+          className={cn(
+            "flex items-center justify-center rounded border border-slate-200 bg-slate-100 text-slate-500",
+            className,
+          )}
+          title="URL gambar diblokir demi keamanan"
+        >
+          <Lock className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
     return <img src={src} alt={alt} className={className} />;
   }
 
@@ -132,8 +145,20 @@ export function PrivateFileLink({
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   if (!isPrivateFileUrl(url)) {
+    if (!isSafeAttachmentUrl(url)) {
+      return (
+        <span
+          role="note"
+          className={cn("inline-flex items-center gap-1.5 opacity-60 cursor-not-allowed", className)}
+          title="Tautan lampiran tidak diizinkan demi keamanan"
+        >
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Tautan lampiran diblokir demi keamanan</span>
+        </span>
+      );
+    }
     return (
-      <a href={url} target="_blank" rel="noreferrer" className={className}>
+      <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
         {children}
       </a>
     );

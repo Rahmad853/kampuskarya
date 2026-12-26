@@ -3,7 +3,8 @@
 import { authAdapter, repo } from "@/data";
 import type { AuthSessionProfile } from "@/data/types";
 import { COLLECTIONS } from "@/lib/collections";
-import { isSafeHttpUrl, nowISO } from "@/lib/utils";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/legal";
+import { isSafeHttpsUrl, nowISO } from "@/lib/utils";
 import {
   changePasswordSchema,
   completeGoogleProfileSchema,
@@ -39,6 +40,7 @@ export interface RegisterUserInput {
   role: "umkm" | "student";
   password: string;
   confirmPassword: string;
+  acceptedTerms: boolean;
   // Mahasiswa
   university?: string;
   faculty?: string;
@@ -77,6 +79,9 @@ export async function registerUser(input: RegisterUserInput): Promise<RegisterUs
     role: v.data.role,
     status: "active",
     photoURL: null,
+    termsAcceptedAt: now,
+    termsVersion: TERMS_VERSION,
+    privacyVersion: PRIVACY_VERSION,
     createdAt: now,
     updatedAt: now,
   };
@@ -199,6 +204,7 @@ export async function loginWithGoogle(): Promise<GoogleLoginResult> {
 
 export interface CompleteOAuthProfileInput {
   role: "umkm" | "student";
+  acceptedTerms: boolean;
   fullName?: string;
   university?: string;
   faculty?: string;
@@ -231,7 +237,7 @@ export async function completeOAuthProfile(input: CompleteOAuthProfileInput): Pr
   if (!v.ok) throw new Error(v.message);
 
   const now = nowISO();
-  const safePhoto = isSafeHttpUrl(authProfile.photoURL) ? authProfile.photoURL : null;
+  const safePhoto = isSafeHttpsUrl(authProfile.photoURL) ? authProfile.photoURL : null;
   const resolvedDisplayName =
     v.data.role === "umkm"
       ? (v.data.businessName?.trim() || authProfile.displayName || authProfile.email)
@@ -244,6 +250,9 @@ export async function completeOAuthProfile(input: CompleteOAuthProfileInput): Pr
     role: v.data.role,
     status: "active",
     photoURL: safePhoto,
+    termsAcceptedAt: now,
+    termsVersion: TERMS_VERSION,
+    privacyVersion: PRIVACY_VERSION,
     createdAt: now,
     updatedAt: now,
   };

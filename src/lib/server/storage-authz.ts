@@ -1,12 +1,9 @@
 import { UPLOAD_POLICY, type PrivateUploadPurpose, type UploadPurpose } from "@/lib/upload-policy";
+import { isValidEntityId } from "@/lib/utils";
 import type { Order, OrderBrief, PrivateFileMetadata, StudentProfile } from "@/types";
 import type { AuthenticatedActor } from "./auth";
 
-const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{3,128}$/;
-
-export function isValidEntityId(id: string | null | undefined): id is string {
-  return typeof id === "string" && SAFE_ID_REGEX.test(id);
-}
+export { isValidEntityId };
 
 export type AuthzDecision =
   | { allowed: true }

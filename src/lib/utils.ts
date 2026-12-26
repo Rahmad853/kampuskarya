@@ -126,11 +126,18 @@ function mapFirebaseError(message: string, code?: string): string {
   return message;
 }
 
+const SAFE_ENTITY_ID_REGEX = /^[a-zA-Z0-9_-]{3,128}$/;
+
+/** Validasi ID dokumen/entitas agar bebas path traversal & segmen tidak sah. */
+export function isValidEntityId(id: string | null | undefined): id is string {
+  return typeof id === "string" && SAFE_ENTITY_ID_REGEX.test(id);
+}
+
 /** Validasi ketat agar tautan eksternal hanya mengizinkan skema http:// atau https:// (cegah javascript: XSS). */
 export function isSafeHttpUrl(raw: string | null | undefined): boolean {
   if (!raw || typeof raw !== "string") return false;
   const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > 2048) return false;
+  if (!trimmed || trimmed.length > 2048 || /[\s\r\n\0]/.test(trimmed)) return false;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
@@ -139,13 +146,42 @@ export function isSafeHttpUrl(raw: string | null | undefined): boolean {
   }
 }
 
-/** Validasi ketat agar tautan navigasi internal hanya mengizinkan path relatif aman (cegah open redirect). */
+/** Validasi ketat khusus skema https:// saja (menolak http://, javascript:, data:, vbscript:, dll). */
+export function isSafeHttpsUrl(raw: string | null | undefined): boolean {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048 || /[\s\r\n\0]/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/** Validasi ketat agar tautan navigasi internal hanya mengizinkan path relatif aman (cegah open redirect & traversal). */
 export function isSafeInternalPath(raw: string | null | undefined): boolean {
   if (!raw || typeof raw !== "string") return false;
   const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
   if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) return false;
-  if (/[\r\n\0]/.test(trimmed)) return false;
+  if (trimmed.includes("..") || /[\r\n\0\s]/.test(trimmed)) return false;
   return true;
+}
+
+/**
+ * Validasi ketat URL lampiran (brief, bukti DP, hasil pekerjaan, revisi, KTM):
+ * HANYA mengizinkan https:// atau path internal aman (/api/files/... atau /demo/...).
+ * Menolak http://, javascript:, data:, vbscript:, file:, blob:, dan protocol-relative //.
+ */
+export function isSafeAttachmentUrl(raw: string | null | undefined): boolean {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (isSafeHttpsUrl(trimmed)) return true;
+  if (isSafeInternalPath(trimmed) && (trimmed.startsWith("/api/files/") || trimmed.startsWith("/demo/"))) {
+    return true;
+  }
+  return false;
 }
 
 export function sum(values: number[]): number {

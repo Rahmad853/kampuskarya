@@ -17,7 +17,7 @@ import {
   type CommissionRuleSpec,
 } from "@/lib/commission";
 import { assertTransition, TransitionError } from "@/lib/order-status";
-import { generateOrderCode, nowISO, sortByDateDesc } from "@/lib/utils";
+import { generateOrderCode, isSafeAttachmentUrl, isValidEntityId, nowISO, sortByDateDesc } from "@/lib/utils";
 import {
   commissionRefundSchema,
   commissionRuleInputSchema,
@@ -684,6 +684,9 @@ export async function handleSaveCommissionRule(
 
     const store = deps.getStore();
     const data = parsed.data;
+    if (data.scope !== "global" && !isValidEntityId(data.targetId)) {
+      throw new HttpAppError(400, "ID target kategori atau layanan tidak valid.", "INVALID_ID");
+    }
     const ruleId = makeCommissionRuleId(data.scope, data.targetId);
 
     let targetName = "Global (Semua Layanan)";
@@ -785,8 +788,8 @@ export async function handleDeleteCommissionRule(
     const url = new URL(request.url);
     const ruleId = url.searchParams.get("id")?.trim() ?? "";
     const note = url.searchParams.get("note")?.trim() ?? "";
-    if (!ruleId) {
-      throw new HttpAppError(400, "Parameter id aturan wajib diisi.", "MISSING_RULE_ID");
+    if (!ruleId || !isValidEntityId(ruleId)) {
+      throw new HttpAppError(400, "Parameter id aturan tidak valid atau wajib diisi.", "MISSING_RULE_ID");
     }
     if (ruleId === "global") {
       throw new HttpAppError(
@@ -905,6 +908,9 @@ export async function handleCreateOrder(
     if (!serviceId || !packageId || !body?.brief) {
       throw new HttpAppError(400, "Data layanan, paket, dan formulir brief wajib dilengkapi.", "INVALID_PAYLOAD");
     }
+    if (!isValidEntityId(serviceId)) {
+      throw new HttpAppError(400, "ID layanan tidak valid.", "INVALID_ID");
+    }
 
     const store = deps.getStore();
     const service = await store.getService(serviceId);
@@ -925,6 +931,13 @@ export async function handleCreateOrder(
     });
     if (!v.ok) {
       throw new HttpAppError(400, v.message, "BRIEF_VALIDATION_ERROR");
+    }
+    if (v.data.references.some((ref) => !isSafeAttachmentUrl(ref.url))) {
+      throw new HttpAppError(
+        400,
+        "URL lampiran brief tidak diizinkan. Hanya https:// atau path internal aman yang diperbolehkan.",
+        "INVALID_FILE_URL",
+      );
     }
 
     const [studentProfile, umkmProfile, rules] = await Promise.all([
@@ -1040,6 +1053,10 @@ export async function handleCompleteOrder(
     const limited = checkRateLimit(request, deps.rateLimiter, "orders-complete");
     if (limited) return limited;
 
+    if (!isValidEntityId(orderId)) {
+      throw new HttpAppError(400, "ID pesanan tidak valid.", "INVALID_ID");
+    }
+
     const actor = await deps.authenticate(request);
     if (actor.role !== "umkm" && actor.role !== "admin") {
       throw new HttpAuthError(403, "Hanya UMKM pemesan atau Admin yang dapat mengonfirmasi pesanan selesai.");
@@ -1073,6 +1090,10 @@ export async function handleCancelOrder(
     const limited = checkRateLimit(request, deps.rateLimiter, "orders-cancel");
     if (limited) return limited;
 
+    if (!isValidEntityId(orderId)) {
+      throw new HttpAppError(400, "ID pesanan tidak valid.", "INVALID_ID");
+    }
+
     const actor = await deps.authenticate(request);
     if (actor.role !== "umkm" && actor.role !== "admin") {
       throw new HttpAuthError(403, "Anda tidak memiliki hak membatalkan pesanan.");
@@ -1105,6 +1126,10 @@ export async function handleRejectOrder(
   try {
     const limited = checkRateLimit(request, deps.rateLimiter, "orders-reject");
     if (limited) return limited;
+
+    if (!isValidEntityId(orderId)) {
+      throw new HttpAppError(400, "ID pesanan tidak valid.", "INVALID_ID");
+    }
 
     const actor = await deps.authenticate(request);
     if (actor.role !== "student") {
@@ -1145,6 +1170,9 @@ export async function handleRecordCommissionRefund(
     const parsed = validate(commissionRefundSchema, body);
     if (!parsed.ok) {
       throw new HttpAppError(400, parsed.message, "VALIDATION_ERROR");
+    }
+    if (!isValidEntityId(parsed.data.orderId)) {
+      throw new HttpAppError(400, "ID pesanan tidak valid.", "INVALID_ID");
     }
 
     const result = await deps.getStore().recordRefundCorrectionAtomic({

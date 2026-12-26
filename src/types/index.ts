@@ -52,6 +52,10 @@ export interface AppUser extends BaseDoc {
   photoURL?: string | null;
   /** Kartu Tanda Mahasiswa (privat, hanya pemilik & admin). Khusus role student. */
   studentCardUrl?: string | null;
+  /** Waktu & versi persetujuan Syarat & Ketentuan serta Kebijakan Privasi (UU PDP). */
+  termsAcceptedAt?: ISODate | null;
+  termsVersion?: string | null;
+  privacyVersion?: string | null;
 }
 
 /* ---------- student_profiles (id == uid) ---------- */

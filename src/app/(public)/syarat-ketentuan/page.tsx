@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, ShieldAlert } from "lucide-react";
+import { TERMS_VERSION } from "@/lib/legal";
 import { Card, CardContent } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
@@ -15,11 +16,12 @@ export default function SyaratKetentuanPage() {
       <div className="mb-8 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-navy-200 bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800">
           <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-          Draf Dokumen Kebijakan — Versi MVP
+          Draf Dokumen Kebijakan — Versi {TERMS_VERSION}
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Syarat &amp; Ketentuan Penggunaan</h1>
         <p className="text-sm text-slate-600">
-          Terakhir diperbarui: Desember 2026 &middot; Berlaku untuk penggunaan layanan MVP KampusKarya.
+          Versi: <strong>{TERMS_VERSION}</strong> &middot; Terakhir diperbarui: Desember 2026 &middot; Berlaku untuk
+          penggunaan layanan MVP KampusKarya.
         </p>
       </div>
 
