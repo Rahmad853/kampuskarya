@@ -106,9 +106,19 @@ function mapFirebaseError(message: string, code?: string): string {
     "auth/email-already-in-use": "Email sudah terdaftar.",
     "auth/weak-password": "Kata sandi terlalu lemah (minimal 8 karakter).",
     "auth/invalid-email": "Format email tidak valid.",
-    "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi nanti.",
+    "auth/too-many-requests": "Terlalu banyak percobaan. Silakan tunggu beberapa menit lalu coba lagi.",
     "auth/network-request-failed": "Koneksi jaringan bermasalah.",
     "auth/requires-recent-login": "Silakan login ulang sebelum mengubah kata sandi.",
+    "auth/popup-closed-by-user": "Jendela login Google ditutup sebelum selesai. Silakan coba lagi.",
+    "auth/cancelled-popup-request": "Permintaan login Google sebelumnya dibatalkan. Silakan klik kembali.",
+    "auth/popup-blocked": "Popup login Google diblokir oleh browser. Izinkan popup untuk situs ini lalu coba lagi.",
+    "auth/account-exists-with-different-credential":
+      "Email ini sudah terdaftar dengan metode login lain. Silakan masuk menggunakan Email & Kata Sandi.",
+    "auth/unauthorized-domain":
+      "Domain website ini belum didaftarkan di Authorized Domains Firebase Authentication. Hubungi administrator.",
+    "auth/operation-not-allowed":
+      "Login dengan Google belum diaktifkan pada Firebase Authentication. Hubungi administrator.",
+    "auth/user-disabled": "Akun ini telah dinonaktifkan.",
     "permission-denied": "Akses ditolak: Anda tidak memiliki izin untuk tindakan ini.",
     unavailable: "Layanan sedang tidak tersedia. Periksa koneksi Anda.",
   };

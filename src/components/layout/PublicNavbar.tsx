@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Briefcase, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Briefcase, LayoutDashboard, LogOut, MailCheck, Menu, UserCheck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_HOME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -20,8 +20,16 @@ const navItems = [
 export function PublicNavbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { uid, user, needsProfileCompletion, needsEmailVerification, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+
+  const primaryCta = user
+    ? needsEmailVerification
+      ? { href: "/verifikasi-email", label: "Verifikasi Email", icon: MailCheck }
+      : { href: ROLE_HOME[user.role], label: "Dashboard Saya", icon: LayoutDashboard }
+    : uid && needsProfileCompletion
+      ? { href: "/lengkapi-profil", label: "Lengkapi Profil", icon: UserCheck }
+      : null;
 
   const handleLogout = async () => {
     await signOut();
@@ -64,11 +72,11 @@ export function PublicNavbar() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
-          {user ? (
+          {primaryCta ? (
             <>
-              <Link href={ROLE_HOME[user.role]} className={buttonClasses({ size: "sm" })}>
-                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                Dashboard Saya
+              <Link href={primaryCta.href} className={buttonClasses({ size: "sm" })}>
+                <primaryCta.icon className="h-4 w-4" aria-hidden="true" />
+                {primaryCta.label}
               </Link>
               <Button variant="secondary" size="sm" onClick={() => void handleLogout()}>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -120,15 +128,15 @@ export function PublicNavbar() {
             })}
           </div>
           <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
-            {user ? (
+            {primaryCta ? (
               <>
                 <Link
-                  href={ROLE_HOME[user.role]}
+                  href={primaryCta.href}
                   onClick={() => setOpen(false)}
                   className={buttonClasses({ className: "w-full" })}
                 >
-                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                  Dashboard Saya
+                  <primaryCta.icon className="h-4 w-4" aria-hidden="true" />
+                  {primaryCta.label}
                 </Link>
                 <Button variant="secondary" className="w-full" onClick={() => void handleLogout()}>
                   <LogOut className="h-4 w-4" aria-hidden="true" />

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, RotateCcw, Save, User } from "lucide-react";
+import { CheckCircle2, KeyRound, RotateCcw, Save, ShieldCheck, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { resetDemoData } from "@/data/demo/demo-backend";
+import { canUsePasswordChange } from "@/lib/auth-policy";
 import { IS_DEMO } from "@/lib/env";
 import { ROLE_LABEL } from "@/lib/constants";
 import { errorMessage } from "@/lib/utils";
 import { changeUserPassword, updateDisplayName } from "@/services/auth.service";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
@@ -16,7 +18,7 @@ import { ConfirmModal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 
 export function AccountSettingsView() {
-  const { user, refresh } = useAuth();
+  const { user, authProviders, emailVerified, refresh } = useAuth();
   const router = useRouter();
   const toast = useToast();
 
@@ -31,6 +33,9 @@ export function AccountSettingsView() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   if (!user) return null;
+
+  const hasPasswordProvider = authProviders.length === 0 || canUsePasswordChange(authProviders);
+  const hasGoogleProvider = authProviders.includes("google.com");
 
   const handleSaveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,10 +88,20 @@ export function AccountSettingsView() {
               <User className="h-4 w-4 text-navy-800" />
               Informasi Akun
             </CardTitle>
-            <CardDescription>Email dan peran akun Anda saat ini.</CardDescription>
+            <CardDescription>Email, metode login, dan peran akun Anda saat ini.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveName} className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {emailVerified && (
+                  <Badge tone="success">
+                    <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                    Email Terverifikasi
+                  </Badge>
+                )}
+                {hasGoogleProvider && <Badge tone="navy">Terhubung dengan Google</Badge>}
+                {hasPasswordProvider && <Badge tone="neutral">Email &amp; Kata Sandi</Badge>}
+              </div>
               <Input label="Email" value={user.email} disabled />
               <Input label="Peran Akun" value={ROLE_LABEL[user.role]} disabled />
               <Input
@@ -109,35 +124,54 @@ export function AccountSettingsView() {
               <KeyRound className="h-4 w-4 text-navy-800" />
               Ubah Kata Sandi
             </CardTitle>
-            <CardDescription>Gunakan kata sandi minimal 8 karakter.</CardDescription>
+            <CardDescription>
+              {hasPasswordProvider
+                ? "Gunakan kata sandi minimal 8 karakter."
+                : "Keamanan kata sandi akun Anda dikelola langsung melalui Google."}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <Input
-                label="Kata Sandi Saat Ini"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
-              />
-              <Input
-                label="Kata Sandi Baru"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-              />
-              <Input
-                label="Konfirmasi Kata Sandi Baru"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-              <Button type="submit" variant="secondary" loading={savingPass}>
-                Perbarui Kata Sandi
-              </Button>
-            </form>
+            {hasPasswordProvider ? (
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <Input
+                  label="Kata Sandi Saat Ini"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Kata Sandi Baru"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Konfirmasi Kata Sandi Baru"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+                <Button type="submit" variant="secondary" loading={savingPass}>
+                  Perbarui Kata Sandi
+                </Button>
+              </form>
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-navy-800" aria-hidden="true" />
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-slate-900">Login melalui Akun Google</p>
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      Akun KampusKarya ini terdaftar menggunakan autentikasi Google. Untuk mengganti kata sandi atau
+                      mengatur verifikasi 2 langkah, lakukan langsung di pengaturan keamanan Akun Google Anda.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

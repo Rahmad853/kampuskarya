@@ -80,7 +80,13 @@ async function main() {
   ] as const;
 
   for (const u of users) {
-    await adminAuth.createUser({ uid: u.uid, email: u.email, password: "Password123!", displayName: u.name });
+    await adminAuth.createUser({
+      uid: u.uid,
+      email: u.email,
+      password: "Password123!",
+      displayName: u.name,
+      emailVerified: true,
+    });
     await adminDb.collection(COLLECTIONS.users).doc(u.uid).set({
       id: u.uid, email: u.email, displayName: u.name, role: u.role, status: "active", createdAt: now, updatedAt: now,
     });
