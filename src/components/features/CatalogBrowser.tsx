@@ -135,11 +135,11 @@ export function CatalogBrowser({
         </div>
       )}
 
-      {/* Filter Bar */}
+      {/* Filter Bar — 2 kolom di tablet (sm/md), 5 kolom di desktop (lg) agar tidak terpotong di 768px */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-4">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="relative sm:col-span-2 lg:col-span-4">
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-500" aria-hidden="true" />
             <Input
               aria-label="Cari layanan"
               placeholder="Cari layanan, keahlian, kampus, atau kota..."
@@ -149,7 +149,7 @@ export function CatalogBrowser({
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <Select aria-label="Filter kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="all">Semua Kategori</option>
               {categories.map((c) => (
@@ -160,7 +160,7 @@ export function CatalogBrowser({
             </Select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <Select aria-label="Filter provinsi" value={province} onChange={(e) => setProvince(e.target.value)}>
               <option value="all">Semua Provinsi</option>
               {availableProvinces.sortedPresent.length > 0 && (
@@ -182,7 +182,7 @@ export function CatalogBrowser({
             </Select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <Select aria-label="Filter harga" value={priceRange} onChange={(e) => setPriceRange(e.target.value)}>
               <option value="all">Semua Harga</option>
               <option value="under50">&le; Rp50.000</option>
@@ -191,7 +191,7 @@ export function CatalogBrowser({
             </Select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <Select
               aria-label="Urutkan layanan"
               value={sortBy}
@@ -235,7 +235,7 @@ export function CatalogBrowser({
       </div>
 
       {loading ? (
-        <LoadingState message="Memuat katalog layanan..." />
+        <LoadingState message="Memuat katalog layanan..." variant="cards" />
       ) : error ? (
         <ErrorState message={error} onRetry={() => void load()} />
       ) : filtered.length === 0 ? (
@@ -250,6 +250,7 @@ export function CatalogBrowser({
         />
       ) : (
         <>
+          <h2 className="sr-only">Daftar Layanan Tersedia</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {paged.map((listing) => (
               <ServiceCard

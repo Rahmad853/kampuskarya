@@ -135,11 +135,17 @@ export default function AdminCategoriesPage() {
       render: (c) => (
         <div className="flex justify-end gap-1.5">
           <Button variant="secondary" size="sm" onClick={() => openEdit(c)}>
-            <Edit2 className="h-3.5 w-3.5" />
+            <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
             Edit
           </Button>
-          <Button variant="danger" size="sm" onClick={() => setDelTarget(c)}>
-            <Trash2 className="h-3.5 w-3.5" />
+          <Button
+            variant="danger"
+            size="sm"
+            aria-label={`Hapus kategori ${c.name}`}
+            title={`Hapus kategori ${c.name}`}
+            onClick={() => setDelTarget(c)}
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
       ),

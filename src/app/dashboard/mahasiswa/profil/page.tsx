@@ -185,10 +185,10 @@ export default function StudentProfilePage() {
               required
             />
 
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-800">
+            <fieldset className="space-y-2">
+              <legend className="block text-sm font-medium text-slate-800">
                 Keahlian <span className="text-red-600">*</span>
-              </label>
+              </legend>
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTED_SKILLS.map((sk) => {
                   const selected = skills.includes(sk);
@@ -227,16 +227,17 @@ export default function StudentProfilePage() {
               )}
               <div className="flex gap-2 pt-1 sm:max-w-sm">
                 <Input
+                  aria-label="Tambah keahlian lain"
                   placeholder="Tambah keahlian lain..."
                   value={customSkill}
                   onChange={(e) => setCustomSkill(e.target.value)}
                 />
                 <Button type="button" variant="secondary" onClick={addCustomSkill}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   Tambah
                 </Button>
               </div>
-            </div>
+            </fieldset>
 
             <Button type="submit" loading={saving}>
               <Save className="h-4 w-4" />
@@ -277,8 +278,14 @@ export default function StudentProfilePage() {
             <>
               <FileUpload
                 label="Unggah Foto KTM / Bukti Mahasiswa Aktif"
-                helper="JPG, PNG, WebP, atau PDF (maks. 4,5 MB). Disimpan privat — hanya Anda & Admin yang berhak melihat."
+                helper={
+                  studentProfile?.verificationStatus === "pending"
+                    ? "Pengajuan verifikasi sedang ditinjau Admin. Dokumen KTM dikunci sementara."
+                    : "JPG, PNG, WebP, atau PDF (maks. 4,5 MB). Disimpan privat — hanya Anda & Admin yang berhak melihat."
+                }
                 purpose="student_ktm"
+                required
+                disabled={studentProfile?.verificationStatus === "pending"}
                 value={ktmFiles}
                 onChange={setKtmFiles}
               />
@@ -292,7 +299,7 @@ export default function StudentProfilePage() {
                     ? "Menunggu Verifikasi Admin"
                     : "Ajukan Verifikasi Mahasiswa"}
                 </Button>
-                {IS_DEMO && (
+                {IS_DEMO && studentProfile?.verificationStatus !== "pending" && (
                   <Button
                     variant="secondary"
                     size="sm"

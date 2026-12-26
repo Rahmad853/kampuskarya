@@ -9,7 +9,7 @@ import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { listOrdersForUmkm } from "@/services/order.service";
 import type { Order } from "@/types";
 import { OrderStatusBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle, PageHeader, StatCard } from "@/components/ui/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 
@@ -50,11 +50,9 @@ export default function UmkmDashboardHome() {
         title={`Halo, ${umkmProfile?.businessName || user?.displayName}`}
         description="Pantau status pesanan layanan digital, pembayaran DP simulasi, dan hasil pekerjaan Anda."
         actions={
-          <Link href="/dashboard/umkm/jelajahi">
-            <Button>
-              Jelajahi Layanan
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+          <Link href="/dashboard/umkm/jelajahi" className={buttonClasses()}>
+            Jelajahi Layanan
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         }
       />
@@ -67,8 +65,8 @@ export default function UmkmDashboardHome() {
               Profil usaha yang lengkap membantu mahasiswa memahami konteks bisnis Anda saat mengerjakan brief.
             </p>
           </div>
-          <Link href="/dashboard/umkm/profil">
-            <Button size="sm">Lengkapi Profil</Button>
+          <Link href="/dashboard/umkm/profil" className={buttonClasses({ size: "sm" })}>
+            Lengkapi Profil
           </Link>
         </div>
       )}
@@ -106,8 +104,8 @@ export default function UmkmDashboardHome() {
                     Unggah bukti DP simulasi sebesar <strong>{formatRupiah(o.dpAmount)}</strong> agar pekerjaan dapat dimulai.
                   </p>
                 </div>
-                <Link href={`/dashboard/umkm/pesanan/${o.id}`}>
-                  <Button size="sm">Unggah Bukti DP</Button>
+                <Link href={`/dashboard/umkm/pesanan/${o.id}`} className={buttonClasses({ size: "sm" })}>
+                  Unggah Bukti DP
                 </Link>
               </div>
             ))}
@@ -121,8 +119,8 @@ export default function UmkmDashboardHome() {
                     Mahasiswa telah mengunggah hasil pekerjaan. Tinjau untuk konfirmasi selesai atau ajukan revisi.
                   </p>
                 </div>
-                <Link href={`/dashboard/umkm/pesanan/${o.id}`}>
-                  <Button size="sm">Tinjau Hasil</Button>
+                <Link href={`/dashboard/umkm/pesanan/${o.id}`} className={buttonClasses({ size: "sm" })}>
+                  Tinjau Hasil
                 </Link>
               </div>
             ))}
@@ -143,8 +141,8 @@ export default function UmkmDashboardHome() {
               title="Belum ada pesanan"
               description="Mulai pesan layanan digital dari mahasiswa terverifikasi."
               action={
-                <Link href="/dashboard/umkm/jelajahi">
-                  <Button size="sm">Jelajahi Katalog</Button>
+                <Link href="/dashboard/umkm/jelajahi" className={buttonClasses({ size: "sm" })}>
+                  Jelajahi Katalog
                 </Link>
               }
             />

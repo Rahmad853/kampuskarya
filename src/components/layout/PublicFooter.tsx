@@ -24,7 +24,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Platform</h3>
+            <h2 className="text-sm font-semibold text-slate-900">Platform</h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
                 <Link href="/katalog" className="hover:text-navy-800">
@@ -50,7 +50,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Mulai Sekarang</h3>
+            <h2 className="text-sm font-semibold text-slate-900">Mulai Sekarang</h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
                 <Link href="/register?role=umkm" className="hover:text-navy-800">

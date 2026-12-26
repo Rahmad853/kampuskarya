@@ -7,21 +7,25 @@ export function StarRatingDisplay({
   average,
   count,
   compact = false,
+  showCount = true,
 }: {
   average: number;
   count: number;
   compact?: boolean;
+  showCount?: boolean;
 }) {
   if (count === 0) {
-    return <span className="text-xs font-medium text-slate-500">Belum memiliki ulasan</span>;
+    return <span className="text-xs font-medium text-slate-600">Belum memiliki ulasan</span>;
   }
   return (
     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800">
-      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
       <span>{average.toFixed(1)}</span>
-      <span className="font-normal text-slate-500">
-        {compact ? `(${count})` : `(${count} ulasan)`}
-      </span>
+      {showCount && (
+        <span className="font-normal text-slate-600">
+          {compact ? `(${count})` : `(${count} ulasan)`}
+        </span>
+      )}
     </span>
   );
 }
@@ -39,6 +43,8 @@ export function StarRatingInput({
         <button
           key={star}
           type="button"
+          role="radio"
+          aria-checked={star === value}
           onClick={() => onChange(star)}
           aria-label={`Beri ${star} bintang`}
           className="rounded p-1 hover:bg-slate-100"

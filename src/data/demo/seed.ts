@@ -242,7 +242,7 @@ export function buildDemoSeed() {
     {
       id: "demo-umkm-1",
       userId: "demo-umkm-1",
-      businessName: "Kedai Kopi Nusantara (DEMO)",
+      businessName: "Kedai Kopi Samata (DEMO)",
       ownerName: "Andi Firmansyah",
       businessType: "Kuliner & Minuman",
       description: "Kedai kopi lokal dengan berbagai varian kopi susu dan minuman botolan yang melayani pelanggan sekitar dan pemesanan daring.",

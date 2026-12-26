@@ -9,7 +9,7 @@ import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { listOrdersForUmkm } from "@/services/order.service";
 import type { Order, OrderStatus } from "@/types";
 import { OrderStatusBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/Card";
 import { Input, Select } from "@/components/ui/FormControls";
 import { ErrorState, LoadingState } from "@/components/ui/StateViews";
@@ -107,10 +107,8 @@ export default function UmkmOrdersPage() {
       header: "Aksi",
       className: "text-right",
       render: (o) => (
-        <Link href={`/dashboard/umkm/pesanan/${o.id}`}>
-          <Button variant="secondary" size="sm">
-            Detail
-          </Button>
+        <Link href={`/dashboard/umkm/pesanan/${o.id}`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+          Detail
         </Link>
       ),
     },
@@ -122,26 +120,25 @@ export default function UmkmOrdersPage() {
         title="Pesanan Saya"
         description="Pantau seluruh pesanan layanan digital, brief, DP simulasi, dan revisi."
         actions={
-          <Link href="/dashboard/umkm/pesanan/baru">
-            <Button>
-              <FilePlus2 className="h-4 w-4" />
-              Buat Pesanan Baru
-            </Button>
+          <Link href="/dashboard/umkm/pesanan/baru" className={buttonClasses()}>
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            Buat Pesanan Baru
           </Link>
         }
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-500" aria-hidden="true" />
           <Input
+            aria-label="Cari pesanan"
             placeholder="Cari kode pesanan, nama layanan, atau mahasiswa..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <Select aria-label="Filter status pesanan" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">Semua Status</option>
           {ALL_ORDER_STATUSES.map((st: OrderStatus) => (
             <option key={st} value={st}>

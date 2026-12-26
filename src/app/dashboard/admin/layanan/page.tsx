@@ -95,7 +95,7 @@ export default function AdminServicesPage() {
       header: "Status",
       render: (r) => (
         <Badge tone={r.service.status === "active" ? "success" : r.service.status === "suspended" ? "danger" : "neutral"}>
-          {r.service.status}
+          {r.service.status === "active" ? "Aktif" : r.service.status === "suspended" ? "Ditangguhkan" : "Nonaktif"}
         </Badge>
       ),
     },

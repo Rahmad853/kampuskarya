@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Edit2, Plus, Power, ShieldAlert, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { DP_MAX, DP_MIN, REVISION_MAX } from "@/lib/constants";
+import { IS_DEMO } from "@/lib/env";
 import { errorMessage, formatRupiah, randomId } from "@/lib/utils";
 import { listCategories } from "@/services/catalog.service";
 import { deleteService, listMyServices, saveService, toggleServiceStatus } from "@/services/provider.service";
@@ -18,13 +19,16 @@ import { ConfirmModal, Modal } from "@/components/ui/Modal";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
 
-function makeDefaultPackage(tier: PackageTier): ServicePackage {
+type EditablePackage = ServicePackage & { featuresText: string };
+
+function makeDefaultPackage(tier: PackageTier): EditablePackage {
   const defaults: Record<PackageTier, { name: string; price: number; days: number; rev: number }> = {
     basic: { name: "Paket Dasar", price: 35000, days: 2, rev: 1 },
     standard: { name: "Paket Standar", price: 75000, days: 3, rev: 2 },
     premium: { name: "Paket Lengkap", price: 125000, days: 5, rev: 3 },
   };
   const d = defaults[tier];
+  const initialFeatures = ["1 konsep desain", "File PNG/JPG HD"];
   return {
     id: `pkg-${randomId(8)}`,
     tier,
@@ -34,7 +38,8 @@ function makeDefaultPackage(tier: PackageTier): ServicePackage {
     durationDays: d.days,
     revisions: d.rev,
     dpPercent: 50,
-    features: ["1 konsep desain", "File PNG/JPG HD"],
+    features: initialFeatures,
+    featuresText: initialFeatures.join("\n"),
   };
 }
 
@@ -55,7 +60,7 @@ export default function StudentServicesPage() {
   const [description, setDescription] = useState("");
   const [tagsText, setTagsText] = useState("");
   const [thumbFiles, setThumbFiles] = useState<Attachment[]>([]);
-  const [packages, setPackages] = useState<ServicePackage[]>([makeDefaultPackage("basic")]);
+  const [packages, setPackages] = useState<EditablePackage[]>([makeDefaultPackage("basic")]);
   const [saving, setSaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<Service | null>(null);
@@ -98,11 +103,17 @@ export default function StudentServicesPage() {
     setDescription(svc.description);
     setTagsText(svc.tags.join(", "));
     setThumbFiles(svc.thumbnailUrl ? [{ name: "thumbnail", url: svc.thumbnailUrl }] : []);
-    setPackages(svc.packages.map((p) => ({ ...p, features: [...p.features] })));
+    setPackages(
+      svc.packages.map((p) => ({
+        ...p,
+        features: [...p.features],
+        featuresText: p.features.join("\n"),
+      })),
+    );
     setModalOpen(true);
   };
 
-  const updatePkg = (idx: number, patch: Partial<ServicePackage>) => {
+  const updatePkg = (idx: number, patch: Partial<EditablePackage>) => {
     setPackages((prev) => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
   };
 
@@ -127,6 +138,13 @@ export default function StudentServicesPage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+      const normalizedPackages: ServicePackage[] = packages.map(({ featuresText, ...rest }) => ({
+        ...rest,
+        features: featuresText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      }));
       await saveService(user, {
         id: editing?.id,
         title,
@@ -134,7 +152,7 @@ export default function StudentServicesPage() {
         description,
         thumbnailUrl: thumbFiles[0]?.url ?? "",
         galleryUrls: thumbFiles.map((t) => t.url),
-        packages,
+        packages: normalizedPackages,
         tags,
       });
       toast.success(editing ? "Layanan berhasil diperbarui." : "Layanan baru berhasil dibuat.");
@@ -315,13 +333,30 @@ export default function StudentServicesPage() {
             onChange={(e) => setTagsText(e.target.value)}
           />
 
-          <FileUpload
-            label="Thumbnail Layanan"
-            helper="Unggah gambar utama layanan JPG/PNG/WebP (maks. 4,5 MB, rasio 4:3 disarankan)"
-            purpose="service_media"
-            value={thumbFiles}
-            onChange={setThumbFiles}
-          />
+          <div className="space-y-2">
+            <FileUpload
+              label="Thumbnail Layanan"
+              helper="Unggah gambar utama layanan JPG/PNG/WebP (maks. 4,5 MB, rasio 4:3 disarankan)"
+              purpose="service_media"
+              required
+              value={thumbFiles}
+              onChange={setThumbFiles}
+            />
+            {IS_DEMO && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setThumbFiles([
+                    { name: "contoh-thumbnail-layanan.jpg", url: "/demo/svc-poster-kopi.jpg", contentType: "image/jpeg" },
+                  ])
+                }
+              >
+                Pakai Contoh Thumbnail (DEMO)
+              </Button>
+            )}
+          </div>
 
           <div className="space-y-3 border-t border-slate-200 pt-4">
             <div className="flex items-center justify-between">
@@ -409,13 +444,9 @@ export default function StudentServicesPage() {
                 </div>
                 <Textarea
                   label="Cakupan Paket (1 poin per baris)"
-                  rows={2}
-                  value={pkg.features.join("\n")}
-                  onChange={(e) =>
-                    updatePkg(idx, {
-                      features: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
-                    })
-                  }
+                  rows={3}
+                  value={pkg.featuresText}
+                  onChange={(e) => updatePkg(idx, { featuresText: e.target.value })}
                   required
                 />
               </div>

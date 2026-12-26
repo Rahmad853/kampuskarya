@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Edit2, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { IS_DEMO } from "@/lib/env";
 import { errorMessage } from "@/lib/utils";
 import { listCategories } from "@/services/catalog.service";
 import { deletePortfolio, listMyPortfolios, savePortfolio } from "@/services/provider.service";
@@ -130,7 +131,7 @@ export default function StudentPortfolioPage() {
       />
 
       {loading ? (
-        <LoadingState />
+        <LoadingState message="Memuat portofolio..." variant="cards" />
       ) : error ? (
         <ErrorState message={error} onRetry={() => void load()} />
       ) : items.length === 0 ? (
@@ -149,7 +150,7 @@ export default function StudentPortfolioPage() {
               <div className="flex flex-1 flex-col p-4">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="navy">{catMap.get(pf.categoryId) ?? "Karya"}</Badge>
-                  {pf.projectYear && <span className="text-xs text-slate-400">{pf.projectYear}</span>}
+                  {pf.projectYear && <span className="text-xs text-slate-600">{pf.projectYear}</span>}
                 </div>
                 <h3 className="mt-2 text-sm font-bold text-slate-900">{pf.title}</h3>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-600">{pf.description}</p>
@@ -195,15 +196,32 @@ export default function StudentPortfolioPage() {
             />
           </div>
           <Textarea label="Deskripsi Karya" value={description} onChange={(e) => setDescription(e.target.value)} required />
-          <FileUpload
-            label="Gambar Portofolio"
-            helper="Unggah 1–6 gambar JPG, PNG, atau WebP (maks. 4,5 MB/file)"
-            purpose="portfolio_media"
-            multiple
-            maxFiles={6}
-            value={images}
-            onChange={setImages}
-          />
+          <div className="space-y-2">
+            <FileUpload
+              label="Gambar Portofolio"
+              helper="Unggah 1–6 gambar JPG, PNG, atau WebP (maks. 4,5 MB/file)"
+              purpose="portfolio_media"
+              required
+              multiple
+              maxFiles={6}
+              value={images}
+              onChange={setImages}
+            />
+            {IS_DEMO && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setImages([
+                    { name: "contoh-portofolio.jpg", url: "/demo/pf-kemasan.jpg", contentType: "image/jpeg" },
+                  ])
+                }
+              >
+                Pakai Contoh Gambar (DEMO)
+              </Button>
+            )}
+          </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Batal

@@ -408,7 +408,7 @@ export default function UmkmOrderDetailPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <StarRatingDisplay average={detail.review.rating} count={1} compact />
+            <StarRatingDisplay average={detail.review.rating} count={1} showCount={false} />
             <p className="mt-2 text-sm text-slate-800">{detail.review.comment}</p>
           </CardContent>
         </Card>

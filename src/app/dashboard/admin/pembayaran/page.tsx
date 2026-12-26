@@ -82,7 +82,12 @@ export default function AdminPaymentVerificationPage() {
         title="Verifikasi Pembayaran DP (Simulasi)"
         description="Periksa bukti pembayaran simulasi yang diunggah UMKM dan catat keputusan verifikasi."
         actions={
-          <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="w-52">
+          <Select
+            aria-label="Filter status verifikasi pembayaran"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="w-52"
+          >
             <option value="pending">Menunggu Verifikasi</option>
             <option value="approved">Disetujui</option>
             <option value="rejected">Ditolak</option>

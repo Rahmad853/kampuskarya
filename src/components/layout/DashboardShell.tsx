@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, Briefcase, Check, ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_LABEL } from "@/lib/constants";
-import { cn, formatRelative } from "@/lib/utils";
+import { cn, formatRelative, isSafeInternalPath } from "@/lib/utils";
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from "@/services/notification.service";
 import type { AppNotification } from "@/types";
 import { Avatar } from "@/components/ui/StateViews";
@@ -53,7 +53,7 @@ export function DashboardShell({
       setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
     }
     setNotifOpen(false);
-    if (n.link) router.push(n.link);
+    if (n.link && isSafeInternalPath(n.link)) router.push(n.link);
   };
 
   const handleReadAll = async () => {
@@ -159,7 +159,15 @@ export function DashboardShell({
                 </button>
               </div>
               {renderNav(() => setSidebarOpen(false))}
-              <div className="border-t border-slate-100 p-3">
+              <div className="border-t border-slate-100 p-3 space-y-1">
+                <Link
+                  href="/katalog"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Lihat Katalog Publik
+                </Link>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
@@ -181,6 +189,7 @@ export function DashboardShell({
                 type="button"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Buka menu navigasi"
+                aria-expanded={sidebarOpen}
                 className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
@@ -196,12 +205,20 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => setNotifOpen((v) => !v)}
-                  aria-label="Notifikasi"
+                  aria-label={
+                    unreadCount > 0
+                      ? `Notifikasi, ${unreadCount > 9 ? "9+" : unreadCount} belum dibaca`
+                      : "Notifikasi"
+                  }
+                  aria-expanded={notifOpen}
                   className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-5 w-5" aria-hidden="true" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
+                    >
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}
@@ -241,7 +258,7 @@ export function DashboardShell({
                               {!n.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-navy-700" />}
                             </div>
                             <p className="mt-0.5 text-xs text-slate-600 line-clamp-2">{n.message}</p>
-                            <p className="mt-1 text-[11px] text-slate-400">{formatRelative(n.createdAt)}</p>
+                            <p className="mt-1 text-[11px] text-slate-600">{formatRelative(n.createdAt)}</p>
                           </button>
                         ))
                       )}

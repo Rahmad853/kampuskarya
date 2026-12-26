@@ -79,7 +79,12 @@ export default function AdminStudentVerificationPage() {
         title="Verifikasi Profil Mahasiswa"
         description="Periksa identitas akademik dan KTM mahasiswa sebelum menyetujui lencana Terverifikasi."
         actions={
-          <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="w-52">
+          <Select
+            aria-label="Filter status verifikasi mahasiswa"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="w-52"
+          >
             <option value="pending">Menunggu Verifikasi</option>
             <option value="verified">Terverifikasi</option>
             <option value="rejected">Ditolak</option>
@@ -102,7 +107,7 @@ export default function AdminStudentVerificationPage() {
               <CardContent className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold text-slate-900">{row.profile.fullName}</h3>
+                    <h2 className="text-base font-bold text-slate-900">{row.profile.fullName}</h2>
                     <VerificationBadge status={row.profile.verificationStatus} />
                   </div>
                   <p className="text-xs text-slate-600">

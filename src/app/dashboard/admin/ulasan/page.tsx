@@ -48,7 +48,7 @@ export default function AdminReviewsPage() {
         next,
         next === "hidden" ? "Disembunyikan oleh moderator Admin." : "Ditampilkan kembali oleh Admin.",
       );
-      toast.success(`Ulasan diubah menjadi ${next}.`);
+      toast.success(`Ulasan diubah menjadi ${next === "published" ? "Tampil" : "Disembunyikan"}.`);
       await load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -66,7 +66,7 @@ export default function AdminReviewsPage() {
         </div>
       ),
     },
-    { key: "rating", header: "Rating", render: (r) => <StarRatingDisplay average={r.rating} count={1} compact /> },
+    { key: "rating", header: "Rating", render: (r) => <StarRatingDisplay average={r.rating} count={1} showCount={false} /> },
     { key: "comment", header: "Ulasan", render: (r) => <p className="max-w-md text-xs text-slate-700">{r.comment}</p> },
     {
       key: "status",

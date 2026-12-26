@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { FileText, Loader2, Lock, Trash2, Upload } from "lucide-react";
 import { storage } from "@/data";
 import { isPrivatePurpose, UPLOAD_POLICY, type UploadPurpose } from "@/lib/upload-policy";
@@ -16,6 +16,8 @@ export function FileUpload({
   orderId,
   multiple = false,
   maxFiles = 5,
+  required = false,
+  disabled = false,
   value,
   onChange,
 }: {
@@ -25,9 +27,12 @@ export function FileUpload({
   orderId?: string;
   multiple?: boolean;
   maxFiles?: number;
+  required?: boolean;
+  disabled?: boolean;
   value: Attachment[];
   onChange: (files: Attachment[]) => void;
 }) {
+  const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +42,7 @@ export function FileUpload({
   const maxMbLabel = (rule.maxBytes / (1024 * 1024)).toFixed(1).replace(".0", "");
 
   const handleFiles = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
+    if (disabled || !fileList || fileList.length === 0) return;
     setError(null);
 
     const incoming = Array.from(fileList);
@@ -80,17 +85,21 @@ export function FileUpload({
   };
 
   const removeAt = (idx: number) => {
+    if (disabled) return;
     onChange(value.filter((_, i) => i !== idx));
   };
 
   return (
     <div className="space-y-2">
       {label && (
-        <label className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
-          <span>{label}</span>
+        <label htmlFor={inputId} className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+          <span>
+            {label}
+            {required && <span className="ml-0.5 text-red-600">*</span>}
+          </span>
           {isPrivate && (
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-              <Lock className="h-2.5 w-2.5" />
+              <Lock className="h-2.5 w-2.5" aria-hidden="true" />
               Privat
             </span>
           )}
@@ -98,26 +107,33 @@ export function FileUpload({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <input
+          id={inputId}
           ref={inputRef}
           type="file"
           accept={rule.accept}
           multiple={multiple}
-          className="hidden"
+          disabled={disabled || uploading}
+          className="sr-only"
           onChange={(e) => void handleFiles(e.target.files)}
         />
         <Button
           variant="secondary"
           size="sm"
           loading={uploading}
+          disabled={disabled}
           onClick={() => inputRef.current?.click()}
         >
-          {!uploading && <Upload className="h-4 w-4" />}
+          {!uploading && <Upload className="h-4 w-4" aria-hidden="true" />}
           {uploading ? "Mengunggah..." : multiple ? "Pilih File" : value.length > 0 ? "Ganti File" : "Unggah File"}
         </Button>
-        <span className="text-xs text-slate-500">{helper ?? rule.helperLabel}</span>
+        <span className="text-xs text-slate-600">{helper ?? rule.helperLabel}</span>
       </div>
 
-      {error && <p className="text-xs font-medium text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-red-700">
+          {error}
+        </p>
+      )}
 
       {value.length > 0 && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -140,7 +156,7 @@ export function FileUpload({
                   />
                 ) : (
                   <div className="flex h-12 w-12 items-center justify-center rounded border border-slate-200 bg-white text-slate-500">
-                    <FileText className="h-5 w-5" />
+                    <FileText className="h-5 w-5" aria-hidden="true" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
@@ -154,14 +170,16 @@ export function FileUpload({
                     Lihat file
                   </PrivateFileLink>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeAt(idx)}
-                  aria-label={`Hapus ${att.name}`}
-                  className="rounded p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-700"
-                >
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                </button>
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => removeAt(idx)}
+                    aria-label={`Hapus ${att.name}`}
+                    className="rounded p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-700"
+                  >
+                    {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                  </button>
+                )}
               </div>
             );
           })}

@@ -7,7 +7,7 @@ import { ShieldAlert } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_HOME, ROLE_LABEL } from "@/lib/constants";
 import type { Role } from "@/types";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { LoadingState } from "@/components/ui/StateViews";
 
 export function RoleGuard({
@@ -72,11 +72,11 @@ export function RoleGuard({
             <strong>{ROLE_LABEL[user.role]}</strong>.
           </p>
           <div className="mt-5 flex justify-center gap-2">
-            <Link href={ROLE_HOME[user.role]}>
-              <Button>Ke Dashboard {ROLE_LABEL[user.role]}</Button>
+            <Link href={ROLE_HOME[user.role]} className={buttonClasses()}>
+              Ke Dashboard {ROLE_LABEL[user.role]}
             </Link>
-            <Link href="/">
-              <Button variant="secondary">Beranda</Button>
+            <Link href="/" className={buttonClasses({ variant: "secondary" })}>
+              Beranda
             </Link>
           </div>
         </div>

@@ -133,7 +133,7 @@ export default function UmkmReviewsPage() {
                         <span className="text-xs text-slate-500">{formatDate(r.createdAt)}</span>
                       </div>
                       <div className="mt-1">
-                        <StarRatingDisplay average={r.rating} count={1} compact />
+                        <StarRatingDisplay average={r.rating} count={1} showCount={false} />
                       </div>
                       <p className="mt-2 text-sm text-slate-700">{r.comment}</p>
                     </div>

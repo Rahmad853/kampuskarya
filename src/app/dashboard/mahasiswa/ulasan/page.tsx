@@ -70,7 +70,7 @@ export default function StudentReviewsPage() {
                       <span className="text-xs text-slate-500">{formatDate(rev.createdAt)}</span>
                     </div>
                     <div className="mt-1">
-                      <StarRatingDisplay average={rev.rating} count={1} compact />
+                      <StarRatingDisplay average={rev.rating} count={1} showCount={false} />
                     </div>
                     <p className="mt-2 text-sm text-slate-700">{rev.comment}</p>
                   </div>

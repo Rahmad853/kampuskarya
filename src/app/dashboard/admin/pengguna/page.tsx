@@ -110,7 +110,7 @@ export default function AdminUsersPage() {
       className: "text-right",
       render: (u) =>
         u.id === user?.id ? (
-          <span className="text-xs text-slate-400">Akun Anda</span>
+          <span className="text-xs font-medium text-slate-600">Akun Anda</span>
         ) : (
           <Button
             size="sm"
@@ -131,13 +131,14 @@ export default function AdminUsersPage() {
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
           <Input
+            aria-label="Cari pengguna"
             placeholder="Cari nama atau email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
-        <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+        <Select aria-label="Filter peran pengguna" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
           <option value="all">Semua Peran</option>
           <option value="umkm">UMKM</option>
           <option value="student">Mahasiswa</option>

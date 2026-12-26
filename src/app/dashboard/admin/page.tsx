@@ -6,7 +6,7 @@ import { Activity, CreditCard, Package, ShieldCheck, ShoppingBag, Users } from "
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { getAdminDashboardStats } from "@/services/admin.service";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle, PageHeader, StatCard } from "@/components/ui/Card";
 import { ErrorState, LoadingState } from "@/components/ui/StateViews";
 
@@ -105,8 +105,8 @@ export default function AdminDashboardHome() {
                         {p.senderName} • {formatRupiah(p.amount)} (SIMULASI)
                       </p>
                     </div>
-                    <Link href="/dashboard/admin/pembayaran">
-                      <Button size="sm">Periksa</Button>
+                    <Link href="/dashboard/admin/pembayaran" className={buttonClasses({ size: "sm" })}>
+                      Periksa
                     </Link>
                   </div>
                 ))}
@@ -136,10 +136,8 @@ export default function AdminDashboardHome() {
                         {s.province ? ` (${s.province})` : ""}
                       </p>
                     </div>
-                    <Link href="/dashboard/admin/verifikasi">
-                      <Button size="sm" variant="secondary">
-                        Tinjau
-                      </Button>
+                    <Link href="/dashboard/admin/verifikasi" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                      Tinjau
                     </Link>
                   </div>
                 ))}
@@ -167,7 +165,7 @@ export default function AdminDashboardHome() {
                     <span className="font-semibold text-slate-900">{log.adminName}: </span>
                     <span className="text-slate-700">{log.details}</span>
                   </div>
-                  <span className="text-slate-400">{formatDate(log.createdAt, true)}</span>
+                  <span className="text-slate-600">{formatDate(log.createdAt, true)}</span>
                 </div>
               ))}
             </div>

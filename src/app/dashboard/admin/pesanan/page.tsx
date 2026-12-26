@@ -134,8 +134,14 @@ export default function AdminOrdersPage() {
             Periksa
           </Button>
           {!isTerminal(o.status) && (
-            <Button variant="danger" size="sm" onClick={() => setCancelTarget(o)}>
-              <XCircle className="h-3.5 w-3.5" />
+            <Button
+              variant="danger"
+              size="sm"
+              aria-label={`Batalkan pesanan ${o.code}`}
+              title={`Batalkan pesanan ${o.code}`}
+              onClick={() => setCancelTarget(o)}
+            >
+              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -151,13 +157,14 @@ export default function AdminOrdersPage() {
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
           <Input
+            aria-label="Cari pesanan"
             placeholder="Cari kode pesanan, UMKM, mahasiswa, layanan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <Select aria-label="Filter status pesanan" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">Semua Status</option>
           {ALL_ORDER_STATUSES.map((st: OrderStatus) => (
             <option key={st} value={st}>
