@@ -3,6 +3,10 @@ import type {
   AppNotification,
   AppUser,
   Category,
+  CommissionAdjustment,
+  CommissionEntry,
+  CommissionRule,
+  CommissionRuleHistory,
   Deliverable,
   Order,
   OrderBrief,
@@ -17,6 +21,7 @@ import type {
   UmkmProfile,
 } from "@/types";
 import { COLLECTIONS } from "@/lib/collections";
+import { DEFAULT_GLOBAL_COMMISSION_RULE } from "@/lib/commission";
 
 /**
  * DATA DEMO KAMPUSKARYA
@@ -1466,6 +1471,20 @@ export function buildDemoSeed() {
     },
   ];
 
+  const commissionRules: CommissionRule[] = [
+    {
+      ...DEFAULT_GLOBAL_COMMISSION_RULE,
+      updatedBy: "system",
+      updatedByName: "Default Sistem",
+      createdAt: daysAgo(45),
+      updatedAt: daysAgo(45),
+      isDemo: true,
+    },
+  ];
+  const commissionRuleHistories: CommissionRuleHistory[] = [];
+  const commissionEntries: CommissionEntry[] = [];
+  const commissionAdjustments: CommissionAdjustment[] = [];
+
   return {
     accounts: DEMO_ACCOUNTS,
     collections: {
@@ -1484,6 +1503,10 @@ export function buildDemoSeed() {
       [COLLECTIONS.reviews]: reviews,
       [COLLECTIONS.notifications]: notifications,
       [COLLECTIONS.adminLogs]: adminLogs,
+      [COLLECTIONS.commissionRules]: commissionRules,
+      [COLLECTIONS.commissionRuleHistories]: commissionRuleHistories,
+      [COLLECTIONS.commissionEntries]: commissionEntries,
+      [COLLECTIONS.commissionAdjustments]: commissionAdjustments,
     },
   };
 }

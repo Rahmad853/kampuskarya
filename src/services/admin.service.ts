@@ -1,5 +1,6 @@
 import { getRepo } from "@/data/runtime";
 import { COLLECTIONS } from "@/lib/collections";
+import { resolveOrderCommission } from "@/lib/commission";
 import { ACTIVE_WORK_STATUSES } from "@/lib/order-status";
 import { nowISO, sortByDateDesc, sum } from "@/lib/utils";
 import { categorySchema, validate } from "@/lib/validators";
@@ -31,6 +32,9 @@ export interface AdminDashboardStats {
   pendingPayments: number;
   approvedDpTotal: number;
   completedOrderVolume: number;
+  commissionEstimatedTotal: number;
+  commissionEarnedNetTotal: number;
+  commissionRefundTotal: number;
 }
 
 export async function getAdminDashboardStats(actor: AppUser): Promise<{
@@ -54,6 +58,14 @@ export async function getAdminDashboardStats(actor: AppUser): Promise<{
   const pendingPaymentsList = sortByDateDesc(payments.filter((p) => p.status === "pending"));
   const pendingStudentsList = sortByDateDesc(students.filter((s) => s.verificationStatus === "pending"));
   const completed = orders.filter((o) => o.status === "completed");
+  const resolvedCommissions = orders.map((o) => resolveOrderCommission(o));
+  const commissionEstimatedTotal = sum(
+    resolvedCommissions.filter((c) => c.commissionStatus === "estimated").map((c) => c.baseCommissionAmount),
+  );
+  const commissionEarnedNetTotal = sum(
+    resolvedCommissions.filter((c) => c.commissionStatus === "earned").map((c) => c.effectiveCommissionAmount),
+  );
+  const commissionRefundTotal = sum(resolvedCommissions.map((c) => c.adjustmentTotal));
 
   return {
     stats: {
@@ -69,6 +81,9 @@ export async function getAdminDashboardStats(actor: AppUser): Promise<{
       pendingPayments: pendingPaymentsList.length,
       approvedDpTotal: sum(payments.filter((p) => p.status === "approved").map((p) => p.amount)),
       completedOrderVolume: sum(completed.map((o) => o.totalPrice)),
+      commissionEstimatedTotal,
+      commissionEarnedNetTotal,
+      commissionRefundTotal,
     },
     recentLogs: sortByDateDesc(logs).slice(0, 10),
     orders: sortByDateDesc(orders),

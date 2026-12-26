@@ -207,3 +207,109 @@ export const reviewSchema = z.object({
   rating: z.coerce.number().int("Rating harus 1 sampai 5.").min(1, "Rating minimal 1.").max(5, "Rating maksimal 5."),
   comment: z.string().trim().min(10, "Ulasan minimal 10 karakter.").max(1000, "Ulasan maksimal 1000 karakter."),
 });
+
+export const commissionRuleInputSchema = z
+  .object({
+    scope: z.enum(["global", "category", "service"], {
+      message: "Ruang lingkup aturan komisi tidak valid.",
+    }),
+    targetId: z.string().trim().min(1).max(128).nullable().default(null),
+    targetName: z.string().trim().max(150).optional(),
+    enabled: z.boolean(),
+    type: z.enum(["percentage", "fixed"], {
+      message: "Jenis komisi harus persentase atau nominal tetap.",
+    }),
+    value: z.coerce
+      .number({ message: "Nilai komisi harus berupa angka." })
+      .refine((v) => Number.isFinite(v), "Nilai komisi harus berupa angka valid.")
+      .refine((v) => v >= 0, "Nilai komisi tidak boleh negatif."),
+    minAmount: z
+      .union([z.null(), z.literal(""), z.coerce.number()])
+      .transform((v) => (v === "" || v === null || v === undefined ? null : v))
+      .refine((v) => v === null || (Number.isFinite(v) && Number.isInteger(v) && v >= 0), {
+        message: "Komisi minimum harus bilangan bulat Rupiah ≥ 0.",
+      })
+      .default(null),
+    maxAmount: z
+      .union([z.null(), z.literal(""), z.coerce.number()])
+      .transform((v) => (v === "" || v === null || v === undefined ? null : v))
+      .refine((v) => v === null || (Number.isFinite(v) && Number.isInteger(v) && v >= 0), {
+        message: "Komisi maksimum harus bilangan bulat Rupiah ≥ 0.",
+      })
+      .default(null),
+    note: z.string().trim().max(500, "Catatan perubahan maksimal 500 karakter.").default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (data.scope === "global" && data.targetId !== null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["targetId"],
+        message: "Aturan global tidak boleh memiliki targetId.",
+      });
+    }
+    if (data.scope !== "global" && (!data.targetId || data.targetId.trim().length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["targetId"],
+        message: data.scope === "category" ? "Pilih kategori untuk aturan khusus." : "Pilih layanan untuk aturan khusus.",
+      });
+    }
+    if (data.type === "percentage" && (data.value < 0 || data.value > 100)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["value"],
+        message: "Persentase komisi harus berada di antara 0 sampai 100%.",
+      });
+    }
+    if (data.type === "fixed") {
+      if (!Number.isInteger(data.value)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["value"],
+          message: "Nominal tetap komisi harus bilangan bulat dalam Rupiah.",
+        });
+      }
+      if (data.value > 100_000_000) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["value"],
+          message: "Nominal tetap komisi terlalu besar.",
+        });
+      }
+    }
+    if (data.minAmount !== null && data.maxAmount !== null && data.minAmount > data.maxAmount) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["maxAmount"],
+        message: "Komisi maksimum tidak boleh lebih kecil dari komisi minimum.",
+      });
+    }
+  });
+
+export const commissionSimulateSchema = z.object({
+  grossAmount: z.coerce
+    .number({ message: "Harga layanan harus berupa angka." })
+    .int("Harga layanan harus bilangan bulat dalam Rupiah.")
+    .min(0, "Harga layanan tidak boleh negatif.")
+    .max(1_000_000_000, "Harga layanan melebihi batas wajar."),
+  categoryId: z.string().trim().max(128).nullable().optional(),
+  serviceId: z.string().trim().max(128).nullable().optional(),
+  /** Opsional: dipakai Admin untuk mensimulasikan draft aturan sebelum disimpan. */
+  draftRule: z
+    .object({
+      scope: z.enum(["global", "category", "service"]).default("global"),
+      targetId: z.string().trim().max(128).nullable().default(null),
+      targetName: z.string().trim().max(150).optional(),
+      enabled: z.boolean(),
+      type: z.enum(["percentage", "fixed"]),
+      value: z.coerce.number(),
+      minAmount: z.number().int().min(0).nullable().optional(),
+      maxAmount: z.number().int().min(0).nullable().optional(),
+    })
+    .optional(),
+});
+
+export const commissionRefundSchema = z.object({
+  orderId: z.string().trim().min(1, "ID pesanan wajib diisi.").max(128),
+  reason: z.string().trim().min(5, "Alasan koreksi refund minimal 5 karakter.").max(500),
+});

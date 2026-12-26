@@ -32,7 +32,7 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, Partial<Record<OrderStatus, 
   },
   submitted_for_review: {
     revision_requested: ["umkm"],
-    completed: ["umkm"],
+    completed: ["umkm", "admin"],
     cancelled: ["admin"],
   },
   revision_requested: {

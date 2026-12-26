@@ -155,6 +155,96 @@ export type OrderStatus =
 
 export type PaymentStatus = "none" | "pending" | "approved" | "rejected";
 
+/* ---------- commission (success-based fee, student-side only) ---------- */
+export type CommissionRuleScope = "global" | "category" | "service";
+export type CommissionFeeType = "percentage" | "fixed";
+export type CommissionStatus = "estimated" | "earned" | "cancelled";
+
+export interface CommissionRule extends BaseDoc {
+  scope: CommissionRuleScope;
+  /** null untuk global, categoryId untuk kategori, serviceId untuk layanan. */
+  targetId: string | null;
+  targetName: string;
+  enabled: boolean;
+  type: CommissionFeeType;
+  /** Persentase (0–100) atau nominal tetap (Rupiah bilangan bulat >= 0). */
+  value: number;
+  /** Batas komisi minimum opsional dalam Rupiah bilangan bulat >= 0. */
+  minAmount: number | null;
+  /** Batas komisi maksimum opsional dalam Rupiah bilangan bulat >= 0. */
+  maxAmount: number | null;
+  updatedBy: string;
+  updatedByName: string;
+}
+
+export interface CommissionRuleHistory extends BaseDoc {
+  ruleId: string;
+  scope: CommissionRuleScope;
+  targetId: string | null;
+  targetName: string;
+  action: "create" | "update" | "delete";
+  before: Pick<CommissionRule, "enabled" | "type" | "value" | "minAmount" | "maxAmount"> | null;
+  after: Pick<CommissionRule, "enabled" | "type" | "value" | "minAmount" | "maxAmount"> | null;
+  note: string;
+  changedBy: string;
+  changedByName: string;
+}
+
+export interface CommissionSnapshot {
+  grossAmount: number;
+  ruleId: string;
+  ruleScope: CommissionRuleScope;
+  ruleTargetId: string | null;
+  ruleTargetName: string;
+  ruleEnabled: boolean;
+  ruleType: CommissionFeeType;
+  ruleValue: number;
+  minAmount: number | null;
+  maxAmount: number | null;
+  commissionAmount: number;
+  studentNetAmount: number;
+  calculatedAt: ISODate;
+}
+
+export interface CommissionEntry extends BaseDoc {
+  orderId: string;
+  orderCode: string;
+  studentId: string;
+  studentName: string;
+  umkmId: string;
+  umkmName: string;
+  categoryId: string;
+  serviceId: string;
+  serviceTitle: string;
+  grossAmount: number;
+  commissionAmount: number;
+  studentNetAmount: number;
+  ruleSnapshot: CommissionSnapshot;
+  status: "earned";
+  confirmedBy: string;
+  confirmedByRole: "umkm" | "admin";
+  earnedAt: ISODate;
+}
+
+export interface CommissionAdjustment extends BaseDoc {
+  orderId: string;
+  orderCode: string;
+  entryId: string;
+  studentId: string;
+  studentName: string;
+  categoryId: string;
+  serviceId: string;
+  serviceTitle: string;
+  type: "refund_correction";
+  /** Selisih komisi dalam Rupiah bilangan bulat (negatif, mis. -commissionAmount). */
+  commissionDelta: number;
+  /** Selisih pendapatan bersih mahasiswa dalam Rupiah bilangan bulat (negatif, mis. -studentNetAmount). */
+  studentNetDelta: number;
+  reason: string;
+  createdBy: string;
+  createdByName: string;
+}
+
 export interface Order extends BaseDoc {
   code: string;
   umkmId: string;
@@ -181,6 +271,13 @@ export interface Order extends BaseDoc {
   startedAt?: ISODate | null;
   completedAt?: ISODate | null;
   cancelledAt?: ISODate | null;
+  /** Snapshot komisi transaksi (opsional untuk kompatibilitas pesanan lama -> dianggap komisi 0). */
+  commissionSnapshot?: CommissionSnapshot | null;
+  commissionStatus?: CommissionStatus;
+  commissionEarnedAt?: ISODate | null;
+  commissionRefunded?: boolean;
+  /** Total delta koreksi refund komisi (bilangan bulat <= 0). */
+  commissionAdjustmentTotal?: number;
 }
 
 /* ---------- order_briefs (id == orderId) ---------- */

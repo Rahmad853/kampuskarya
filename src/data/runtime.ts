@@ -11,6 +11,10 @@ export function setRepoOverride(repo: Repository | null): void {
   overrideRepo = repo;
 }
 
+export function isUsingRepoOverride(): boolean {
+  return overrideRepo !== null;
+}
+
 export function getRepo(): Repository {
   if (overrideRepo) return overrideRepo;
   if (defaultRepo) return defaultRepo;

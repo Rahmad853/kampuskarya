@@ -1,4 +1,13 @@
-import type { PaymentMethod, PaymentSimulationStatus, PaymentStatus, Role, VerificationStatus } from "@/types";
+import type {
+  CommissionFeeType,
+  CommissionRuleScope,
+  CommissionStatus,
+  PaymentMethod,
+  PaymentSimulationStatus,
+  PaymentStatus,
+  Role,
+  VerificationStatus,
+} from "@/types";
 import type { BadgeTone } from "./order-status";
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -36,6 +45,23 @@ export const ORDER_PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   simulasi_transfer_bank: "Simulasi Transfer Bank",
   simulasi_ewallet: "Simulasi E-Wallet",
+};
+
+export const COMMISSION_STATUS_META: Record<CommissionStatus, { label: string; tone: BadgeTone }> = {
+  estimated: { label: "Estimasi", tone: "warning" },
+  earned: { label: "Diperoleh", tone: "success" },
+  cancelled: { label: "Batal", tone: "neutral" },
+};
+
+export const COMMISSION_SCOPE_LABEL: Record<CommissionRuleScope, string> = {
+  global: "Global",
+  category: "Kategori",
+  service: "Layanan",
+};
+
+export const COMMISSION_TYPE_LABEL: Record<CommissionFeeType, string> = {
+  percentage: "Persentase (%)",
+  fixed: "Nominal Tetap (Rp)",
 };
 
 /** Rekening fiktif untuk SIMULASI. Tidak ada uang sungguhan yang diproses. */

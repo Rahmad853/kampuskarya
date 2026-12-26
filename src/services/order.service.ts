@@ -1,6 +1,12 @@
 import { getRepo } from "@/data/runtime";
 import type { BatchOp } from "@/data/types";
+import { apiRequest, shouldUseServerApi } from "@/lib/api-client";
 import { COLLECTIONS } from "@/lib/collections";
+import {
+  buildOrderCommissionSnapshot,
+  DEFAULT_GLOBAL_COMMISSION_RULE,
+  resolveOrderCommission,
+} from "@/lib/commission";
 import { assertTransition } from "@/lib/order-status";
 import { generateOrderCode, nowISO, sortByDateDesc } from "@/lib/utils";
 import {
@@ -14,6 +20,9 @@ import {
 import type {
   AppUser,
   Attachment,
+  CommissionAdjustment,
+  CommissionEntry,
+  CommissionRule,
   Deliverable,
   Order,
   OrderBrief,
@@ -36,6 +45,9 @@ export interface OrderFullDetail {
   deliverables: Deliverable[];
   revisions: Revision[];
   review: Review | null;
+  /** Hanya terisi untuk Mahasiswa pemilik atau Admin (tidak ditampilkan ke UMKM). */
+  commissionEntry: CommissionEntry | null;
+  commissionAdjustments: CommissionAdjustment[];
 }
 
 /* ==================== PEMBUATAN PESANAN + BRIEF ==================== */
@@ -61,6 +73,15 @@ export async function createOrderWithBrief(
   },
 ): Promise<Order> {
   assertRole(actor, ["umkm"]);
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ order: Order }>("/api/orders", {
+      method: "POST",
+      body: input,
+    });
+    return res.order;
+  }
+
   const r = getRepo();
 
   const service = await r.get<Service>(COLLECTIONS.services, input.serviceId);
@@ -79,9 +100,10 @@ export async function createOrderWithBrief(
   });
   if (!v.ok) throw new Error(v.message);
 
-  const [studentProfile, umkmProfile] = await Promise.all([
+  const [studentProfile, umkmProfile, commissionRules] = await Promise.all([
     r.get<StudentProfile>(COLLECTIONS.studentProfiles, service.studentId),
     r.get<UmkmProfile>(COLLECTIONS.umkmProfiles, actor.id),
+    r.list<CommissionRule>(COLLECTIONS.commissionRules),
   ]);
 
   const now = nowISO();
@@ -89,6 +111,12 @@ export async function createOrderWithBrief(
   const code = generateOrderCode();
   const dpAmount = Math.round((pkg.price * pkg.dpPercent) / 100);
   const deadlineISO = v.data.deadline.includes("T") ? v.data.deadline : new Date(v.data.deadline + "T23:59:59").toISOString();
+  const commissionSnapshot = buildOrderCommissionSnapshot(
+    pkg.price,
+    commissionRules,
+    { serviceId: service.id, categoryId: service.categoryId },
+    now,
+  );
 
   const order: Order = {
     id: orderId,
@@ -112,6 +140,11 @@ export async function createOrderWithBrief(
     deliverableCount: 0,
     reviewed: false,
     lastStatusNote: "Pesanan dibuat bersama formulir brief standar.",
+    commissionSnapshot,
+    commissionStatus: "estimated",
+    commissionEarnedAt: null,
+    commissionRefunded: false,
+    commissionAdjustmentTotal: 0,
     createdAt: now,
     updatedAt: now,
   };
@@ -235,6 +268,14 @@ export async function rejectOrder(actor: AppUser, orderId: string, reason: strin
   const cleanReason = reason.trim();
   if (cleanReason.length < 5) throw new Error("Berikan alasan penolakan minimal 5 karakter.");
 
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ order: Order }>(`/api/orders/${encodeURIComponent(orderId)}/reject`, {
+      method: "POST",
+      body: { reason: cleanReason },
+    });
+    return res.order;
+  }
+
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
   if (!order) throw new Error("Pesanan tidak ditemukan.");
@@ -265,6 +306,7 @@ export async function rejectOrder(actor: AppUser, orderId: string, reason: strin
 
   const patch: Partial<Order> = {
     status: "rejected",
+    commissionStatus: "cancelled",
     lastStatusNote: cleanReason,
     updatedAt: now,
   };
@@ -282,6 +324,14 @@ export async function cancelOrder(actor: AppUser, orderId: string, reason: strin
   assertRole(actor, ["umkm", "admin"]);
   const cleanReason = reason.trim();
   if (cleanReason.length < 5) throw new Error("Berikan alasan pembatalan minimal 5 karakter.");
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ order: Order }>(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+      method: "POST",
+      body: { reason: cleanReason },
+    });
+    return res.order;
+  }
 
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
@@ -310,7 +360,13 @@ export async function cancelOrder(actor: AppUser, orderId: string, reason: strin
       type: "update",
       col: COLLECTIONS.orders,
       id: orderId,
-      data: { status: "cancelled", cancelledAt: now, lastStatusNote: cleanReason, updatedAt: now },
+      data: {
+        status: "cancelled",
+        cancelledAt: now,
+        commissionStatus: "cancelled",
+        lastStatusNote: cleanReason,
+        updatedAt: now,
+      },
     },
     { type: "set", col: COLLECTIONS.orderStatusHistory, id: h.id, data: h },
   ];
@@ -320,7 +376,7 @@ export async function cancelOrder(actor: AppUser, orderId: string, reason: strin
       action: "cancel_order",
       targetType: "orders",
       targetId: orderId,
-      details: `Membatalkan pesanan ${order.code}: ${cleanReason}`,
+      details: `Membatalkan pesanan ${order.code}: ${cleanReason} (komisi batal = Rp0).`,
     });
     ops.push({ type: "set", col: COLLECTIONS.adminLogs, id: log.id, data: log });
     for (const targetUid of [order.umkmId, order.studentId]) {
@@ -345,7 +401,14 @@ export async function cancelOrder(actor: AppUser, orderId: string, reason: strin
   }
 
   await r.batch(ops);
-  return { ...order, status: "cancelled", cancelledAt: now, lastStatusNote: cleanReason, updatedAt: now };
+  return {
+    ...order,
+    status: "cancelled",
+    cancelledAt: now,
+    commissionStatus: "cancelled",
+    lastStatusNote: cleanReason,
+    updatedAt: now,
+  };
 }
 
 /* ==================== SIMULASI PEMBAYARAN DP ==================== */
@@ -714,16 +777,76 @@ export async function requestRevision(
 }
 
 export async function completeOrder(actor: AppUser, orderId: string, note = ""): Promise<Order> {
-  assertRole(actor, ["umkm"]);
+  assertRole(actor, ["umkm", "admin"]);
+
+  if (shouldUseServerApi()) {
+    const res = await apiRequest<{ order: Order }>(`/api/orders/${encodeURIComponent(orderId)}/complete`, {
+      method: "POST",
+      body: { note },
+    });
+    return res.order;
+  }
+
   const r = getRepo();
   const order = await r.get<Order>(COLLECTIONS.orders, orderId);
   if (!order) throw new Error("Pesanan tidak ditemukan.");
-  if (order.umkmId !== actor.id) throw new AuthorizationError("Pesanan ini bukan milik Anda.");
+  if (actor.role === "umkm" && order.umkmId !== actor.id) {
+    throw new AuthorizationError("Pesanan ini bukan milik Anda.");
+  }
 
-  assertTransition(order.status, "completed", "umkm");
+  const existingEntry = await r.get<CommissionEntry>(COLLECTIONS.commissionEntries, orderId);
+  if (order.status === "completed" || existingEntry) {
+    throw new Error("Pesanan ini sudah dikonfirmasi selesai dan komisi telah dicatat sebelumnya.");
+  }
+
+  assertTransition(order.status, "completed", actor.role);
 
   const now = nowISO();
-  const finalNote = note.trim() || "Pekerjaan dikonfirmasi selesai oleh UMKM.";
+  const finalNote =
+    note.trim() ||
+    (actor.role === "admin"
+      ? "Pekerjaan dikonfirmasi selesai oleh Admin."
+      : "Pekerjaan dikonfirmasi selesai oleh UMKM.");
+  const resolved = resolveOrderCommission(order);
+  const snapshot = resolved.snapshot ?? {
+    grossAmount: resolved.grossAmount,
+    ruleId: DEFAULT_GLOBAL_COMMISSION_RULE.id,
+    ruleScope: "global",
+    ruleTargetId: null,
+    ruleTargetName: "Pesanan Lama (Komisi 0)",
+    ruleEnabled: false,
+    ruleType: "percentage",
+    ruleValue: 0,
+    minAmount: null,
+    maxAmount: null,
+    commissionAmount: 0,
+    studentNetAmount: resolved.grossAmount,
+    calculatedAt: now,
+  };
+
+  const entry: CommissionEntry = {
+    id: orderId,
+    orderId,
+    orderCode: order.code,
+    studentId: order.studentId,
+    studentName: order.studentName,
+    umkmId: order.umkmId,
+    umkmName: order.umkmName,
+    categoryId: order.categoryId,
+    serviceId: order.serviceId,
+    serviceTitle: order.serviceTitle,
+    grossAmount: snapshot.grossAmount,
+    commissionAmount: snapshot.commissionAmount,
+    studentNetAmount: snapshot.studentNetAmount,
+    ruleSnapshot: snapshot,
+    status: "earned",
+    confirmedBy: actor.id,
+    confirmedByRole: actor.role === "admin" ? "admin" : "umkm",
+    earnedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  };
+
   const h = makeHistory(r, {
     orderId,
     umkmId: order.umkmId,
@@ -731,7 +854,7 @@ export async function completeOrder(actor: AppUser, orderId: string, note = ""):
     fromStatus: order.status,
     toStatus: "completed",
     changedBy: actor.id,
-    changedByRole: "umkm",
+    changedByRole: actor.role,
     changedByName: actor.displayName,
     note: finalNote,
   });
@@ -739,7 +862,7 @@ export async function completeOrder(actor: AppUser, orderId: string, note = ""):
   const notif = makeNotification(r, {
     userId: order.studentId,
     title: "Pesanan Dikonfirmasi Selesai",
-    message: `${order.umkmName} mengonfirmasi pesanan ${order.code} telah selesai.`,
+    message: `${actor.role === "admin" ? "Admin" : order.umkmName} mengonfirmasi pesanan ${order.code} telah selesai.`,
     link: `/dashboard/mahasiswa/pesanan/${orderId}`,
     createdBy: actor.id,
   });
@@ -747,15 +870,40 @@ export async function completeOrder(actor: AppUser, orderId: string, note = ""):
   const patch: Partial<Order> = {
     status: "completed",
     completedAt: now,
+    commissionStatus: "earned",
+    commissionEarnedAt: now,
     lastStatusNote: finalNote,
     updatedAt: now,
   };
 
-  await r.batch([
+  const ops: BatchOp[] = [
     { type: "update", col: COLLECTIONS.orders, id: orderId, data: patch },
+    { type: "set", col: COLLECTIONS.commissionEntries, id: orderId, data: entry },
     { type: "set", col: COLLECTIONS.orderStatusHistory, id: h.id, data: h },
     { type: "set", col: COLLECTIONS.notifications, id: notif.id, data: notif },
-  ]);
+  ];
+
+  if (actor.role === "admin") {
+    const notifUmkm = makeNotification(r, {
+      userId: order.umkmId,
+      title: "Pesanan Dikonfirmasi Selesai oleh Admin",
+      message: `Admin mengonfirmasi pesanan ${order.code} telah selesai.`,
+      link: `/dashboard/umkm/pesanan/${orderId}`,
+      createdBy: actor.id,
+    });
+    const log = makeAdminLog(r, actor, {
+      action: "complete_order",
+      targetType: "orders",
+      targetId: orderId,
+      details: `Mengonfirmasi selesai pesanan ${order.code} (komisi diperoleh: Rp${entry.commissionAmount.toLocaleString("id-ID")}).`,
+    });
+    ops.push(
+      { type: "set", col: COLLECTIONS.notifications, id: notifUmkm.id, data: notifUmkm },
+      { type: "set", col: COLLECTIONS.adminLogs, id: log.id, data: log },
+    );
+  }
+
+  await r.batch(ops);
 
   return { ...order, ...patch };
 }
@@ -852,22 +1000,41 @@ export async function getOrderDetail(actor: AppUser, orderId: string): Promise<O
         ? [["studentId", "==", actor.id]]
         : [];
 
-  const [brief, history, payments, deliverables, revisions, review] = await Promise.all([
-    r.get<OrderBrief>(COLLECTIONS.orderBriefs, orderId),
-    r.list<OrderStatusHistory>(COLLECTIONS.orderStatusHistory, {
-      where: [["orderId", "==", orderId], ...participantFilter],
-    }),
-    r.list<PaymentSimulation>(COLLECTIONS.paymentSimulations, {
-      where: [["orderId", "==", orderId], ...participantFilter],
-    }),
-    r.list<Deliverable>(COLLECTIONS.deliverables, {
-      where: [["orderId", "==", orderId], ...participantFilter],
-    }),
-    r.list<Revision>(COLLECTIONS.revisions, {
-      where: [["orderId", "==", orderId], ...participantFilter],
-    }),
-    r.get<Review>(COLLECTIONS.reviews, orderId),
-  ]);
+  const canReadCommission = actor.role === "admin" || (actor.role === "student" && order.studentId === actor.id);
+
+  const [brief, history, payments, deliverables, revisions, review, commissionEntry, commissionAdjustments] =
+    await Promise.all([
+      r.get<OrderBrief>(COLLECTIONS.orderBriefs, orderId),
+      r.list<OrderStatusHistory>(COLLECTIONS.orderStatusHistory, {
+        where: [["orderId", "==", orderId], ...participantFilter],
+      }),
+      r.list<PaymentSimulation>(COLLECTIONS.paymentSimulations, {
+        where: [["orderId", "==", orderId], ...participantFilter],
+      }),
+      r.list<Deliverable>(COLLECTIONS.deliverables, {
+        where: [["orderId", "==", orderId], ...participantFilter],
+      }),
+      r.list<Revision>(COLLECTIONS.revisions, {
+        where: [["orderId", "==", orderId], ...participantFilter],
+      }),
+      r.get<Review>(COLLECTIONS.reviews, orderId),
+      canReadCommission
+        ? r.get<CommissionEntry>(COLLECTIONS.commissionEntries, orderId).catch(() => null)
+        : Promise.resolve(null),
+      canReadCommission
+        ? r
+            .list<CommissionAdjustment>(COLLECTIONS.commissionAdjustments, {
+              where:
+                actor.role === "student"
+                  ? [
+                      ["orderId", "==", orderId],
+                      ["studentId", "==", actor.id],
+                    ]
+                  : [["orderId", "==", orderId]],
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+    ]);
 
   return {
     order,
@@ -877,6 +1044,8 @@ export async function getOrderDetail(actor: AppUser, orderId: string): Promise<O
     deliverables: [...deliverables].sort((a, b) => b.version - a.version),
     revisions: [...revisions].sort((a, b) => b.revisionNumber - a.revisionNumber),
     review,
+    commissionEntry,
+    commissionAdjustments: sortByDateDesc(commissionAdjustments),
   };
 }
 

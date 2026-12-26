@@ -4,7 +4,7 @@ rules_version = '2';
 // KampusKarya MVP — Cloud Firestore Security Rules (Prototype)
 // =============================================================================
 //
-// Assumed Data Model (16 Collections):
+// Assumed Data Model (20 Collections):
 // All documents use `id`, `createdAt`, `updatedAt` (ISO 8601 strings) and an
 // optional `isDemo` boolean.
 //
@@ -65,6 +65,11 @@ rules_version = '2';
 //    - Mutable via state machine: status, paymentStatus, revisionsUsed,
 //      deliverableCount, reviewed, lastStatusNote, acceptedAt, startedAt,
 //      completedAt, cancelledAt, updatedAt
+//    - Server-managed optional commission fields (disallowed on direct client create;
+//      strictly immutable on all client updates; written only by Firebase Admin SDK):
+//      commissionSnapshot (map|null), commissionStatus ('estimated'|'earned'|'cancelled'),
+//      commissionEarnedAt (ISODate|null), commissionRefunded (bool),
+//      commissionAdjustmentTotal (int <= 0)
 //
 // 8. order_briefs/{orderId} (immutable after creation; participants & admin read)
 // 9. order_status_history/{id} (immutable audit trail; participants & admin read)
@@ -83,6 +88,32 @@ rules_version = '2';
 //    - ownerId: string, ownerRole: 'umkm' | 'student' | 'admin', orderId: string|null
 //    - originalName: string, contentType: string (verified MIME), size: number
 //    - sha256: string, createdAt: ISODate
+// 17. commission_rules/{ruleId} (active authenticated users read; server-only writes)
+//    - id: string (== ruleId), scope: 'global' | 'category' | 'service'
+//    - targetId: string|null, targetName: string, enabled: bool
+//    - type: 'percentage' | 'fixed', value: number (>= 0)
+//    - minAmount: int|null, maxAmount: int|null
+//    - updatedBy: string, updatedByName: string
+//    - createdAt: ISODate, updatedAt: ISODate, isDemo: bool (optional)
+// 18. commission_rule_histories/{id} (admin-only read; server-only immutable audit trail)
+//    - id: string (== id), ruleId: string, scope: 'global' | 'category' | 'service'
+//    - targetId: string|null, targetName: string, action: 'create' | 'update' | 'delete'
+//    - before: map|null, after: map|null, note: string
+//    - changedBy: string, changedByName: string
+//    - createdAt: ISODate, updatedAt: ISODate, isDemo: bool (optional)
+// 19. commission_entries/{orderId} (admin or owning student read; server-only atomic write on completion)
+//    - id: string (== orderId), orderId: string (== orderId), orderCode: string
+//    - studentId: string, studentName: string, umkmId: string, umkmName: string
+//    - categoryId: string, serviceId: string, serviceTitle: string
+//    - grossAmount: int, commissionAmount: int, studentNetAmount: int, ruleSnapshot: map
+//    - status: 'earned', confirmedBy: string, confirmedByRole: 'umkm' | 'admin'
+//    - earnedAt: ISODate, createdAt: ISODate, updatedAt: ISODate, isDemo: bool (optional)
+// 20. commission_adjustments/{id} (admin or owning student read; server-only immutable refund corrections)
+//    - id: string (== id), orderId: string, orderCode: string, entryId: string
+//    - studentId: string, studentName: string, categoryId: string, serviceId: string, serviceTitle: string
+//    - type: 'refund_correction', commissionDelta: int (<= 0), studentNetDelta: int (<= 0)
+//    - reason: string, createdBy: string, createdByName: string
+//    - createdAt: ISODate, updatedAt: ISODate, isDemo: bool (optional)
 // =============================================================================
 
 service cloud.firestore {
@@ -463,6 +494,10 @@ service cloud.firestore {
       return exists(svcPath) && matchesActiveServiceDoc(get(svcPath).data, data);
     }
 
+    // Direct client order creation intentionally excludes all 5 server-managed
+    // commission fields (`commissionSnapshot`, `commissionStatus`,
+    // `commissionEarnedAt`, `commissionRefunded`, `commissionAdjustmentTotal`)
+    // so clients can never forge commission snapshots or bypass `/api/orders`.
     function isValidOrderCreate(orderId) {
       let data = request.resource.data;
       let keys = data.keys();
@@ -513,8 +548,30 @@ service cloud.firestore {
              matchesActiveService(data);
     }
 
+    function isValidOrderCommissionFields(data) {
+      return (!('commissionSnapshot' in data) ||
+              data.commissionSnapshot == null ||
+              data.commissionSnapshot is map) &&
+             (!('commissionStatus' in data) ||
+              data.commissionStatus in ['estimated', 'earned', 'cancelled']) &&
+             isOptionalISODate(data, 'commissionEarnedAt') &&
+             isOptionalBool(data, 'commissionRefunded') &&
+             (!('commissionAdjustmentTotal' in data) ||
+              (data.commissionAdjustmentTotal is int && data.commissionAdjustmentTotal <= 0));
+    }
+
     function isValidOrderMutableFields(next) {
-      return next.keys().hasAll([
+      return next.keys().hasOnly([
+               'id', 'code', 'umkmId', 'studentId', 'serviceId', 'categoryId',
+               'serviceTitle', 'studentName', 'umkmName', 'packageSnapshot',
+               'totalPrice', 'dpPercent', 'dpAmount', 'revisionLimit', 'revisionsUsed',
+               'deadline', 'status', 'paymentStatus', 'deliverableCount', 'reviewed',
+               'lastStatusNote', 'acceptedAt', 'startedAt', 'completedAt', 'cancelledAt',
+               'commissionSnapshot', 'commissionStatus', 'commissionEarnedAt',
+               'commissionRefunded', 'commissionAdjustmentTotal',
+               'createdAt', 'updatedAt', 'isDemo'
+             ]) &&
+             next.keys().hasAll([
                'status', 'paymentStatus', 'revisionsUsed',
                'deliverableCount', 'reviewed', 'updatedAt'
              ]) &&
@@ -529,6 +586,7 @@ service cloud.firestore {
              isOptionalISODate(next, 'startedAt') &&
              isOptionalISODate(next, 'completedAt') &&
              isOptionalISODate(next, 'cancelledAt') &&
+             isValidOrderCommissionFields(next) &&
              isValidISODate(next.updatedAt);
     }
 
@@ -610,6 +668,10 @@ service cloud.firestore {
       let changed = next.diff(prev).affectedKeys();
       return actorDoc is map &&
              actorDoc.get('status', '') == 'active' &&
+             !changed.hasAny([
+               'commissionSnapshot', 'commissionStatus', 'commissionEarnedAt',
+               'commissionRefunded', 'commissionAdjustmentTotal'
+             ]) &&
              isValidOrderMutableFields(next) &&
              (
                (actorDoc.get('role', '') == 'student' && isValidStudentOrderTransition(prev, next, changed)) ||
@@ -1256,6 +1318,52 @@ service cloud.firestore {
     // never enumerate documents, read raw private blob pathnames, or forge metadata.
     match /private_files/{fileId} {
       allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 17. commission_rules/{ruleId}
+    // =========================================================================
+    // Active authenticated users (students/admin) can read commission rules;
+    // unauthenticated and suspended users are denied.
+    // All writes are server-only via Next.js API routes (Firebase Admin SDK)
+    // to enforce admin role, atomic audit histories, and calculation invariants.
+    match /commission_rules/{ruleId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // 18. commission_rule_histories/{id}
+    // =========================================================================
+    // Immutable server-only audit trail of commission rule changes.
+    // Only active admins can read; all direct client writes are denied.
+    match /commission_rule_histories/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 19. commission_entries/{orderId}
+    // =========================================================================
+    // Immutable server-only commission ledger created atomically at most once
+    // on order completion (`/api/orders/[id]/complete`).
+    // Admins can read all entries; active students can read only their own entries.
+    // UMKM, other students, suspended accounts, and unauthenticated users are denied.
+    match /commission_entries/{orderId} {
+      allow read: if isAdmin() || (hasRole('student') && resource.data.studentId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 20. commission_adjustments/{id}
+    // =========================================================================
+    // Immutable server-only refund correction records created via
+    // `/api/admin/commission/refund`. Never modified or deleted.
+    // Admins can read all records; active students can read only their own records.
+    // UMKM, other students, suspended accounts, and unauthenticated users are denied.
+    match /commission_adjustments/{id} {
+      allow read: if isAdmin() || (hasRole('student') && resource.data.studentId == request.auth.uid);
+      allow write: if false;
     }
 
     // =========================================================================
