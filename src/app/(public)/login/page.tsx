@@ -6,10 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FlaskConical, LogIn } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/data/demo/seed";
+import { requiresEmailVerification, resolvePostAuthDestination } from "@/lib/auth-policy";
 import { IS_DEMO } from "@/lib/env";
-import { ROLE_HOME, ROLE_LABEL } from "@/lib/constants";
+import { ROLE_LABEL } from "@/lib/constants";
 import { errorMessage } from "@/lib/utils";
-import { loginUser, requestPasswordReset } from "@/services/auth.service";
+import { loginUser, loginWithGoogle, requestPasswordReset } from "@/services/auth.service";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -28,33 +30,64 @@ function LoginFormContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [resetOpen, setResetOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
 
-  const resolveRedirectTarget = (role: keyof typeof ROLE_HOME): string => {
-    const home = ROLE_HOME[role];
-    if (!nextUrl || !nextUrl.startsWith("/") || nextUrl.startsWith("//")) return home;
-    if (nextUrl.startsWith("/dashboard/") && nextUrl !== home && !nextUrl.startsWith(`${home}/`)) {
-      return home;
-    }
-    return nextUrl;
-  };
-
   const doLogin = async (loginEmail: string, loginPass: string) => {
     setError(null);
     setLoading(true);
     try {
-      const logged = await loginUser({ email: loginEmail, password: loginPass });
+      const { user: logged, emailVerified } = await loginUser({ email: loginEmail, password: loginPass });
       await refresh();
+      if (requiresEmailVerification({ role: logged.role, emailVerified })) {
+        toast.info("Verifikasi email Anda terlebih dahulu untuk masuk ke dashboard.");
+        router.push("/verifikasi-email");
+        return;
+      }
       toast.success(`Selamat datang, ${logged.displayName}!`);
-      router.push(resolveRedirectTarget(logged.role));
+      router.push(
+        resolvePostAuthDestination({
+          hasUserDoc: true,
+          role: logged.role,
+          emailVerified,
+          nextUrl,
+        }),
+      );
     } catch (err) {
       setError(errorMessage(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const result = await loginWithGoogle();
+      await refresh();
+      if (result.status === "needs_profile") {
+        toast.info("Akun Google terhubung! Lengkapi profil UMKM atau Mahasiswa Anda untuk melanjutkan.");
+        router.push("/lengkapi-profil");
+        return;
+      }
+      toast.success(`Selamat datang, ${result.user.displayName}!`);
+      router.push(
+        resolvePostAuthDestination({
+          hasUserDoc: true,
+          role: result.user.role,
+          emailVerified: result.emailVerified,
+          nextUrl,
+        }),
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -85,15 +118,34 @@ function LoginFormContent() {
           <Card>
             <CardHeader>
               <h1 className="text-xl font-bold text-slate-900">Masuk ke KampusKarya</h1>
-              <CardDescription>Gunakan email dan kata sandi akun UMKM, Mahasiswa, atau Admin.</CardDescription>
+              <CardDescription>
+                Masuk dengan akun Google atau gunakan email &amp; kata sandi akun UMKM, Mahasiswa, atau Admin.
+              </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-5">
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+                >
+                  {error}
+                </div>
+              )}
+
+              <GoogleAuthButton
+                label="Masuk dengan Google"
+                loading={googleLoading}
+                disabled={loading}
+                onClick={() => void handleGoogleLogin()}
+              />
+
+              <div className="relative flex items-center" aria-hidden="true">
+                <div className="grow border-t border-slate-200" />
+                <span className="mx-3 shrink-0 text-xs font-medium text-slate-500">atau masuk dengan email</span>
+                <div className="grow border-t border-slate-200" />
+              </div>
+
               <form onSubmit={handleSubmit} className="space-y-4">
-                {error && (
-                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
-                    {error}
-                  </div>
-                )}
                 <Input
                   label="Email"
                   name="email"
@@ -123,13 +175,13 @@ function LoginFormContent() {
                     Lupa kata sandi?
                   </button>
                 </div>
-                <Button type="submit" className="w-full" size="lg" loading={loading}>
-                  <LogIn className="h-4 w-4" />
+                <Button type="submit" className="w-full" size="lg" loading={loading} disabled={googleLoading}>
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
                   Masuk
                 </Button>
               </form>
 
-              <p className="mt-5 text-center text-sm text-slate-600">
+              <p className="text-center text-sm text-slate-600">
                 Belum memiliki akun?{" "}
                 <Link href="/register" className="font-semibold text-navy-800 hover:underline">
                   Daftar sekarang
@@ -148,7 +200,8 @@ function LoginFormContent() {
                   <CardTitle className="text-base">Akun Demo Cepat (Mode DEMO Lokal)</CardTitle>
                 </div>
                 <CardDescription>
-                  Kata sandi semua akun demo: <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold">{DEMO_PASSWORD}</code>.
+                  Kata sandi semua akun demo:{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold">{DEMO_PASSWORD}</code>.
                   Klik salah satu akun di bawah untuk langsung masuk dan menguji alur MVP.
                 </CardDescription>
               </CardHeader>
@@ -171,7 +224,7 @@ function LoginFormContent() {
                     <Button
                       variant="secondary"
                       size="sm"
-                      disabled={loading}
+                      disabled={loading || googleLoading}
                       aria-label={`Masuk sebagai ${acc.name}`}
                       onClick={() => {
                         setEmail(acc.email);
@@ -217,7 +270,13 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md py-12"><LoadingState /></div>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-md py-12">
+          <LoadingState />
+        </div>
+      }
+    >
       <LoginFormContent />
     </Suspense>
   );

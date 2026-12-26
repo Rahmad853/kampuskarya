@@ -3,16 +3,17 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Building2, GraduationCap, Plus, UserPlus, X } from "lucide-react";
+import { Building2, GraduationCap, MailCheck, Plus, UserPlus, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { requiresEmailVerification, resolvePostAuthDestination } from "@/lib/auth-policy";
 import {
   INDONESIA_PROVINCES,
-  ROLE_HOME,
   SUGGESTED_SKILLS,
   UMKM_BUSINESS_CATEGORIES,
 } from "@/lib/constants";
 import { cn, errorMessage } from "@/lib/utils";
-import { registerUser } from "@/services/auth.service";
+import { loginWithGoogle, registerUser } from "@/services/auth.service";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -50,6 +51,7 @@ function RegisterFormContent() {
   const [city, setCity] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const toggleSkill = (sk: string) => {
@@ -61,6 +63,32 @@ function RegisterFormContent() {
     if (!clean) return;
     if (!skills.includes(clean)) setSkills((prev) => [...prev, clean]);
     setCustomSkill("");
+  };
+
+  const handleGoogleRegister = async () => {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const result = await loginWithGoogle();
+      await refresh();
+      if (result.status === "needs_profile") {
+        toast.success("Akun Google terhubung dan otomatis terverifikasi! Lengkapi profil Anda.");
+        router.push(`/lengkapi-profil?role=${role}`);
+        return;
+      }
+      toast.success(`Akun sudah terdaftar. Selamat datang kembali, ${result.user.displayName}!`);
+      router.push(
+        resolvePostAuthDestination({
+          hasUserDoc: true,
+          role: result.user.role,
+          emailVerified: result.emailVerified,
+        }),
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,7 +113,7 @@ function RegisterFormContent() {
 
     setLoading(true);
     try {
-      const created = await registerUser({
+      const result = await registerUser({
         role,
         email,
         password,
@@ -96,8 +124,25 @@ function RegisterFormContent() {
           : { ownerName, businessName, businessType, description, city, province }),
       });
       await refresh();
+
+      if (requiresEmailVerification({ role: result.user.role, emailVerified: result.emailVerified })) {
+        if (result.verificationEmailSent) {
+          toast.success("Akun dibuat! Tautan verifikasi telah dikirim ke email Anda.");
+        } else {
+          toast.info("Akun dibuat! Klik kirim ulang pada halaman verifikasi untuk memverifikasi email Anda.");
+        }
+        router.push("/verifikasi-email");
+        return;
+      }
+
       toast.success("Pendaftaran berhasil! Selamat datang di KampusKarya.");
-      router.push(ROLE_HOME[created.role]);
+      router.push(
+        resolvePostAuthDestination({
+          hasUserDoc: true,
+          role: result.user.role,
+          emailVerified: result.emailVerified,
+        }),
+      );
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -114,65 +159,89 @@ function RegisterFormContent() {
             Terbuka untuk mahasiswa dari seluruh perguruan tinggi dan UMKM dari seluruh Indonesia.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-5">
+          {error && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+            >
+              {error}
+            </div>
+          )}
+
+          {/* Pilihan Peran */}
+          <fieldset>
+            <legend className="mb-1.5 block text-sm font-medium text-slate-800">
+              Daftar sebagai <span className="text-red-600">*</span>
+            </legend>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                aria-pressed={role === "umkm"}
+                onClick={() => {
+                  setRole("umkm");
+                  setError(null);
+                }}
+                className={cn(
+                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
+                  role === "umkm"
+                    ? "border-navy-800 bg-navy-50 text-navy-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                )}
+              >
+                <Building2 className="h-5 w-5 text-navy-800" aria-hidden="true" />
+                <span className="mt-2 text-sm font-bold">UMKM (Pemesan Jasa)</span>
+                <span className="mt-0.5 text-xs text-slate-600">
+                  Cari dan pesan layanan kreatif &amp; digital untuk bisnis Anda
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={role === "student"}
+                onClick={() => {
+                  setRole("student");
+                  setError(null);
+                }}
+                className={cn(
+                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
+                  role === "student"
+                    ? "border-navy-800 bg-navy-50 text-navy-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                )}
+              >
+                <GraduationCap className="h-5 w-5 text-navy-800" aria-hidden="true" />
+                <span className="mt-2 text-sm font-bold">Mahasiswa (Penyedia Jasa)</span>
+                <span className="mt-0.5 text-xs text-slate-600">
+                  Tawarkan keahlian digital, bangun portofolio &amp; terima proyek UMKM
+                </span>
+              </button>
+            </div>
+          </fieldset>
+
+          {/* Daftar cepat dengan Google */}
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <GoogleAuthButton
+              label={`Daftar Cepat dengan Google (${role === "umkm" ? "UMKM" : "Mahasiswa"})`}
+              loading={googleLoading}
+              disabled={loading}
+              onClick={() => void handleGoogleRegister()}
+            />
+            <p className="text-center text-[11px] text-slate-600">
+              Email akun Google terverifikasi otomatis. Setelah memilih akun Google, Anda cukup melengkapi profil.
+            </p>
+          </div>
+
+          <div className="relative flex items-center" aria-hidden="true">
+            <div className="grow border-t border-slate-200" />
+            <span className="mx-3 shrink-0 text-xs font-medium text-slate-500">
+              atau daftar dengan Email &amp; Kata Sandi
+            </span>
+            <div className="grow border-t border-slate-200" />
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
-                {error}
-              </div>
-            )}
-
-            {/* Pilihan Peran */}
-            <fieldset>
-              <legend className="mb-1.5 block text-sm font-medium text-slate-800">
-                Daftar sebagai <span className="text-red-600">*</span>
-              </legend>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  aria-pressed={role === "umkm"}
-                  onClick={() => {
-                    setRole("umkm");
-                    setError(null);
-                  }}
-                  className={cn(
-                    "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
-                    role === "umkm"
-                      ? "border-navy-800 bg-navy-50 text-navy-900"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-                  )}
-                >
-                  <Building2 className="h-5 w-5 text-navy-800" aria-hidden="true" />
-                  <span className="mt-2 text-sm font-bold">UMKM (Pemesan Jasa)</span>
-                  <span className="mt-0.5 text-xs text-slate-600">
-                    Cari dan pesan layanan kreatif &amp; digital untuk bisnis Anda
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={role === "student"}
-                  onClick={() => {
-                    setRole("student");
-                    setError(null);
-                  }}
-                  className={cn(
-                    "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
-                    role === "student"
-                      ? "border-navy-800 bg-navy-50 text-navy-900"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-                  )}
-                >
-                  <GraduationCap className="h-5 w-5 text-navy-800" aria-hidden="true" />
-                  <span className="mt-2 text-sm font-bold">Mahasiswa (Penyedia Jasa)</span>
-                  <span className="mt-0.5 text-xs text-slate-600">
-                    Tawarkan keahlian digital, bangun portofolio &amp; terima proyek UMKM
-                  </span>
-                </button>
-              </div>
-            </fieldset>
-
             {role === "student" ? (
-              <div className="space-y-4 border-t border-slate-100 pt-4">
+              <div className="space-y-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-navy-800">Data Mahasiswa</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
@@ -275,7 +344,7 @@ function RegisterFormContent() {
                 </fieldset>
               </div>
             ) : (
-              <div className="space-y-4 border-t border-slate-100 pt-4">
+              <div className="space-y-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-navy-800">Data Usaha UMKM</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input
@@ -341,7 +410,7 @@ function RegisterFormContent() {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nama@email.com"
+                placeholder="nama@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -368,15 +437,22 @@ function RegisterFormContent() {
                   required
                 />
               </div>
+              <div className="flex items-start gap-2.5 rounded-lg border border-navy-200 bg-navy-50/60 px-3.5 py-2.5 text-xs text-navy-900">
+                <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-navy-800" aria-hidden="true" />
+                <p>
+                  Setelah mendaftar dengan Email &amp; Kata Sandi, Anda wajib mengklik tautan verifikasi yang dikirim
+                  ke email sebelum dapat mengakses dashboard.
+                </p>
+              </div>
             </div>
 
-            <Button type="submit" className="w-full" size="lg" loading={loading}>
-              <UserPlus className="h-4 w-4" />
+            <Button type="submit" className="w-full" size="lg" loading={loading} disabled={googleLoading}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
               Buat Akun {role === "umkm" ? "UMKM" : "Mahasiswa"}
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-600">
+          <p className="text-center text-sm text-slate-600">
             Sudah punya akun?{" "}
             <Link href="/login" className="font-semibold text-navy-800 hover:underline">
               Masuk di sini
@@ -390,7 +466,13 @@ function RegisterFormContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md py-12"><LoadingState /></div>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-md py-12">
+          <LoadingState />
+        </div>
+      }
+    >
       <RegisterFormContent />
     </Suspense>
   );

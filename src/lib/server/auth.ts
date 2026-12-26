@@ -1,3 +1,4 @@
+import { requiresEmailVerification } from "@/lib/auth-policy";
 import { COLLECTIONS } from "@/lib/collections";
 import type { Role, UserStatus } from "@/types";
 import { getAdminAuth, getAdminDb } from "./firebase-admin";
@@ -8,6 +9,7 @@ export interface AuthenticatedActor {
   role: Role;
   status: UserStatus;
   displayName: string;
+  emailVerified?: boolean;
 }
 
 export class HttpAuthError extends Error {
@@ -40,10 +42,12 @@ export async function authenticateRequest(request: Request): Promise<Authenticat
   const checkRevoked = !Boolean(process.env.FIREBASE_AUTH_EMULATOR_HOST);
   let decodedUid: string;
   let decodedEmail = "";
+  let emailVerified = false;
   try {
     const decoded = await getAdminAuth().verifyIdToken(idToken, checkRevoked);
     decodedUid = decoded.uid;
     decodedEmail = decoded.email ?? "";
+    emailVerified = Boolean(decoded.email_verified);
   } catch {
     throw new HttpAuthError(401, "Sesi login tidak valid atau telah kedaluwarsa. Silakan login ulang.");
   }
@@ -66,11 +70,19 @@ export async function authenticateRequest(request: Request): Promise<Authenticat
     throw new HttpAuthError(403, "Akun Anda sedang ditangguhkan dan tidak diizinkan mengakses layanan ini.");
   }
 
+  if (requiresEmailVerification({ role, emailVerified })) {
+    throw new HttpAuthError(
+      403,
+      "Email akun Anda belum diverifikasi. Silakan buka tautan verifikasi di kotak masuk email Anda terlebih dahulu.",
+    );
+  }
+
   return {
     uid: decodedUid,
     email: String(userData.email ?? decodedEmail),
     role,
     status,
     displayName,
+    emailVerified,
   };
 }

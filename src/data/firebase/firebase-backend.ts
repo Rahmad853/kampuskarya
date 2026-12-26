@@ -3,15 +3,19 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
   reauthenticateWithCredential,
+  sendEmailVerification as firebaseSendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updatePassword,
   type Auth,
+  type User as FirebaseUser,
 } from "firebase/auth";
 import {
   collection,
@@ -29,7 +33,7 @@ import {
 } from "firebase/firestore";
 import { firebaseConfig } from "@/lib/env";
 import type { Attachment } from "@/types";
-import type { AuthAdapter, Backend, Repository, StorageAdapter } from "../types";
+import type { AuthAdapter, AuthSessionProfile, Backend, Repository, StorageAdapter } from "../types";
 
 let app: FirebaseApp;
 let db: Firestore;
@@ -87,6 +91,18 @@ const firebaseRepo: Repository = {
   },
 };
 
+function toSessionProfile(u: FirebaseUser): AuthSessionProfile {
+  const providers = u.providerData.map((p) => p.providerId).filter(Boolean);
+  return {
+    uid: u.uid,
+    email: (u.email ?? "").trim().toLowerCase(),
+    displayName: (u.displayName ?? "").trim(),
+    photoURL: u.photoURL ?? null,
+    emailVerified: Boolean(u.emailVerified),
+    providers,
+  };
+}
+
 const firebaseAuth: AuthAdapter = {
   async signUp(email, password) {
     init();
@@ -97,6 +113,15 @@ const firebaseAuth: AuthAdapter = {
     init();
     const cred = await signInWithEmailAndPassword(auth, email, password);
     return cred.user.uid;
+  },
+  async signInWithGoogle() {
+    init();
+    const provider = new GoogleAuthProvider();
+    provider.addScope("email");
+    provider.addScope("profile");
+    provider.setCustomParameters({ prompt: "select_account" });
+    const cred = await signInWithPopup(auth, provider);
+    return toSessionProfile(cred.user);
   },
   async signOut() {
     init();
@@ -110,15 +135,49 @@ const firebaseAuth: AuthAdapter = {
     init();
     return auth.currentUser?.uid ?? null;
   },
-  async getIdToken() {
+  getCurrentAuthProfile() {
+    init();
+    return auth.currentUser ? toSessionProfile(auth.currentUser) : null;
+  },
+  isEmailVerified() {
+    init();
+    return Boolean(auth.currentUser?.emailVerified);
+  },
+  async sendEmailVerification() {
+    init();
+    const user = auth.currentUser;
+    if (!user) throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+    if (user.emailVerified) return;
+    const origin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : "https://kampuskarya.vercel.app";
+    await firebaseSendEmailVerification(user, {
+      url: `${origin}/verifikasi-email`,
+    });
+  },
+  async reloadUser() {
+    init();
+    const user = auth.currentUser;
+    if (!user) return null;
+    await user.reload();
+    // Refresh ID token agar claim email_verified terbaru langsung terbaca di API server
+    await user.getIdToken(true);
+    return toSessionProfile(user);
+  },
+  async getIdToken(forceRefresh = false) {
     init();
     if (!auth.currentUser) return null;
-    return auth.currentUser.getIdToken();
+    return auth.currentUser.getIdToken(forceRefresh);
   },
   async changePassword(currentPassword, newPassword) {
     init();
     const user = auth.currentUser;
     if (!user?.email) throw new Error("Sesi tidak ditemukan.");
+    const hasPasswordProvider = user.providerData.some((p) => p.providerId === "password");
+    if (!hasPasswordProvider) {
+      throw new Error("Akun ini masuk menggunakan Google sehingga kata sandi dikelola melalui akun Google Anda.");
+    }
     await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
     await updatePassword(user, newPassword);
   },

@@ -84,20 +84,27 @@ async function main() {
   const [stHost, stPort] = process.env.FIREBASE_STORAGE_EMULATOR_HOST.split(":");
   connectStorageEmulator(clientStorage, stHost, Number(stPort));
 
-  // Seed 6 akun ke Firebase Auth Emulator & Firestore Emulator
+  // Seed akun ke Firebase Auth Emulator & Firestore Emulator (termasuk 1 akun email belum terverifikasi)
   const now = new Date().toISOString();
   const seedUsers = [
-    { uid: "emu-umkm-1", email: "umkm1@emu.id", role: "umkm", status: "active", name: "UMKM Satu" },
-    { uid: "emu-umkm-2", email: "umkm2@emu.id", role: "umkm", status: "active", name: "UMKM Dua" },
-    { uid: "emu-stu-1", email: "stu1@emu.id", role: "student", status: "active", name: "Mahasiswa Satu" },
-    { uid: "emu-stu-2", email: "stu2@emu.id", role: "student", status: "active", name: "Mahasiswa Dua" },
-    { uid: "emu-admin-1", email: "admin@emu.id", role: "admin", status: "active", name: "Admin Emulator" },
-    { uid: "emu-susp-1", email: "susp@emu.id", role: "umkm", status: "suspended", name: "UMKM Ditangguhkan" },
+    { uid: "emu-umkm-1", email: "umkm1@emu.id", role: "umkm", status: "active", name: "UMKM Satu", emailVerified: true },
+    { uid: "emu-umkm-2", email: "umkm2@emu.id", role: "umkm", status: "active", name: "UMKM Dua", emailVerified: true },
+    { uid: "emu-stu-1", email: "stu1@emu.id", role: "student", status: "active", name: "Mahasiswa Satu", emailVerified: true },
+    { uid: "emu-stu-2", email: "stu2@emu.id", role: "student", status: "active", name: "Mahasiswa Dua", emailVerified: true },
+    { uid: "emu-admin-1", email: "admin@emu.id", role: "admin", status: "active", name: "Admin Emulator", emailVerified: true },
+    { uid: "emu-susp-1", email: "susp@emu.id", role: "umkm", status: "suspended", name: "UMKM Ditangguhkan", emailVerified: true },
+    { uid: "emu-unver-1", email: "unver@emu.id", role: "umkm", status: "active", name: "UMKM Belum Verifikasi Email", emailVerified: false },
   ] as const;
 
   const tokens: Record<string, string> = {};
   for (const u of seedUsers) {
-    await adminAuth.createUser({ uid: u.uid, email: u.email, password: "Password123!", displayName: u.name });
+    await adminAuth.createUser({
+      uid: u.uid,
+      email: u.email,
+      password: "Password123!",
+      displayName: u.name,
+      emailVerified: u.emailVerified,
+    });
     await adminDb.collection("users").doc(u.uid).set({
       id: u.uid,
       email: u.email,
@@ -354,6 +361,18 @@ async function main() {
     assert.ok(adminKtmBytes.byteLength > 0 && adminDpBytes.byteLength > 0);
     await signOut(clientAuth);
     return "all Storage Rules ownership & role checks passed";
+  });
+
+  // Also test SEC-15: Unverified email+password non-admin user must be blocked from server API uploads
+  await check("SEC-15-UNVERIFIED-EMAIL", "Pengguna Email+Sandi belum verifikasi email ditolak mengunggah file", async () => {
+    const res = await handleUploadRequest(
+      makeApiUpload("emu-unver-1", "umkm_logo"),
+      { storage: emuBlobAdapter },
+    );
+    assert.equal(res.status, 403, `Expected 403 for unverified email user, got ${res.status}`);
+    const body = (await res.json()) as { error?: string };
+    assert.match(body.error ?? "", /belum diverifikasi/i);
+    return `HTTP ${res.status} (${body.error})`;
   });
 
   // Also test SEC-10 against real private Vercel Blob behavior if PRIVATE_BLOB_READ_WRITE_TOKEN is set locally

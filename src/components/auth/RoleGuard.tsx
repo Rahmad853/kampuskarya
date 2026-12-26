@@ -17,15 +17,24 @@ export function RoleGuard({
   allowedRole: Role;
   children: React.ReactNode;
 }) {
-  const { user, loading, signOut } = useAuth();
+  const { uid, user, loading, needsProfileCompletion, needsEmailVerification, signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return;
+    if (!uid) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
     }
-  }, [loading, user, router, pathname]);
+    if (needsProfileCompletion) {
+      router.replace("/lengkapi-profil");
+      return;
+    }
+    if (user && user.status === "active" && needsEmailVerification) {
+      router.replace("/verifikasi-email");
+    }
+  }, [loading, uid, user, needsProfileCompletion, needsEmailVerification, router, pathname]);
 
   if (loading) {
     return (
@@ -37,7 +46,7 @@ export function RoleGuard({
     );
   }
 
-  if (!user) return null;
+  if (!uid || !user) return null;
 
   if (user.status === "suspended") {
     return (
@@ -54,6 +63,16 @@ export function RoleGuard({
           <Button variant="secondary" className="mt-5" onClick={() => void signOut().then(() => router.push("/login"))}>
             Keluar
           </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (needsEmailVerification) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="w-full max-w-md">
+          <LoadingState message="Mengalihkan ke halaman verifikasi email..." />
         </div>
       </div>
     );

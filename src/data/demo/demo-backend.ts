@@ -4,7 +4,7 @@ import type { CollectionName } from "@/lib/collections";
 import { ALL_COLLECTIONS } from "@/lib/collections";
 import { randomId } from "@/lib/utils";
 import type { Attachment } from "@/types";
-import type { AuthAdapter, Backend, BatchOp, ListOptions, Repository, StorageAdapter } from "../types";
+import type { AuthAdapter, AuthSessionProfile, Backend, BatchOp, ListOptions, Repository, StorageAdapter } from "../types";
 import { buildDemoSeed, DEMO_PASSWORD } from "./seed";
 
 /**
@@ -19,8 +19,17 @@ const AUTH_KEY = "kampuskarya_demo_auth_v1";
 type Table = Record<string, Record<string, unknown>>;
 type DB = Record<string, Table>;
 
+interface DemoAuthAccount {
+  uid: string;
+  hash: string;
+  emailVerified?: boolean;
+  providers?: string[];
+  displayName?: string;
+  photoURL?: string | null;
+}
+
 interface DemoAuthState {
-  accounts: Record<string, { uid: string; hash: string }>;
+  accounts: Record<string, DemoAuthAccount>;
   session: string | null;
 }
 
@@ -58,7 +67,16 @@ function seedDB(): { db: DB; auth: DemoAuthState } {
     for (const doc of docs as Array<{ id: string }>) db[col][doc.id] = doc as unknown as Record<string, unknown>;
   }
   const accounts: DemoAuthState["accounts"] = {};
-  for (const acc of seed.accounts) accounts[acc.email.toLowerCase()] = { uid: acc.uid, hash: demoHash(DEMO_PASSWORD) };
+  for (const acc of seed.accounts) {
+    accounts[acc.email.toLowerCase()] = {
+      uid: acc.uid,
+      hash: demoHash(DEMO_PASSWORD),
+      emailVerified: true,
+      providers: ["password"],
+      displayName: acc.name,
+      photoURL: null,
+    };
+  }
   return { db, auth: { accounts, session: null } };
 }
 
@@ -200,6 +218,21 @@ const demoRepo: Repository = {
 const listeners = new Set<(uid: string | null) => void>();
 const emit = (uid: string | null) => listeners.forEach((l) => l(uid));
 
+function getDemoSessionProfile(state: DemoAuthState): AuthSessionProfile | null {
+  if (!state.session) return null;
+  const hit = Object.entries(state.accounts).find(([, acc]) => acc.uid === state.session);
+  if (!hit) return null;
+  const [email, acc] = hit;
+  return {
+    uid: acc.uid,
+    email,
+    displayName: acc.displayName ?? "",
+    photoURL: acc.photoURL ?? null,
+    emailVerified: acc.emailVerified !== false,
+    providers: acc.providers ?? ["password"],
+  };
+}
+
 const demoAuth: AuthAdapter = {
   async signUp(email, password) {
     await latency();
@@ -207,7 +240,15 @@ const demoAuth: AuthAdapter = {
     const key = email.trim().toLowerCase();
     if (state.accounts[key]) throw Object.assign(new Error("Email sudah terdaftar."), { code: "auth/email-already-in-use" });
     const uid = randomId(28);
-    state.accounts[key] = { uid, hash: demoHash(password) };
+    // Pendaftar baru Email+Sandi di DEMO juga memulai dengan emailVerified = false agar alur verifikasi dapat diuji
+    state.accounts[key] = {
+      uid,
+      hash: demoHash(password),
+      emailVerified: false,
+      providers: ["password"],
+      displayName: "",
+      photoURL: null,
+    };
     state.session = uid;
     saveAuth(state);
     emit(uid);
@@ -224,6 +265,41 @@ const demoAuth: AuthAdapter = {
     emit(acc.uid);
     return acc.uid;
   },
+  async signInWithGoogle() {
+    await latency();
+    const state = loadAuth();
+    const demoGoogleEmail = "google.demo@gmail.com";
+    let acc = state.accounts[demoGoogleEmail];
+    if (!acc) {
+      acc = {
+        uid: `demo-google-${randomId(12)}`,
+        hash: "",
+        emailVerified: true,
+        providers: ["google.com"],
+        displayName: "Pengguna Google Demo",
+        photoURL: null,
+      };
+      state.accounts[demoGoogleEmail] = acc;
+    } else {
+      acc = {
+        ...acc,
+        emailVerified: true,
+        providers: Array.from(new Set([...(acc.providers ?? []), "google.com"])),
+      };
+      state.accounts[demoGoogleEmail] = acc;
+    }
+    state.session = acc.uid;
+    saveAuth(state);
+    emit(acc.uid);
+    return {
+      uid: acc.uid,
+      email: demoGoogleEmail,
+      displayName: acc.displayName ?? "Pengguna Google Demo",
+      photoURL: acc.photoURL ?? null,
+      emailVerified: true,
+      providers: acc.providers ?? ["google.com"],
+    };
+  },
   async signOut() {
     const state = loadAuth();
     state.session = null;
@@ -239,6 +315,21 @@ const demoAuth: AuthAdapter = {
   currentUid() {
     return loadAuth().session;
   },
+  getCurrentAuthProfile() {
+    return getDemoSessionProfile(loadAuth());
+  },
+  isEmailVerified() {
+    return getDemoSessionProfile(loadAuth())?.emailVerified ?? false;
+  },
+  async sendEmailVerification() {
+    await latency();
+    const state = loadAuth();
+    if (!state.session) throw new Error("Sesi tidak ditemukan.");
+  },
+  async reloadUser() {
+    await latency();
+    return getDemoSessionProfile(loadAuth());
+  },
   async getIdToken() {
     return null;
   },
@@ -246,6 +337,10 @@ const demoAuth: AuthAdapter = {
     const state = loadAuth();
     const entry = Object.entries(state.accounts).find(([, a]) => a.uid === state.session);
     if (!entry) throw new Error("Sesi tidak ditemukan.");
+    const providers = entry[1].providers ?? ["password"];
+    if (!providers.includes("password")) {
+      throw new Error("Akun ini masuk menggunakan Google sehingga kata sandi dikelola melalui akun Google Anda.");
+    }
     if (entry[1].hash !== demoHash(currentPassword)) throw new Error("Kata sandi saat ini salah.");
     state.accounts[entry[0]] = { ...entry[1], hash: demoHash(newPassword) };
     saveAuth(state);
@@ -254,6 +349,18 @@ const demoAuth: AuthAdapter = {
     throw new Error("Reset kata sandi lewat email tidak tersedia di mode DEMO. Gunakan akun demo dengan kata sandi demo1234.");
   },
 };
+
+/** Khusus Mode DEMO lokal: mensimulasikan klik tautan verifikasi email di kotak masuk. */
+export function simulateDemoEmailVerification(): AuthSessionProfile | null {
+  const state = loadAuth();
+  if (!state.session) return null;
+  const entry = Object.entries(state.accounts).find(([, a]) => a.uid === state.session);
+  if (!entry) return null;
+  state.accounts[entry[0]] = { ...entry[1], emailVerified: true };
+  saveAuth(state);
+  emit(state.session);
+  return getDemoSessionProfile(state);
+}
 
 async function fileToDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

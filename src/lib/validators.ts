@@ -61,6 +61,77 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Kata sandi wajib diisi."),
 });
 
+export const completeGoogleProfileSchema = z
+  .object({
+    role: z.enum(["umkm", "student"], {
+      message: "Pilih peran UMKM atau Mahasiswa.",
+    }),
+    fullName: z.string().trim().max(80).optional(),
+    university: z.string().trim().max(120).optional(),
+    faculty: z.string().trim().max(120).optional(),
+    major: z.string().trim().max(120).optional(),
+    skills: z.array(z.string().trim().min(1)).max(15).optional(),
+    ownerName: z.string().trim().max(80).optional(),
+    businessName: z.string().trim().max(100).optional(),
+    businessType: z.string().trim().max(80).optional(),
+    description: z.string().trim().max(1000).optional(),
+    city: z.string().trim().min(2, "Kota/kabupaten wajib diisi.").max(80),
+    province: z.string().trim().min(2, "Provinsi wajib dipilih.").max(80),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === "student") {
+      if (!data.fullName || data.fullName.length < 3) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["fullName"], message: "Nama lengkap minimal 3 karakter." });
+      }
+      if (!data.university || data.university.length < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["university"],
+          message: "Asal perguruan tinggi wajib diisi.",
+        });
+      }
+      if (!data.major || data.major.length < 2) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["major"], message: "Program studi wajib diisi." });
+      }
+      if (!data.skills || data.skills.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["skills"],
+          message: "Pilih atau tambahkan minimal 1 keahlian.",
+        });
+      }
+    } else {
+      if (!data.ownerName || data.ownerName.length < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["ownerName"],
+          message: "Nama pemilik/penanggung jawab minimal 3 karakter.",
+        });
+      }
+      if (!data.businessName || data.businessName.length < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["businessName"],
+          message: "Nama usaha minimal 3 karakter.",
+        });
+      }
+      if (!data.businessType || data.businessType.length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["businessType"],
+          message: "Pilih kategori usaha Anda.",
+        });
+      }
+      if (!data.description || data.description.length < 10) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["description"],
+          message: "Deskripsi usaha minimal 10 karakter.",
+        });
+      }
+    }
+  });
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Kata sandi saat ini wajib diisi."),

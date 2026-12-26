@@ -26,13 +26,27 @@ export interface Repository {
   batch(ops: BatchOp[]): Promise<void>;
 }
 
+export interface AuthSessionProfile {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL: string | null;
+  emailVerified: boolean;
+  providers: string[];
+}
+
 export interface AuthAdapter {
   signUp(email: string, password: string): Promise<string>;
   signIn(email: string, password: string): Promise<string>;
+  signInWithGoogle(): Promise<AuthSessionProfile>;
   signOut(): Promise<void>;
   onAuthChange(cb: (uid: string | null) => void): () => void;
   currentUid(): string | null;
-  getIdToken(): Promise<string | null>;
+  getCurrentAuthProfile(): AuthSessionProfile | null;
+  isEmailVerified(): boolean;
+  sendEmailVerification(): Promise<void>;
+  reloadUser(): Promise<AuthSessionProfile | null>;
+  getIdToken(forceRefresh?: boolean): Promise<string | null>;
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
 }
