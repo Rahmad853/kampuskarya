@@ -14,7 +14,7 @@ import {
 import { cn, errorMessage } from "@/lib/utils";
 import { registerUser } from "@/services/auth.service";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
@@ -109,7 +109,7 @@ function RegisterFormContent() {
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">Daftar Akun KampusKarya</CardTitle>
+          <h1 className="text-xl font-bold text-slate-900">Daftar Akun KampusKarya</h1>
           <CardDescription>
             Terbuka untuk mahasiswa dari seluruh perguruan tinggi dan UMKM dari seluruh Indonesia.
           </CardDescription>
@@ -117,19 +117,20 @@ function RegisterFormContent() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                 {error}
               </div>
             )}
 
             {/* Pilihan Peran */}
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-800">
+            <fieldset>
+              <legend className="mb-1.5 block text-sm font-medium text-slate-800">
                 Daftar sebagai <span className="text-red-600">*</span>
-              </label>
+              </legend>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
+                  aria-pressed={role === "umkm"}
                   onClick={() => {
                     setRole("umkm");
                     setError(null);
@@ -141,7 +142,7 @@ function RegisterFormContent() {
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                   )}
                 >
-                  <Building2 className="h-5 w-5 text-navy-800" />
+                  <Building2 className="h-5 w-5 text-navy-800" aria-hidden="true" />
                   <span className="mt-2 text-sm font-bold">UMKM (Pemesan Jasa)</span>
                   <span className="mt-0.5 text-xs text-slate-600">
                     Cari dan pesan layanan kreatif &amp; digital untuk bisnis Anda
@@ -149,6 +150,7 @@ function RegisterFormContent() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={role === "student"}
                   onClick={() => {
                     setRole("student");
                     setError(null);
@@ -160,14 +162,14 @@ function RegisterFormContent() {
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                   )}
                 >
-                  <GraduationCap className="h-5 w-5 text-navy-800" />
+                  <GraduationCap className="h-5 w-5 text-navy-800" aria-hidden="true" />
                   <span className="mt-2 text-sm font-bold">Mahasiswa (Penyedia Jasa)</span>
                   <span className="mt-0.5 text-xs text-slate-600">
                     Tawarkan keahlian digital, bangun portofolio &amp; terima proyek UMKM
                   </span>
                 </button>
               </div>
-            </div>
+            </fieldset>
 
             {role === "student" ? (
               <div className="space-y-4 border-t border-slate-100 pt-4">
@@ -217,10 +219,10 @@ function RegisterFormContent() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-slate-800">
+                <fieldset className="space-y-2">
+                  <legend className="block text-sm font-medium text-slate-800">
                     Keahlian <span className="text-red-600">*</span>
-                  </label>
+                  </legend>
                   <div className="flex flex-wrap gap-1.5">
                     {SUGGESTED_SKILLS.slice(0, 14).map((sk) => {
                       const active = skills.includes(sk);
@@ -260,16 +262,17 @@ function RegisterFormContent() {
                   )}
                   <div className="flex gap-2 pt-1 sm:max-w-sm">
                     <Input
+                      aria-label="Tambah keahlian lain"
                       placeholder="Tambah keahlian lain..."
                       value={customSkill}
                       onChange={(e) => setCustomSkill(e.target.value)}
                     />
                     <Button type="button" variant="secondary" size="sm" onClick={addCustomSkill}>
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4" aria-hidden="true" />
                       Tambah
                     </Button>
                   </div>
-                </div>
+                </fieldset>
               </div>
             ) : (
               <div className="space-y-4 border-t border-slate-100 pt-4">

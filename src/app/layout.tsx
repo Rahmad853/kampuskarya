@@ -4,6 +4,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kampuskarya.vercel.app"),
   title: {
     default: "KampusKarya — Marketplace Jasa Digital Mahasiswa & UMKM",
     template: "%s | KampusKarya",

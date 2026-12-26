@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { listCategories, listPublicServices } from "@/services/catalog.service";
 import type { Category, ServiceListing } from "@/types";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { LoadingState } from "@/components/ui/StateViews";
 
@@ -79,21 +79,15 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/katalog">
-                  <Button size="lg">
-                    Cari Jasa
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
+                <Link href="/katalog" className={buttonClasses({ size: "lg" })}>
+                  Cari Jasa
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link href="/register?role=student">
-                  <Button variant="secondary" size="lg">
-                    Mulai Tawarkan Jasa
-                  </Button>
+                <Link href="/register?role=student" className={buttonClasses({ variant: "secondary", size: "lg" })}>
+                  Mulai Tawarkan Jasa
                 </Link>
-                <Link href="/register?role=umkm">
-                  <Button variant="ghost" size="lg">
-                    Daftar sebagai UMKM
-                  </Button>
+                <Link href="/register?role=umkm" className={buttonClasses({ variant: "ghost", size: "lg" })}>
+                  Daftar sebagai UMKM
                 </Link>
               </div>
 
@@ -115,9 +109,9 @@ export default function LandingPage() {
 
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-navy-800">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-navy-800">
                   Manfaat untuk Kedua Pihak
-                </p>
+                </h2>
                 <div className="mt-4 space-y-4">
                   <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
                     <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-navy-800" />
@@ -197,17 +191,15 @@ export default function LandingPage() {
                 Ditawarkan oleh mahasiswa terverifikasi dari berbagai perguruan tinggi di Indonesia.
               </p>
             </div>
-            <Link href="/katalog">
-              <Button variant="secondary" size="sm">
-                Buka Katalog Lengkap
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+            <Link href="/katalog" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+              Buka Katalog Lengkap
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="mt-6">
             {loading ? (
-              <LoadingState message="Memuat daftar layanan..." />
+              <LoadingState message="Memuat daftar layanan..." variant="cards" />
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {services.map((listing) => (

@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, CheckCircle2, GraduationCap, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+
+export const metadata: Metadata = {
+  title: "Tentang KampusKarya",
+  description:
+    "Pelajari misi KampusKarya menghubungkan mahasiswa lintas perguruan tinggi di seluruh Indonesia dengan pelaku UMKM melalui layanan digital terjangkau.",
+};
 
 export default function TentangPage() {
   return (
@@ -70,11 +77,11 @@ export default function TentangPage() {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/katalog">
-              <Button>Jelajahi Katalog Layanan</Button>
+            <Link href="/katalog" className={buttonClasses()}>
+              Jelajahi Katalog Layanan
             </Link>
-            <Link href="/cara-kerja">
-              <Button variant="secondary">Pelajari Cara Kerja</Button>
+            <Link href="/cara-kerja" className={buttonClasses({ variant: "secondary" })}>
+              Pelajari Cara Kerja
             </Link>
           </div>
         </CardContent>

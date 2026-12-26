@@ -8,7 +8,7 @@ import { getStudentPublicDetail, type StudentPublicDetail } from "@/services/cat
 import { errorMessage, formatDate } from "@/lib/utils";
 import type { Portfolio } from "@/types";
 import { Badge, VerificationBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { ServiceCard } from "@/components/ui/ServiceCard";
@@ -51,8 +51,8 @@ export default function StudentPublicProfilePage() {
         <EmptyState
           title="Profil mahasiswa tidak ditemukan"
           action={
-            <Link href="/katalog">
-              <Button variant="secondary">Kembali ke Katalog</Button>
+            <Link href="/katalog" className={buttonClasses({ variant: "secondary" })}>
+              Kembali ke Katalog
             </Link>
           }
         />
@@ -145,7 +145,7 @@ export default function StudentPublicProfilePage() {
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tone="neutral">{catMap.get(pf.categoryId) ?? "Karya"}</Badge>
-                    {pf.projectYear && <span className="text-xs text-slate-400">{pf.projectYear}</span>}
+                    {pf.projectYear && <span className="text-xs font-medium text-slate-600">{pf.projectYear}</span>}
                   </div>
                   <h3 className="mt-2 font-bold text-slate-900 group-hover:text-navy-800">{pf.title}</h3>
                   <p className="mt-1 line-clamp-2 text-xs text-slate-600">{pf.description}</p>
@@ -196,7 +196,7 @@ export default function StudentPublicProfilePage() {
                       <span className="text-xs text-slate-500">{formatDate(rev.createdAt)}</span>
                     </div>
                     <div className="mt-1">
-                      <StarRatingDisplay average={rev.rating} count={1} compact />
+                      <StarRatingDisplay average={rev.rating} count={1} showCount={false} />
                     </div>
                     <p className="mt-2 text-sm text-slate-700">{rev.comment}</p>
                   </div>

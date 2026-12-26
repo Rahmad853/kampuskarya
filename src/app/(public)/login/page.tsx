@@ -84,13 +84,13 @@ function LoginFormContent() {
         <div className={IS_DEMO ? "lg:col-span-6" : "lg:col-span-6 lg:col-start-4"}>
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl">Masuk ke KampusKarya</CardTitle>
+              <h1 className="text-xl font-bold text-slate-900">Masuk ke KampusKarya</h1>
               <CardDescription>Gunakan email dan kata sandi akun UMKM, Mahasiswa, atau Admin.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                     {error}
                   </div>
                 )}
@@ -172,6 +172,7 @@ function LoginFormContent() {
                       variant="secondary"
                       size="sm"
                       disabled={loading}
+                      aria-label={`Masuk sebagai ${acc.name}`}
                       onClick={() => {
                         setEmail(acc.email);
                         setPassword(DEMO_PASSWORD);

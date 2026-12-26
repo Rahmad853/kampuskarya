@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getServiceDetail, type ServiceDetailData } from "@/services/catalog.service";
 import { cn, errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import { Badge, VerificationBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { StarRatingDisplay } from "@/components/ui/StarRating";
 import { Avatar, EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
@@ -64,8 +64,8 @@ export default function ServiceDetailPage() {
           title="Layanan tidak ditemukan"
           description="Layanan mungkin sudah dihapus atau dinonaktifkan."
           action={
-            <Link href="/katalog">
-              <Button variant="secondary">Kembali ke Katalog</Button>
+            <Link href="/katalog" className={buttonClasses({ variant: "secondary" })}>
+              Kembali ke Katalog
             </Link>
           }
         />
@@ -198,10 +198,8 @@ export default function ServiceDetailPage() {
                     </div>
                     <p className="mt-2.5 text-sm text-slate-600">{student.bio}</p>
                     <div className="mt-3">
-                      <Link href={`/mahasiswa/${student.id}`}>
-                        <Button variant="secondary" size="sm">
-                          Lihat Profil &amp; Portofolio Mahasiswa
-                        </Button>
+                      <Link href={`/mahasiswa/${student.id}`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                        Lihat Profil &amp; Portofolio Mahasiswa
                       </Link>
                     </div>
                   </div>
@@ -233,7 +231,7 @@ export default function ServiceDetailPage() {
                         <span className="text-xs text-slate-500">{formatDate(rev.createdAt)}</span>
                       </div>
                       <div className="mt-1">
-                        <StarRatingDisplay average={rev.rating} count={1} compact />
+                        <StarRatingDisplay average={rev.rating} count={1} showCount={false} />
                       </div>
                       <p className="mt-2 text-sm text-slate-700">{rev.comment}</p>
                     </div>

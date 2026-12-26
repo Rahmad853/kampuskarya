@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 
 const faqs = [
   {
@@ -53,6 +53,7 @@ export default function FaqPage() {
             <div key={item.q}>
               <button
                 type="button"
+                aria-expanded={open}
                 onClick={() => setOpenIdx(open ? null : idx)}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50"
               >
@@ -71,13 +72,11 @@ export default function FaqPage() {
           Lihat katalog layanan atau masuk menggunakan akun yang tersedia untuk mengeksplorasi dashboard.
         </p>
         <div className="mt-4 flex justify-center gap-2">
-          <Link href="/katalog">
-            <Button size="sm">Buka Katalog</Button>
+          <Link href="/katalog" className={buttonClasses({ size: "sm" })}>
+            Buka Katalog
           </Link>
-          <Link href="/login">
-            <Button variant="secondary" size="sm">
-              Masuk Akun
-            </Button>
+          <Link href="/login" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+            Masuk Akun
           </Link>
         </div>
       </div>

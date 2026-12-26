@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { SimulationNotice } from "@/components/ui/Notices";
+
+export const metadata: Metadata = {
+  title: "Cara Kerja",
+  description:
+    "Panduan lengkap alur pemesanan layanan digital di KampusKarya dari pengisian brief standar, simulasi DP, revisi terbatas, hingga ulasan.",
+};
 
 const umkmSteps = [
   { n: "1", title: "Daftar & Lengkapi Profil Usaha", desc: "Buat akun UMKM dan isi informasi dasar usaha Anda." },
@@ -53,8 +60,8 @@ export default function CaraKerjaPage() {
               </div>
             ))}
             <div className="pt-2">
-              <Link href="/register?role=umkm">
-                <Button className="w-full">Daftar sebagai UMKM</Button>
+              <Link href="/register?role=umkm" className={buttonClasses({ className: "w-full" })}>
+                Daftar sebagai UMKM
               </Link>
             </div>
           </CardContent>
@@ -77,10 +84,8 @@ export default function CaraKerjaPage() {
               </div>
             ))}
             <div className="pt-2">
-              <Link href="/register?role=student">
-                <Button variant="secondary" className="w-full">
-                  Daftar sebagai Mahasiswa
-                </Button>
+              <Link href="/register?role=student" className={buttonClasses({ variant: "secondary", className: "w-full" })}>
+                Daftar sebagai Mahasiswa
               </Link>
             </div>
           </CardContent>
