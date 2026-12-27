@@ -2,6 +2,8 @@
 
 > **Status Pelaksanaan:** **SIAP DILAKSANAKAN OLEH TIM (Belum Terisi Data Responden)**
 >
+> **Google Form UAT Live (Siap Disebar ke Responden):** https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform
+>
 > Dokumen ini disusun sebagai panduan dan lembar pengumpulan umpan balik nyata kepada **10 calon pengguna** (**5 UMKM** dan **5 Mahasiswa**) sesuai target `PLAN-06` (`TC-06`: tingkat keberhasilan mandiri ≥80% dan skor kepuasan ≥4,0/5,0) sekaligus menjawab **validasi ulang kemauan membayar / harga wajar UMKM (Asumsi A2 / Risiko R-01 / WBS 4.1.2)** untuk rentang paket mikro **Rp35.000 – Rp150.000**.
 >
 > **Prinsip Integritas:** Seluruh tabel hasil di bagian akhir **sengaja dikosongkan** hingga tim melaksanakan uji coba langsung bersama responden dan melampirkan foto bukti pelaksanaan.
