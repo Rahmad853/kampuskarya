@@ -1,0 +1,39 @@
+ID_Test_Case,Modul,Peran,Metode_Uji,Hasil_Aktual_Ringkas,Status,Bukti
+TC-A01,Penyedia Jasa,Publik->student,Live UI + Emulator,Form register 38 provinsi tanpa NIM dan wajib persetujuan legal lulus rules,PASS,emu_rules.log
+TC-A02,Penyedia Jasa,student,Live Browser,Login qa.mahasiswa.cp5 redirect ke dashboard mahasiswa dan logout bersih,PASS,Live Pass 1
+TC-A03,Penyedia Jasa,student,Live Browser + Emulator,fullName dan university terkunci saat verified; simpan bio sukses,PASS,Live Pass 1 + emu_rules.log
+TC-A04,Penyedia Jasa,student,Live Browser,Upload portofolio ke Vercel Blob publik HTTP 200 dan tampil di profil publik,PASS,Live Pass 1
+TC-A05,Penyedia Jasa,student,Live Browser + Emulator,Layanan YpGJhcjOcyXg3LsG1GQM terbit dgn pratinjau komisi; gate unverified lulus,PASS,02_live_detail_layanan.png
+TC-A06,Penyedia Jasa,student,Live Browser,Brief 12 field pesanan KK-202612-B3Q8V terbaca lengkap di dashboard mahasiswa,PASS,Live Pass 2
+TC-A07,Penyedia Jasa,student,Live Browser + Emulator,Terima pesanan HTTP 200 pindah ke waiting_dp_proof; tolak wajib alasan lulus Emulator,PASS,Live Pass 2 + emu_rules.log
+TC-A08,Penyedia Jasa,student,Live Browser,Unggah deliverable v1 ke Private Blob HTTP 200 & API HTTP 201 -> submitted_for_review,PASS,Live Pass 3
+TC-A09,Penyedia Jasa,student,Live Browser,Unggah perbaikan revisi v2 HTTP 201 menandai Revisi #1 Selesai Diperbaiki,PASS,Live Pass 3
+TC-A10,Penyedia Jasa,student,Live Browser,Dashboard/riwayat/ulasan tampil 1 selesai pendapatan bersih Rp 45.000 rating 5.0,PASS,Live Pass 3
+TC-B01,Pemesan Jasa,Publik->umkm,Live UI + Emulator,Form register UMKM 10 kategori & 38 provinsi wajib persetujuan legal lulus,PASS,emu_rules.log
+TC-B02,Pemesan Jasa,umkm,Live Browser,Login qa.umkm.cp5 redirect ke dashboard UMKM dan logout bersih,PASS,Live Pass 2
+TC-B03,Pemesan Jasa,umkm,Live Browser,Simpan profil usaha sukses dan persisten setelah reload,PASS,Live Pass 2
+TC-B04,Pemesan Jasa,Publik/umkm,Live Browser,Tanpa ulasan tampil Belum memiliki ulasan; pasca ulas tampil 5.0 (1),PASS,04_live_beranda_setelah_perbaikan.png
+TC-B05,Pemesan Jasa,Publik/umkm,Live Browser,Filter Sulawesi Selatan (1) Jawa Timur (0) dan Reset Semua Filter akurat,PASS,01_live_katalog_awal.png
+TC-B06,Pemesan Jasa,Publik/umkm,Live Browser,Detail paket Rp 45.000 & profil publik mahasiswa tanpa NIM/email/HP,PASS,02_live_detail_layanan.png
+TC-B07,Pemesan Jasa,umkm,Live Browser,Buat pesanan brief 12 field POST /api/orders HTTP 201 -> pending_acceptance,PASS,Live Pass 2
+TC-B08,Pemesan Jasa,umkm,Live Browser,Upload bukti DP ke Private Blob HTTP 200 & payment-proof HTTP 201,PASS,03_live_pesanan_dp_simulasi.png
+TC-B09,Pemesan Jasa,umkm,Live Browser,Timeline status & halaman transaksi mencatat KK-202612-B3Q8V akurat,PASS,03_live_pesanan_dp_simulasi.png
+TC-B10,Pemesan Jasa,umkm,Live Browser,Revisi 1/1 sukses lalu tombol terkunci saat kuota habis; Konfirmasi Selesai HTTP 200,PASS,Live Pass 3
+TC-B11,Pemesan Jasa,umkm,Live Browser,Ulasan 5 bintang HTTP 201 tersimpan; form ulasan ganda terblokir setelah reload,PASS,Live Pass 3
+TC-C01,Admin,admin,Automated + Emulator,Logika autentikasi & otorisasi khusus Admin lulus unit & emulator test,PASS (Automated/Emulator),tests/ + emu_rules.log
+TC-C02,Admin,admin,Automated + Emulator,Agregasi statistik dashboard Admin & komisi lulus unit test,PASS (Automated/Emulator),tests/commission.test.ts
+TC-C03,Admin,admin,Automated + Emulator,Pembacaan dan penyaringan pengguna khusus Admin terverifikasi di service/rules,PASS (Automated/Emulator),tests/workflow.test.ts
+TC-C04,Admin,admin,Automated + Emulator,Verifikasi mahasiswa & suspend akun non-admin lulus Emulator & admin_logs tercatat,PASS (Automated/Emulator),emu_rules.log
+TC-C05,Admin,admin,Emulator + Live Admin SDK,Persetujuan DP pesanan KK-202612-B3Q8V -> in_progress & tolak DP lulus Emulator,PASS,Live Pass 3 + emu_rules.log
+TC-C06,Admin,admin,Unit + Emulator,Aturan komisi 3 level simulasi backfill dan refund adjustment lulus 100%,PASS (Automated/Emulator),emu_commission.log
+TC-C07,Admin,umkm/student,Live Browser + Emulator,Akses /dashboard/admin diblokir Akses Ditolak; API Admin & Rules return 403/DENIED,PASS,Live Pass 1 & 2
+TC-D01,Validasi & Keamanan,Publik,Live Browser,Login kredensial salah ditolak aman: Email atau kata sandi salah,PASS,Live Pass 1
+TC-D02,Validasi & Keamanan,Publik,Live Browser + Emulator,Dashboard redirect /login; live /api/files/[id] tanpa login ditolak HTTP 401,PASS,Live Pass 3 + emu_upload.log
+TC-D03,Validasi & Keamanan,umkm/student,Live Browser + Emulator,Lintas role ditolak UI & eskalasi role/tulis langsung koleksi pesanan ditolak Rules,PASS,Live Pass 1 & 2 + emu_rules.log
+TC-D04,Validasi & Keamanan,Publik/umkm/student,Unit Test,URL javascript:/http:// dan traversal ../ ditolak HTTP 400,PASS,tests/release-hardening.test.ts
+TC-D05,Validasi & Keamanan,student,Live Browser + Emulator,Upload .svg ditolak di UI & magic bytes server HTTP 400 + Storage Rules DENIED,PASS,Live Pass 1 + emu_upload.log
+TC-D06,Validasi & Keamanan,umkm/student,Unit + Emulator,Berkas >2MB avatar / >4.5MB dokumen ditolak HTTP 413,PASS,emu_upload.log
+TC-D07,Validasi & Keamanan,umkm/student,Unit + Emulator,IDOR antar UMKM & antar Mahasiswa ditolak HTTP 403 & Storage Rules DENIED,PASS,emu_upload.log
+TC-D08,Validasi & Keamanan,umkm/student,Unit + Emulator,Validasi kepemilikan pesanan status pesanan & akun suspended lulus SEC-05..13,PASS,emu_upload.log
+TC-D09,Validasi & Keamanan,Semua,Live Browser + Emulator,Tanpa NIM publik; KTM privat terkunci; email_verified=false diblokir HTTP 403,PASS,Live Pass 1 + emu_rules.log
+TC-D10,Validasi & Keamanan,umkm/student,Live Browser + Manual,Mobile 375x812 & Private Blob 401 PASS; Google OAuth & SMTP Gmail nyata dijadwalkan manual,PARTIAL PASS,Live Read-Only + Pass 3

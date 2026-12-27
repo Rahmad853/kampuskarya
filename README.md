@@ -1,10 +1,11 @@
 # KampusKarya — Digital Service Marketplace untuk Mahasiswa dan UMKM (MVP)
 
-**KampusKarya** adalah aplikasi web marketplace jasa digital berskala nasional yang menghubungkan **mahasiswa dari berbagai perguruan tinggi di seluruh Indonesia** dengan pelaku **UMKM dari seluruh wilayah Indonesia** melalui paket harga tetap, portofolio terverifikasi, formulir brief standar, pemantauan progres pekerjaan, dan simulasi pembayaran DP.
+**KampusKarya** adalah aplikasi web marketplace jasa digital berskala nasional yang menghubungkan **mahasiswa dari berbagai perguruan tinggi di seluruh Indonesia** dengan pelaku **UMKM dari seluruh wilayah Indonesia** melalui paket harga tetap, portofolio terverifikasi, formulir brief standar, pemantauan progres pekerjaan, pembayaran DP bertahap terverifikasi Admin, dan komisi berbasis keberhasilan.
 
 > **Catatan MVP & Mode Demo**
-> - Apabila konfigurasi Firebase belum diisi di `.env.local`, aplikasi berjalan otomatis dalam **MODE DEMO LOKAL** menggunakan data contoh fiktif yang tersimpan di `localStorage` browser dan diberi label **DEMO** secara eksplisit.
-> - Fitur pembayaran DP pada versi MVP ini bersifat **SIMULASI** untuk pengujian alur kerja. Sistem **tidak** terhubung ke payment gateway, **tidak** memproses uang sungguhan, dan **bukan** layanan escrow sungguhan.
+> - Aplikasi live berjalan pada **Firebase Authentication + Cloud Firestore + Vercel Blob (Public & Private)** di `https://kampuskarya.vercel.app/`.
+> - Apabila konfigurasi Firebase belum diisi di `.env.local` atau `NEXT_PUBLIC_APP_MODE=demo`, aplikasi berjalan otomatis dalam **MODE DEMO LOKAL** menggunakan data contoh fiktif di `localStorage`.
+> - Pembayaran DP pada versi MVP ini diverifikasi secara manual oleh Admin (belum terhubung ke payment gateway otomatis maupun escrow berlisensi).
 
 ---
 
@@ -27,8 +28,8 @@
 
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons, Plus Jakarta Sans
 - **Validasi:** Zod v4
-- **Backend & Database:** Firebase Authentication, Cloud Firestore, Firebase Storage (plus adapter **Mode DEMO Lokal** yang terpisah)
-- **Pengujian Otomatis:** Node Test Runner (`tsx --test`)
+- **Backend & Database:** Firebase Authentication (Email/Password + Google Sign-In + Verifikasi Email), Cloud Firestore (20 koleksi), Vercel Blob (Public & Private storage terpisah), plus adapter **Mode DEMO Lokal**
+- **Pengujian Otomatis:** Node Test Runner (`tsx --test`, 34 unit/integration tests) & Firebase Emulator Suite (Auth, Firestore, Storage)
 
 ---
 
@@ -112,7 +113,11 @@ Salin `.env.example` menjadi `.env.local` dan lengkapi konfigurasi Firebase Anda
 
 ## Dokumentasi Lengkap
 
+- [Dokumentasi Pengembangan CP5](./docs/CP5/00_DOKUMENTASI_PENGEMBANGAN.md)
+- [Audit Kondisi Sistem CP5](./docs/CP5/01_AUDIT_KONDISI_SISTEM.md)
+- [Rencana, Skenario & Hasil Pengujian CP5](./docs/CP5/04_HASIL_PENGUJIAN.md)
+- [Instrumen UAT & Validasi Harga UMKM](./docs/CP5/10_INSTRUMEN_UAT_PENGGUNA.md)
+- [Analisis Biaya & Kelayakan Bisnis](./docs/CP5/09_ANALISIS_BIAYA_DAN_KELAYAKAN.md)
 - [Panduan Konfigurasi Firebase](./docs/FIREBASE_SETUP.md)
 - [Skema Database & Alur Status Pesanan](./docs/DATABASE_SCHEMA.md)
 - [Dokumentasi Fitur MVP & Hak Akses](./docs/MVP_FEATURES.md)
-- [Dokumentasi Test Case (CP5)](./docs/TEST_CASES_CP5.md)

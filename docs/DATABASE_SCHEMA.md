@@ -1,8 +1,8 @@
 # Skema Database & Alur Status Pesanan — KampusKarya
 
-Seluruh dokumen pada 15 koleksi menyimpan minimal `id`, `createdAt`, dan `updatedAt` (ISO 8601). Implementasi tipe lengkap berada di [src/types/index.ts](../src/types/index.ts).
+Seluruh dokumen pada 20 koleksi menyimpan minimal `id`, `createdAt`, dan `updatedAt` (ISO 8601). Implementasi tipe lengkap berada di [src/types/index.ts](../src/types/index.ts).
 
-## Daftar Koleksi (15 Koleksi)
+## Daftar Koleksi (20 Koleksi)
 
 | # | Koleksi | Kunci Dokumen | Deskripsi & Relasi Utama |
 | --- | --- | --- | --- |
@@ -21,6 +21,11 @@ Seluruh dokumen pada 15 koleksi menyimpan minimal `id`, `createdAt`, dan `update
 | 13 | `reviews` | `orderId` | Rating (1–5) dan ulasan asli (`orderId`, `serviceId`, `studentId`, `umkmId`, `rating`, `comment`, `status`: `published`/`hidden`). 1 pesanan selesai maksimal 1 ulasan. |
 | 14 | `notifications` | auto ID | Notifikasi dalam aplikasi (`userId`, `title`, `message`, `link`, `read`, `createdBy`). |
 | 15 | `admin_logs` | auto ID | Log audit tindakan Admin (`adminId`, `adminName`, `action`, `targetType`, `targetId`, `details`). Immutable. |
+| 16 | `private_files` | UUID | Metadata berkas privat Vercel Blob (*server-only*, tidak dapat dibaca langsung dari client; menyimpan `purpose`, `blobPathname`, `ownerId`, `orderId`, `sha256`). |
+| 17 | `commission_rules` | `global` / auto ID | Aturan komisi transaksi berbasis keberhasilan (cakupan `global`, `category`, `service`; default global 0% nonaktif). |
+| 18 | `commission_rule_histories` | auto ID | Riwayat audit setiap perubahan aturan komisi oleh Admin. Immutable. |
+| 19 | `commission_entries` | `orderId` | Catatan komisi yang benar-benar diperoleh platform saat pesanan berstatus `completed`. |
+| 20 | `commission_adjustments` | auto ID | Catatan koreksi/refund komisi tanpa menghapus riwayat `commission_entries`. Immutable. |
 
 ---
 

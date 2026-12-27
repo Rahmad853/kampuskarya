@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "purpose": "Fixture Data Dummy Simulasi Pengujian Fungsional CP5 KampusKarya",
+    "isDummyData": true,
+    "isUAT": false,
+    "paymentMode": "SIMULATION_ONLY",
+    "note": "Seluruh entitas bersifat fiktif. Tidak memuat kata sandi, token, atau data pribadi nyata. Hanya untuk lingkungan lokal (NEXT_PUBLIC_APP_MODE=demo) atau Firebase Emulator (demo-kampuskarya)."
+  },
+  "accounts": {
+    "newStudentRegistration": {
+      "role": "student",
+      "displayLabel": "Saya Menawarkan Jasa (Mahasiswa)",
+      "fullName": "Sari Wulandari (DUMMY CP5)",
+      "email": "sari.dummy.cp5@dummy.kampuskarya.test",
+      "university": "Universitas Diponegoro",
+      "faculty": "Fakultas Sains dan Matematika",
+      "major": "Informatika",
+      "semester": 6,
+      "province": "Jawa Tengah",
+      "city": "Semarang",
+      "skills": ["Desain Grafis", "Desain Poster", "Katalog Digital"],
+      "bio": "Akun penyedia jasa fiktif khusus simulasi pengujian fungsional CP5 KampusKarya."
+    },
+    "newUmkmRegistration": {
+      "role": "umkm",
+      "displayLabel": "Saya Membutuhkan Jasa (UMKM)",
+      "ownerName": "Budi Santoso (DUMMY CP5)",
+      "businessName": "Keripik Tempe Nusantara (DUMMY CP5)",
+      "email": "budi.umkm.cp5@dummy.kampuskarya.test",
+      "businessType": "Kuliner & Minuman",
+      "province": "Jawa Timur",
+      "city": "Malang",
+      "address": "Jl. Contoh Pengujian No. 10 (DUMMY)",
+      "phone": "0800-0000-0501",
+      "description": "Usaha kuliner fiktif untuk simulasi pengujian fungsional pemesanan jasa digital CP5."
+    },
+    "seedDemoReferences": [
+      { "role": "student", "email": "rafi@demo.kampuskarya.id", "status": "verified" },
+      { "role": "student", "email": "fajar@demo.kampuskarya.id", "status": "pending" },
+      { "role": "umkm", "email": "kopisamata@demo.kampuskarya.id", "status": "active" },
+      { "role": "umkm", "email": "ayambakar@demo.kampuskarya.id", "status": "active" },
+      { "role": "admin", "email": "admin@demo.kampuskarya.id", "status": "active (local demo only)" }
+    ]
+  },
+  "portfolioSample": {
+    "title": "Desain Poster Promo Minuman Herbal (DUMMY CP5)",
+    "categoryId": "cat-desain-promosi",
+    "description": "Karya portofolio contoh untuk pengujian tambah dan tampil portofolio penyedia jasa pada CP5.",
+    "projectYear": 2026,
+    "imageAsset": "docs/CP5/dummy-data/hasil-pekerjaan-dummy.png"
+  },
+  "serviceSample": {
+    "title": "Desain Banner Promosi UMKM Siap Cetak (DUMMY CP5)",
+    "categoryId": "cat-desain-promosi",
+    "description": "Paket layanan contoh untuk pengujian pembuatan, penerbitan, pencarian, dan pemesanan jasa pada CP5.",
+    "tags": ["banner", "promosi", "dummy-cp5"],
+    "packages": [
+      {
+        "tier": "basic",
+        "name": "Paket Dasar",
+        "description": "1 desain banner promosi ukuran custom siap cetak.",
+        "price": 45000,
+        "durationDays": 2,
+        "revisions": 1,
+        "dpPercent": 50,
+        "features": ["1 desain utama", "File PNG & PDF HD", "Maksimal 1 kali revisi"]
+      },
+      {
+        "tier": "standard",
+        "name": "Paket Standar",
+        "description": "1 desain banner cetak + adaptasi feed media sosial.",
+        "price": 75000,
+        "durationDays": 3,
+        "revisions": 2,
+        "dpPercent": 50,
+        "features": ["Desain cetak + versi medsos", "File PNG & PDF HD", "Maksimal 2 kali revisi"]
+      }
+    ]
+  },
+  "orderBriefSample": {
+    "title": "Poster Promo Akhir Pekan Keripik Tempe (DUMMY CP5)",
+    "serviceType": "Desain Promosi",
+    "description": "Membutuhkan poster promosi ukuran 4:5 untuk Instagram dan cetak A4 berisi foto produk keripik tempe serta potongan harga akhir pekan.",
+    "goal": "Meningkatkan penjualan paket bundling akhir pekan di gerai dan WhatsApp Business.",
+    "outputFormat": "PNG 1080x1350 px dan PDF A4 siap cetak",
+    "requiredText": "Promo Akhir Pekan Diskon 15% - Keripik Tempe Nusantara (DUMMY)",
+    "colorConcept": "Biru gelap (navy), putih bersih, dan aksen kuning hangat",
+    "deadlineDaysFromToday": 5,
+    "packageName": "Paket Dasar",
+    "revisionLimit": 1,
+    "notes": "Data brief contoh untuk simulasi pengujian fungsional CP5."
+  },
+  "paymentSimulationSample": {
+    "isSimulation": true,
+    "method": "Transfer Bank Simulasi (DUMMY)",
+    "senderName": "Budi Santoso (DUMMY CP5)",
+    "note": "BUKTI SIMULASI PEMBAYARAN DP — BUKAN TRANSAKSI UANG SUNGGUHAN",
+    "proofFile": "docs/CP5/dummy-data/bukti-dp-simulasi-dummy.png"
+  },
+  "deliverableSample": {
+    "note": "Hasil pekerjaan versi awal sesuai brief standar CP5 (DUMMY).",
+    "file": "docs/CP5/dummy-data/hasil-pekerjaan-dummy.png"
+  },
+  "revisionRequestSample": {
+    "note": "Mohon perbesar teks persentase diskon 15% dan tambahkan keterangan waktu promo (DUMMY CP5).",
+    "attachment": "docs/CP5/dummy-data/referensi-revisi-dummy.png"
+  },
+  "reviewSample": {
+    "rating": 5,
+    "comment": "Hasil desain rapi, sesuai brief, dan revisi diselesaikan tepat waktu (data uji simulasi CP5)."
+  }
+}
