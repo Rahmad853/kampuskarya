@@ -56,13 +56,8 @@ export default function UmkmPaymentSimulationPage() {
     },
     {
       key: "amount",
-      header: "Nominal DP (Simulasi)",
-      render: (p) => (
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-900">{formatRupiah(p.amount)}</span>
-          <Badge tone="warning">SIMULASI</Badge>
-        </div>
-      ),
+      header: "Nominal DP",
+      render: (p) => <span className="font-bold text-slate-900">{formatRupiah(p.amount)}</span>,
     },
     {
       key: "method",
@@ -110,8 +105,8 @@ export default function UmkmPaymentSimulationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Pembayaran DP (Simulasi)"
-        description="Unggah bukti pembayaran DP simulasi untuk pesanan yang telah diterima mahasiswa."
+        title="Pembayaran DP"
+        description="Unggah bukti pembayaran DP bertahap untuk pesanan yang telah diterima mahasiswa."
       />
 
       <SimulationNotice />
@@ -124,7 +119,7 @@ export default function UmkmPaymentSimulationPage() {
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Menunggu Unggahan Bukti DP Simulasi ({waitingOrders.length})</CardTitle>
+              <CardTitle>Menunggu Unggahan Bukti DP ({waitingOrders.length})</CardTitle>
             </CardHeader>
             <CardContent>
               {waitingOrders.length === 0 ? (
@@ -141,12 +136,12 @@ export default function UmkmPaymentSimulationPage() {
                           {o.code} — {o.serviceTitle}
                         </p>
                         <p className="text-xs text-slate-600">
-                          Mahasiswa: {o.studentName} • DP Simulasi ({o.dpPercent}%):{" "}
+                          Mahasiswa: {o.studentName} • DP Awal ({o.dpPercent}%):{" "}
                           <strong className="text-navy-800">{formatRupiah(o.dpAmount)}</strong>
                         </p>
                       </div>
                       <Link href={`/dashboard/umkm/pesanan/${o.id}`}>
-                        <Button size="sm">Unggah Bukti DP Simulasi</Button>
+                        <Button size="sm">Unggah Bukti DP</Button>
                       </Link>
                     </div>
                   ))}
@@ -156,8 +151,8 @@ export default function UmkmPaymentSimulationPage() {
           </Card>
 
           <div>
-            <h2 className="mb-3 text-base font-bold text-slate-900">Riwayat Pengajuan Pembayaran Simulasi</h2>
-            <DataTable columns={columns} rows={payments} empty="Belum ada riwayat pembayaran simulasi." />
+            <h2 className="mb-3 text-base font-bold text-slate-900">Riwayat Pengajuan Pembayaran DP</h2>
+            <DataTable columns={columns} rows={payments} empty="Belum ada riwayat pembayaran DP." />
           </div>
         </>
       )}

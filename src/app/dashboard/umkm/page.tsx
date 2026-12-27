@@ -48,7 +48,7 @@ export default function UmkmDashboardHome() {
     <div className="space-y-6">
       <PageHeader
         title={`Halo, ${umkmProfile?.businessName || user?.displayName}`}
-        description="Pantau status pesanan layanan digital, pembayaran DP simulasi, dan hasil pekerjaan Anda."
+        description="Pantau status pesanan layanan digital, pembayaran DP, dan hasil pekerjaan Anda."
         actions={
           <Link href="/dashboard/umkm/jelajahi" className={buttonClasses()}>
             Jelajahi Layanan
@@ -76,7 +76,7 @@ export default function UmkmDashboardHome() {
         <StatCard
           label="Menunggu Bukti DP"
           value={waitingDp.length}
-          hint="Perlu unggah bukti simulasi"
+          hint="Perlu unggah bukti transfer DP"
           icon={<CreditCard className="h-5 w-5" />}
         />
         <StatCard
@@ -101,7 +101,7 @@ export default function UmkmDashboardHome() {
                     {o.code} — {o.serviceTitle}
                   </p>
                   <p className="text-xs text-slate-600">
-                    Unggah bukti DP simulasi sebesar <strong>{formatRupiah(o.dpAmount)}</strong> agar pekerjaan dapat dimulai.
+                    Unggah bukti pembayaran DP sebesar <strong>{formatRupiah(o.dpAmount)}</strong> agar pekerjaan dapat dimulai.
                   </p>
                 </div>
                 <Link href={`/dashboard/umkm/pesanan/${o.id}`} className={buttonClasses({ size: "sm" })}>

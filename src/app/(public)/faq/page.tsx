@@ -8,8 +8,8 @@ import { buttonClasses } from "@/components/ui/Button";
 
 const faqs = [
   {
-    q: "Apakah pembayaran di KampusKarya menggunakan uang sungguhan?",
-    a: "Tidak. Pada versi MVP ini, seluruh mekanisme pembayaran DP bersifat SIMULASI untuk menguji alur pemesanan dan verifikasi Admin. Aplikasi tidak terhubung ke payment gateway dan tidak memproses dana sungguhan maupun layanan escrow sungguhan.",
+    q: "Bagaimana mekanisme pembayaran DP di KampusKarya?",
+    a: "Pembayaran uang muka (DP) dilakukan secara bertahap dengan mengunggah bukti transfer untuk diverifikasi secara manual oleh Admin sebelum pengerjaan dimulai. Pada tahap MVP saat ini, sistem belum terhubung ke payment gateway otomatis maupun layanan escrow berlisensi.",
   },
   {
     q: "Bagaimana cara memastikan mahasiswa penyedia jasa dapat dipercaya?",
@@ -32,8 +32,8 @@ const faqs = [
     a: "KampusKarya menggunakan komisi berbasis keberhasilan (success-based fee) tanpa pajak tambahan dan tanpa biaya admin. UMKM selalu membayar sesuai harga layanan. Komisi hanya dipotong dari pendapatan mahasiswa ketika pesanan selesai dan dikonfirmasi (pendapatan bersih = harga layanan dikurangi komisi). Jika pesanan dibatalkan atau ditolak, komisi bernilai Rp0. Mahasiswa dapat melihat perkiraan komisi dan pendapatan bersih langsung saat membuat paket layanan dan pada detail pesanan. Perubahan tarif oleh Admin tidak memengaruhi pesanan yang sudah dibuat sebelumnya.",
   },
   {
-    q: "Apa yang terjadi jika bukti pembayaran DP simulasi ditolak oleh Admin?",
-    a: "Status pesanan akan kembali ke 'Menunggu Bukti DP' beserta catatan alasan penolakan dari Admin, sehingga UMKM dapat mengunggah ulang bukti pembayaran simulasi yang sesuai.",
+    q: "Apa yang terjadi jika bukti pembayaran DP ditolak oleh Admin?",
+    a: "Status pesanan akan kembali ke 'Menunggu Bukti DP' beserta catatan alasan penolakan dari Admin, sehingga UMKM dapat mengunggah ulang bukti pembayaran yang sesuai.",
   },
 ];
 
@@ -46,7 +46,7 @@ export default function FaqPage() {
         <p className="text-xs font-bold uppercase tracking-wider text-navy-800">Pertanyaan Umum</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">FAQ KampusKarya</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Jawaban singkat seputar pemesanan, verifikasi mahasiswa, batas revisi, dan simulasi pembayaran MVP.
+          Jawaban singkat seputar pemesanan, verifikasi mahasiswa, batas revisi, dan pembayaran DP bertahap.
         </p>
       </div>
 

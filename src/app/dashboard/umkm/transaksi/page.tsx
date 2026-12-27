@@ -46,13 +46,13 @@ export default function UmkmTransactionsPage() {
         Layanan: o.serviceTitle,
         Mahasiswa: o.studentName,
         Paket: o.packageSnapshot.name,
-        Total_Simulasi_IDR: o.totalPrice,
-        DP_Simulasi_IDR: o.dpAmount,
+        Total_IDR: o.totalPrice,
+        DP_IDR: o.dpAmount,
         Status_Pembayaran: o.paymentStatus,
         Status_Pesanan: ORDER_STATUS_META[o.status].label,
       })),
     );
-    downloadText("riwayat-transaksi-simulasi-umkm.csv", csv);
+    downloadText("riwayat-transaksi-umkm.csv", csv);
   };
 
   const approvedOrders = orders.filter((o) => o.paymentStatus === "approved");
@@ -70,7 +70,7 @@ export default function UmkmTransactionsPage() {
     },
     { key: "date", header: "Tanggal", render: (o) => <span className="text-xs">{formatDate(o.createdAt)}</span> },
     { key: "service", header: "Layanan", render: (o) => <span className="text-xs font-medium">{o.serviceTitle}</span> },
-    { key: "dp", header: "DP Simulasi", render: (o) => <span className="text-xs font-semibold">{formatRupiah(o.dpAmount)}</span> },
+    { key: "dp", header: "DP Awal", render: (o) => <span className="text-xs font-semibold">{formatRupiah(o.dpAmount)}</span> },
     { key: "total", header: "Total Paket", render: (o) => <span className="text-xs font-bold">{formatRupiah(o.totalPrice)}</span> },
     { key: "status", header: "Status", render: (o) => <OrderStatusBadge status={o.status} /> },
   ];
@@ -78,8 +78,8 @@ export default function UmkmTransactionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Riwayat Transaksi (Simulasi)"
-        description="Catatan seluruh nilai pesanan dan DP simulasi yang tercatat pada akun UMKM Anda."
+        title="Riwayat Transaksi"
+        description="Catatan seluruh nilai pesanan dan pembayaran DP pada akun UMKM Anda."
         actions={
           <Button variant="secondary" size="sm" onClick={handleExport} disabled={orders.length === 0}>
             <Download className="h-4 w-4" />
@@ -103,18 +103,18 @@ export default function UmkmTransactionsPage() {
               icon={<Receipt className="h-5 w-5" />}
             />
             <StatCard
-              label="Total DP Simulasi Disetujui"
+              label="Total DP Disetujui"
               value={formatRupiah(sum(approvedOrders.map((o) => o.dpAmount)))}
-              hint="Bukan uang sungguhan"
+              hint="Terverifikasi oleh Admin"
             />
             <StatCard
-              label="Nilai Pesanan Selesai (Simulasi)"
+              label="Nilai Pesanan Selesai"
               value={formatRupiah(sum(completedOrders.map((o) => o.totalPrice)))}
               hint={`${completedOrders.length} pesanan selesai`}
             />
           </div>
 
-          <DataTable columns={columns} rows={orders} empty="Belum ada catatan transaksi simulasi." />
+          <DataTable columns={columns} rows={orders} empty="Belum ada catatan transaksi." />
         </>
       )}
     </div>

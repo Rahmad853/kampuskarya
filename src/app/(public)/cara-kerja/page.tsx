@@ -7,22 +7,22 @@ import { SimulationNotice } from "@/components/ui/Notices";
 export const metadata: Metadata = {
   title: "Cara Kerja",
   description:
-    "Panduan lengkap alur pemesanan layanan digital di KampusKarya dari pengisian brief standar, simulasi DP, revisi terbatas, hingga ulasan.",
+    "Panduan lengkap alur pemesanan layanan digital di KampusKarya dari pengisian brief standar, pembayaran DP bertahap, revisi terbatas, hingga ulasan.",
 };
 
 const umkmSteps = [
   { n: "1", title: "Daftar & Lengkapi Profil Usaha", desc: "Buat akun UMKM dan isi informasi dasar usaha Anda." },
   { n: "2", title: "Pilih Layanan & Paket Harga Tetap", desc: "Bandingkan portofolio mahasiswa terverifikasi, estimasi hari, dan batas revisi paket." },
   { n: "3", title: "Isi Formulir Brief Standar", desc: "Masukkan tujuan, teks wajib, warna/konsep, ukuran hasil, referensi gambar, dan tenggat." },
-  { n: "4", title: "Unggah Bukti DP Simulasi", desc: "Setelah mahasiswa menerima pesanan, unggah bukti DP (simulasi MVP) untuk diverifikasi Admin." },
+  { n: "4", title: "Unggah Bukti Pembayaran DP", desc: "Setelah mahasiswa menerima pesanan, unggah bukti transfer DP untuk diverifikasi manual oleh Admin." },
   { n: "5", title: "Tinjau Hasil, Revisi & Beri Ulasan", desc: "Tinjau hasil pekerjaan, ajukan revisi dalam batas paket bila perlu, konfirmasi selesai, lalu beri rating." },
 ];
 
 const studentSteps = [
   { n: "1", title: "Daftar & Ajukan Verifikasi Mahasiswa", desc: "Lengkapi data kampus/prodi dan unggah KTM agar mendapatkan lencana Terverifikasi dari Admin." },
-  { n: "2", title: "Unggah Portofolio & Buat Paket Layanan", desc: "Susun 1–3 paket harga tetap dengan durasi, persentase DP simulasi, dan batas revisi pasti." },
+  { n: "2", title: "Unggah Portofolio & Buat Paket Layanan", desc: "Susun 1–3 paket harga tetap dengan durasi, persentase DP awal, dan batas revisi pasti." },
   { n: "3", title: "Tinjau Brief & Konfirmasi Pesanan", desc: "Periksa brief pesanan masuk sebelum menerima atau menolak pesanan." },
-  { n: "4", title: "Kerjakan & Unggah Hasil Pekerjaan", desc: "Mulai pengerjaan setelah Admin menyetujui bukti DP simulasi, lalu unggah hasil secara berversi." },
+  { n: "4", title: "Kerjakan & Unggah Hasil Pekerjaan", desc: "Mulai pengerjaan setelah Admin menyetujui bukti pembayaran DP, lalu unggah hasil secara berversi." },
   {
     n: "5",
     title: "Selesaikan Revisi, Terima Pendapatan Bersih & Bangun Reputasi",

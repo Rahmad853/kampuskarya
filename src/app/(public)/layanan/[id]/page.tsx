@@ -312,11 +312,11 @@ export default function ServiceDetailPage() {
 
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                     <div className="flex items-center justify-between">
-                      <span>DP Simulasi ({selectedPkg.dpPercent}%)</span>
+                      <span>DP Awal ({selectedPkg.dpPercent}%)</span>
                       <span className="font-bold text-slate-900">{formatRupiah(dpAmount)}</span>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-500">
-                      Unggah bukti DP simulasi setelah pesanan diterima oleh mahasiswa.
+                      Unggah bukti pembayaran DP setelah pesanan diterima oleh mahasiswa.
                     </p>
                   </div>
 

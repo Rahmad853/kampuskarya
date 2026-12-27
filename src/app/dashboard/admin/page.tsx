@@ -42,7 +42,7 @@ export default function AdminDashboardHome() {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard Statistik Admin"
-        description="Ringkasan pengguna, verifikasi mahasiswa, katalog layanan, pesanan, dan simulasi pembayaran DP."
+        description="Ringkasan pengguna, verifikasi mahasiswa, katalog layanan, pesanan, dan pembayaran DP."
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -71,13 +71,13 @@ export default function AdminDashboardHome() {
           icon={<ShoppingBag className="h-5 w-5" />}
         />
         <StatCard
-          label="Pembayaran Simulasi Menunggu"
+          label="Pembayaran DP Menunggu"
           value={stats.pendingPayments}
           hint="Perlu verifikasi Admin"
           icon={<CreditCard className="h-5 w-5" />}
         />
         <StatCard
-          label="Volume DP Disetujui (Simulasi)"
+          label="Volume DP Disetujui"
           value={formatRupiah(stats.approvedDpTotal)}
           hint={`Total selesai: ${formatRupiah(stats.completedOrderVolume)}`}
           icon={<Activity className="h-5 w-5" />}
@@ -113,7 +113,7 @@ export default function AdminDashboardHome() {
           </CardHeader>
           <CardContent>
             {pendingPaymentsList.length === 0 ? (
-              <p className="text-sm text-slate-500">Tidak ada bukti pembayaran simulasi yang menunggu verifikasi.</p>
+              <p className="text-sm text-slate-500">Tidak ada bukti pembayaran DP yang menunggu verifikasi.</p>
             ) : (
               <div className="space-y-3">
                 {pendingPaymentsList.slice(0, 5).map((p) => (
@@ -121,7 +121,7 @@ export default function AdminDashboardHome() {
                     <div>
                       <p className="text-sm font-bold text-slate-900">{p.orderCode}</p>
                       <p className="text-xs text-slate-600">
-                        {p.senderName} • {formatRupiah(p.amount)} (SIMULASI)
+                        {p.senderName} • {formatRupiah(p.amount)}
                       </p>
                     </div>
                     <Link href="/dashboard/admin/pembayaran" className={buttonClasses({ size: "sm" })}>

@@ -19,7 +19,7 @@ export function PublicFooter() {
               pemantauan kerja yang transparan.
             </p>
             <p className="mt-3 text-xs text-slate-500">
-              Versi MVP — Pembayaran DP pada versi ini bersifat simulasi untuk pengujian alur kerja.
+              Pembayaran DP bertahap diverifikasi secara manual oleh Admin sebelum pengerjaan dimulai.
             </p>
           </div>
 

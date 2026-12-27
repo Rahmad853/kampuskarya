@@ -53,7 +53,7 @@ export default function AdminPaymentVerificationPage() {
   const openModal = (p: PaymentSimulation, dec: "approved" | "rejected") => {
     setSelected(p);
     setDecision(dec);
-    setNote(dec === "approved" ? "Bukti DP simulasi sesuai ketentuan paket." : "");
+    setNote(dec === "approved" ? "Bukti pembayaran DP sesuai ketentuan paket." : "");
   };
 
   const handleConfirm = async (e: React.FormEvent) => {
@@ -64,8 +64,8 @@ export default function AdminPaymentVerificationPage() {
       await verifyPayment(user, selected.id, decision, note);
       toast.success(
         decision === "approved"
-          ? `Pembayaran simulasi ${selected.orderCode} disetujui. Pesanan masuk tahap Sedang Dikerjakan.`
-          : `Pembayaran simulasi ${selected.orderCode} ditolak. UMKM dapat mengunggah ulang bukti.`,
+          ? `Pembayaran DP ${selected.orderCode} disetujui. Pesanan masuk tahap Sedang Dikerjakan.`
+          : `Pembayaran DP ${selected.orderCode} ditolak. UMKM dapat mengunggah ulang bukti.`,
       );
       setSelected(null);
       await load();
@@ -79,8 +79,8 @@ export default function AdminPaymentVerificationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Verifikasi Pembayaran DP (Simulasi)"
-        description="Periksa bukti pembayaran simulasi yang diunggah UMKM dan catat keputusan verifikasi."
+        title="Verifikasi Pembayaran DP"
+        description="Periksa bukti pembayaran DP yang diunggah UMKM dan catat keputusan verifikasi."
         actions={
           <Select
             aria-label="Filter status verifikasi pembayaran"
@@ -121,7 +121,6 @@ export default function AdminPaymentVerificationPage() {
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-slate-900">{p.orderCode}</span>
-                      <Badge tone="warning">SIMULASI</Badge>
                       <PaymentStatusBadge status={p.status} />
                     </div>
                     <p className="text-sm font-bold text-navy-800">
@@ -152,7 +151,7 @@ export default function AdminPaymentVerificationPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button variant="success" size="sm" onClick={() => openModal(p, "approved")}>
                       <Check className="h-4 w-4" />
-                      Setujui DP Simulasi
+                      Setujui Pembayaran DP
                     </Button>
                     <Button variant="danger" size="sm" onClick={() => openModal(p, "rejected")}>
                       <X className="h-4 w-4" />
@@ -169,14 +168,14 @@ export default function AdminPaymentVerificationPage() {
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title={decision === "approved" ? "Setujui Pembayaran DP Simulasi" : "Tolak Pembayaran DP Simulasi"}
+        title={decision === "approved" ? "Setujui Pembayaran DP" : "Tolak Pembayaran DP"}
         description={selected ? `${selected.orderCode} — ${formatRupiah(selected.amount)}` : ""}
       >
         <form onSubmit={handleConfirm} className="space-y-4">
           {selected && (
             <PrivateImage
               src={selected.proof.url}
-              alt="Bukti DP Simulasi"
+              alt="Bukti Pembayaran DP"
               orderId={selected.orderId}
               className="max-h-56 w-full rounded-lg border border-slate-200 object-contain bg-slate-50"
             />

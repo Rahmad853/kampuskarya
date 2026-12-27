@@ -26,19 +26,17 @@ export function DemoBanner() {
 
 export function SimulationNotice({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800">
       <div className="flex items-start gap-3">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-700" />
         <div className="text-sm">
-          <p className="font-semibold text-amber-950">
-            SIMULASI PEMBAYARAN DP (KHUSUS PENGUJIAN MVP)
+          <p className="font-semibold text-slate-900">
+            Pembayaran DP Bertahap (Verifikasi Manual Admin)
           </p>
           {!compact && (
-            <p className="mt-1 text-xs leading-relaxed text-amber-900">
-              Fitur ini adalah <strong>simulasi pembayaran</strong> untuk menguji alur pemesanan KampusKarya. Sistem{" "}
-              <strong>tidak</strong> terhubung dengan payment gateway, <strong>tidak</strong> memproses uang sungguhan,
-              dan <strong>bukan</strong> layanan escrow sungguhan. Unggah gambar contoh bukti transfer untuk diuji oleh
-              Admin.
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Pembayaran uang muka (DP) dilakukan melalui transfer lalu bukti pembayaran diunggah untuk diverifikasi
+              secara manual oleh Admin sebelum pengerjaan dimulai. Tahap ini belum menggunakan payment gateway otomatis.
             </p>
           )}
         </div>

@@ -88,7 +88,7 @@ export default function StudentOrderDetailPage() {
     try {
       await acceptOrder(user, order.id);
       setAcceptModal(false);
-      toast.success("Pesanan diterima! Menunggu UMKM mengunggah bukti DP simulasi.");
+      toast.success("Pesanan diterima! Menunggu UMKM mengunggah bukti pembayaran DP.");
       await load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -171,7 +171,7 @@ export default function StudentOrderDetailPage() {
           <p className="text-[11px] text-slate-500">{order.packageSnapshot.name}</p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] text-slate-500">DP Simulasi</p>
+          <p className="text-[11px] text-slate-500">DP Awal</p>
           <p className="mt-1 text-base font-bold text-navy-800">{formatRupiah(order.dpAmount)}</p>
           <p className="text-[11px] text-slate-500">Status: {ORDER_PAYMENT_STATUS_LABEL[order.paymentStatus]}</p>
         </Card>
@@ -322,7 +322,7 @@ export default function StudentOrderDetailPage() {
         onClose={() => setAcceptModal(false)}
         onConfirm={() => void handleAccept()}
         title="Terima Pesanan?"
-        message="Setelah diterima, UMKM akan diminta mengunggah bukti pembayaran DP simulasi dan diverifikasi Admin sebelum Anda mulai bekerja."
+        message="Setelah diterima, UMKM akan diminta mengunggah bukti pembayaran DP dan diverifikasi Admin sebelum Anda mulai bekerja."
         confirmLabel="Ya, Terima"
         variant="success"
         loading={busy}

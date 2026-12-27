@@ -429,7 +429,7 @@ function CompleteProfileContent() {
                 >
                   Kebijakan Privasi
                 </Link>{" "}
-                KampusKarya (termasuk pemrosesan data akun/KTM dan mekanisme DP simulasi MVP).
+                KampusKarya (termasuk pemrosesan data akun/KTM dan mekanisme pembayaran DP bertahap verifikasi manual Admin).
               </span>
             </label>
 

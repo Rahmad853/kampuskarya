@@ -68,7 +68,7 @@ export default function TentangPage() {
               "Paket harga tetap yang jelas sejak awal (contoh rentang awal Rp35.000–Rp150.000).",
               "Formulir brief kerja standar 12 poin untuk meminimalkan kesalahpahaman antara UMKM dan mahasiswa.",
               "Batas revisi terukur sesuai paket layanan — tidak ada revisi tanpa batas yang merugikan kedua pihak.",
-              "Alur pembayaran DP pada versi MVP bersifat SIMULASI (tidak memproses uang sungguhan dan bukan escrow sungguhan) untuk keperluan pengujian alur kerja.",
+              "Pembayaran DP bertahap diverifikasi secara manual oleh Admin sebelum pengerjaan dimulai (tanpa payment gateway otomatis pada tahap MVP).",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />

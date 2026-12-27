@@ -43,8 +43,8 @@ export const ORDER_PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
-  simulasi_transfer_bank: "Simulasi Transfer Bank",
-  simulasi_ewallet: "Simulasi E-Wallet",
+  simulasi_transfer_bank: "Transfer Bank",
+  simulasi_ewallet: "E-Wallet",
 };
 
 export const COMMISSION_STATUS_META: Record<CommissionStatus, { label: string; tone: BadgeTone }> = {
@@ -64,10 +64,10 @@ export const COMMISSION_TYPE_LABEL: Record<CommissionFeeType, string> = {
   fixed: "Nominal Tetap (Rp)",
 };
 
-/** Rekening fiktif untuk SIMULASI. Tidak ada uang sungguhan yang diproses. */
+/** Rekening tujuan pembayaran DP (verifikasi manual Admin). */
 export const SIMULATED_PAYMENT_ACCOUNTS = [
-  { method: "simulasi_transfer_bank" as PaymentMethod, provider: "Bank Simulasi", number: "0000-1234-5678", holder: "KampusKarya (SIMULASI)" },
-  { method: "simulasi_ewallet" as PaymentMethod, provider: "E-Wallet Simulasi", number: "0800-0000-0000", holder: "KampusKarya (SIMULASI)" },
+  { method: "simulasi_transfer_bank" as PaymentMethod, provider: "Transfer Bank", number: "0000-1234-5678", holder: "KampusKarya (Verifikasi Admin)" },
+  { method: "simulasi_ewallet" as PaymentMethod, provider: "E-Wallet", number: "0800-0000-0000", holder: "KampusKarya (Verifikasi Admin)" },
 ];
 
 export const PRICE_MIN = 10_000;

@@ -118,7 +118,7 @@ export default function UmkmOrdersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pesanan Saya"
-        description="Pantau seluruh pesanan layanan digital, brief, DP simulasi, dan revisi."
+        description="Pantau seluruh pesanan layanan digital, brief, pembayaran DP, dan revisi."
         actions={
           <Link href="/dashboard/umkm/pesanan/baru" className={buttonClasses()}>
             <FilePlus2 className="h-4 w-4" aria-hidden="true" />

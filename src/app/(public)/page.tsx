@@ -34,8 +34,8 @@ const steps = [
   },
   {
     icon: <CreditCard className="h-5 w-5" />,
-    title: "3. Konfirmasi & DP Simulasi",
-    desc: "Mahasiswa menerima pesanan, UMKM mengirim bukti DP (simulasi), dan Admin memverifikasi sebelum pengerjaan dimulai.",
+    title: "3. Konfirmasi & Pembayaran DP",
+    desc: "Mahasiswa menerima pesanan, UMKM mengirim bukti pembayaran DP, dan Admin memverifikasi sebelum pengerjaan dimulai.",
   },
   {
     icon: <CheckCircle2 className="h-5 w-5" />,

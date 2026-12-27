@@ -323,7 +323,7 @@ function NewOrderBriefForm() {
                         <span className="font-bold text-slate-900">{formatRupiah(selectedPackage.price)}</span>
                       </div>
                       <div className="flex justify-between text-xs text-slate-600">
-                        <span>DP Simulasi ({selectedPackage.dpPercent}%)</span>
+                        <span>DP Awal ({selectedPackage.dpPercent}%)</span>
                         <span className="font-semibold text-navy-800">{formatRupiah(dpAmount)}</span>
                       </div>
                     </div>

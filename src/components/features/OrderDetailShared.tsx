@@ -218,11 +218,11 @@ export function OrderPaymentsCard({ detail }: { detail: OrderFullDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Riwayat Pembayaran DP (Simulasi)</CardTitle>
+        <CardTitle>Riwayat Pembayaran DP</CardTitle>
       </CardHeader>
       <CardContent>
         {detail.payments.length === 0 ? (
-          <p className="text-sm text-slate-500">Belum ada bukti pembayaran simulasi yang diunggah.</p>
+          <p className="text-sm text-slate-500">Belum ada bukti pembayaran DP yang diunggah.</p>
         ) : (
           <div className="space-y-3">
             {detail.payments.map((p) => (
@@ -230,7 +230,6 @@ export function OrderPaymentsCard({ detail }: { detail: OrderFullDetail }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">{formatRupiah(p.amount)}</span>
-                    <Badge tone="warning">SIMULASI</Badge>
                     <PaymentStatusBadge status={p.status} />
                   </div>
                   <span className="text-xs text-slate-500">{formatDate(p.createdAt, true)}</span>

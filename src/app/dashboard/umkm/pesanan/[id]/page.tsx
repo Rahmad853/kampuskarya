@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, CreditCard, RefreshCw, Star, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ORDER_PAYMENT_STATUS_LABEL, PAYMENT_METHOD_LABEL, SIMULATED_PAYMENT_ACCOUNTS } from "@/lib/constants";
+import { IS_DEMO } from "@/lib/env";
 import { ORDER_STATUS_META } from "@/lib/order-status";
 import { errorMessage, formatDate, formatRupiah } from "@/lib/utils";
 import {
@@ -113,7 +114,7 @@ export default function UmkmOrderDetailPage() {
     e.preventDefault();
     if (!user) return;
     if (!proofFiles[0]) {
-      toast.error("Unggah gambar contoh bukti pembayaran simulasi terlebih dahulu.");
+      toast.error("Unggah bukti pembayaran DP terlebih dahulu.");
       return;
     }
     setSubmittingPay(true);
@@ -124,7 +125,7 @@ export default function UmkmOrderDetailPage() {
         proof: proofFiles[0],
       });
       setProofFiles([]);
-      toast.success("Bukti DP simulasi berhasil dikirim! Menunggu verifikasi Admin.");
+      toast.success("Bukti pembayaran DP berhasil dikirim! Menunggu verifikasi Admin.");
       await load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -233,7 +234,7 @@ export default function UmkmOrderDetailPage() {
           <p className="text-[11px] text-slate-500">{order.packageSnapshot.name}</p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">DP Simulasi ({order.dpPercent}%)</p>
+          <p className="text-[11px] font-medium text-slate-500">DP Awal ({order.dpPercent}%)</p>
           <p className="mt-1 text-base font-bold text-navy-800">{formatRupiah(order.dpAmount)}</p>
           <p className="text-[11px] text-slate-500">Status: {ORDER_PAYMENT_STATUS_LABEL[order.paymentStatus]}</p>
         </Card>
@@ -253,14 +254,14 @@ export default function UmkmOrderDetailPage() {
 
       {/* Aksi Kontekstual: Unggah Bukti DP Simulasi */}
       {order.status === "waiting_dp_proof" && (
-        <Card className="border-amber-300">
+        <Card className="border-navy-200">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-navy-800" />
-              Unggah Bukti Pembayaran DP (Simulasi)
+              Unggah Bukti Pembayaran DP
             </CardTitle>
             <CardDescription>
-              Nominal DP simulasi sesuai paket: <strong>{formatRupiah(order.dpAmount)}</strong> ({order.dpPercent}% dari{" "}
+              Nominal DP sesuai paket: <strong>{formatRupiah(order.dpAmount)}</strong> ({order.dpPercent}% dari{" "}
               {formatRupiah(order.totalPrice)}).
             </CardDescription>
           </CardHeader>
@@ -279,7 +280,7 @@ export default function UmkmOrderDetailPage() {
             <form onSubmit={handleUploadPayment} className="space-y-4 border-t border-slate-100 pt-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Select
-                  label="Metode Simulasi"
+                  label="Metode Pembayaran"
                   value={payMethod}
                   onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
                 >
@@ -290,7 +291,7 @@ export default function UmkmOrderDetailPage() {
                   ))}
                 </Select>
                 <Input
-                  label="Nama Pengirim (Simulasi)"
+                  label="Nama Pengirim"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   required
@@ -298,8 +299,8 @@ export default function UmkmOrderDetailPage() {
               </div>
 
               <FileUpload
-                label="Unggah Gambar Bukti Simulasi"
-                helper="Gunakan gambar struk contoh / tangkapan layar simulasi JPG, PNG, WebP, atau PDF (maks. 4,5 MB, tersimpan privat)"
+                label="Unggah Bukti Pembayaran"
+                helper="Unggah foto struk atau tangkapan layar transfer JPG, PNG, WebP, atau PDF (maks. 4,5 MB, tersimpan privat)"
                 purpose="order_payment_proof"
                 orderId={order.id}
                 value={proofFiles}
@@ -308,24 +309,26 @@ export default function UmkmOrderDetailPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" loading={submittingPay}>
-                  Kirim Bukti Pembayaran Simulasi
+                  Kirim Bukti Pembayaran
                 </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setProofFiles([
-                      {
-                        name: "contoh-bukti-dp-simulasi.svg",
-                        url: "/demo/bukti-dp-simulasi.svg",
-                        contentType: "image/svg+xml",
-                      },
-                    ])
-                  }
-                >
-                  Pakai Contoh Bukti Simulasi
-                </Button>
+                {IS_DEMO && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setProofFiles([
+                        {
+                          name: "contoh-bukti-dp-simulasi.svg",
+                          url: "/demo/bukti-dp-simulasi.svg",
+                          contentType: "image/svg+xml",
+                        },
+                      ])
+                    }
+                  >
+                    Pakai Contoh Bukti (DEMO)
+                  </Button>
+                )}
               </div>
             </form>
           </CardContent>

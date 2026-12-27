@@ -108,12 +108,12 @@ export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: Badge
   waiting_dp_proof: {
     label: "Menunggu Bukti DP",
     tone: "warning",
-    description: "UMKM perlu mengunggah bukti pembayaran DP (simulasi).",
+    description: "UMKM perlu mengunggah bukti pembayaran DP.",
   },
   payment_verification: {
     label: "Verifikasi Pembayaran",
     tone: "info",
-    description: "Admin sedang memeriksa bukti pembayaran DP (simulasi).",
+    description: "Admin sedang memeriksa bukti pembayaran DP.",
   },
   in_progress: {
     label: "Sedang Dikerjakan",
