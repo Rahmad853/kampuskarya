@@ -11,7 +11,9 @@
 | **Nomor Surat Tugas** | `001/ST-MPSI/FST-UINAM/XII/2026` |
 | **Periode Proyek** | 2 Desember 2026 – 15 Januari 2027 (45 Hari Kalender) |
 | **URL Produk Live** | `https://kampuskarya.vercel.app/` |
-| **Repositori Kode** | `https://github.com/Rahmad853/kampuskarya` (cabang `main`, commit `97eddbe`) |
+| **Repositori Kode** | `https://github.com/Rahmad853/kampuskarya` (cabang `main`, rilis produksi `97eddbe`) |
+| **Folder Drive CP 5** | `https://drive.google.com/drive/folders/1jFJn2RRRBarMD6ybp0xUsm8vD8lGUWaj` |
+| **Workspace Notion** | `https://app.notion.com/p/PVC-Project-Venture-Challenge-Workspace-Kelompok-42f4e4432b8d811ea585fe21237837ef` |
 | **Tanggal Penyusunan Laporan** | 27 Desember 2026 (Checkpoint 5 — Development & Testing) |
 
 ---
@@ -104,8 +106,8 @@ Detail hasil pengujian tercatat pada [04_HASIL_PENGUJIAN.md](./04_HASIL_PENGUJIA
 3. **Pengujian Live Production E2E (`https://kampuskarya.vercel.app/`):**
    - 3 pass penuh menggunakan 2 akun uji (`qa.mahasiswa.cp5@kampuskarya.test` & `qa.umkm.cp5@kampuskarya.test`) membuktikan alur nyata: upload portofolio & layanan (`YpGJhcjOcyXg3LsG1GQM`) → pesan dengan brief 12 field (`KK-202612-B3Q8V`, `HTTP 201`) → terima pesanan (`HTTP 200`) → unggah bukti DP ke Private Blob (`HTTP 200`/`201`) → persetujuan DP → unggah hasil v1 (`HTTP 201`) → revisi 1/1 (`HTTP 201`) → unggah revisi v2 (`HTTP 201`) → blokir `"Batas Revisi Paket Habis"` → konfirmasi selesai (`HTTP 200`, pendapatan bersih Rp45.000) → ulasan 5 bintang (`HTTP 201`) & rating **`5.0 (1)`** tampil otomatis di katalog & beranda.
    - Uji keamanan live: unggah `.svg` ditolak langsung, akses lintas peran ditolak `"Akses Ditolak"`, akses file privat tanpa login (`GET /api/files/...`) ditolak **`HTTP 401`**, dan responsivitas mobile `375x812` bersih (`0` overflow).
-4. **Perbaikan Nyata & Retesting:** Menindaklanjuti temuan audit live (`FIND-01` s/d `FIND-04`), tim menerapkan perbaikan pada 24 file UI (commit **`97eddbe`**, Vercel `dpl_GjEHw1LKquhqJLMeF8ZmmgGS6Z4Q`) untuk mengganti banner kuning peringatan "SIMULASI" menjadi label profesional **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"**, mengunci tombol contoh bukti khusus Mode DEMO, membersihkan penamaan akun uji, dan menyelaraskan dokumentasi — seluruhnya **PASS** pada *retesting*.
-5. **Pengujian Calon Pengguna (UAT) & Evaluasi Ahli:** Instrumen siap pakai telah disusun lengkap pada [10_INSTRUMEN_UAT_PENGGUNA.md](./10_INSTRUMEN_UAT_PENGGUNA.md) (5 UMKM + 5 Mahasiswa + validasi ulang harga A2) dan [05_FORM_EVALUASI_AHLI.md](./05_FORM_EVALUASI_AHLI.md) — sengaja belum diisi data fiktif hingga pelaksanaan tatap muka oleh tim bersama responden dan evaluator asli.
+4. **Perbaikan Nyata, Retesting, & Pembersihan Produksi:** Menindaklanjuti temuan audit live (`FIND-01` s/d `FIND-04`), tim menerapkan perbaikan pada 24 file UI (commit **`97eddbe`**, Vercel `dpl_GjEHw1LKquhqJLMeF8ZmmgGS6Z4Q`) untuk mengganti banner kuning peringatan "SIMULASI" menjadi label profesional **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"**, mengunci tombol contoh bukti khusus Mode DEMO, membersihkan penamaan akun uji, dan menyelaraskan dokumentasi — seluruhnya **PASS** pada *retesting*. Setelah *retesting* selesai, seluruh 38 dokumen uji QA dan 2 akun uji telah dibersihkan dari Firebase produksi agar `/katalog` tampil bersih (`0 layanan ditemukan`) siap digunakan responden asli saat UAT.
+5. **Pengujian Calon Pengguna (UAT) & Evaluasi Ahli:** Instrumen siap pakai telah disusun lengkap pada [10_INSTRUMEN_UAT_PENGGUNA.md](./10_INSTRUMEN_UAT_PENGGUNA.md) (5 UMKM + 5 Mahasiswa + validasi ulang harga A2), dipublikasikan sebagai **Google Form UAT 16 pertanyaan** (`https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform`), serta [05_FORM_EVALUASI_AHLI.md](./05_FORM_EVALUASI_AHLI.md) — sengaja belum diisi data fiktif hingga pelaksanaan tatap muka oleh tim bersama responden dan evaluator asli.
 
 ---
 
@@ -129,9 +131,10 @@ Detail perhitungan lengkap tersedia pada [09_ANALISIS_BIAYA_DAN_KELAYAKAN.md](./
 3. **Pengujian langsung pada produksi mengungkap isu UX nyata:** Katalog kosong pasca-pembersihan demo (`FIND-01`) dan banner peringatan simulasi yang terlalu mencolok (`FIND-02`) langsung terdeteksi dan diperbaiki sebelum Demo Day.
 
 ### 7.2 Inventaris Seluruh Luaran Checkpoint 5
-1. **MVP Live:** `https://kampuskarya.vercel.app/` (commit `97eddbe`)
-2. **Dokumentasi Pengembangan:** `docs/CP5/00_DOKUMENTASI_PENGEMBANGAN.md` & `01_AUDIT_KONDISI_SISTEM.md`
-3. **Pengujian, Perbaikan, Retesting & UAT Kit:** `02_RENCANA_PENGUJIAN.md`, `03_SKENARIO_UJI_FUNGSIONAL.md`, `04_HASIL_PENGUJIAN.md/.csv`, `05_FORM_EVALUASI_AHLI.md/.csv`, `06_REKAP_EVALUASI_AHLI.md`, `07_LOG_TEMUAN_DAN_PERBAIKAN.md`, `08_HASIL_PENGUJIAN_ULANG.md`, `10_INSTRUMEN_UAT_PENGGUNA.md/.csv`, serta 4 bukti screenshot di `docs/CP5/evidence/`
-4. **Analisis Kelayakan Bisnis:** `docs/CP5/09_ANALISIS_BIAYA_DAN_KELAYAKAN.md`
-5. **Pitch Deck Final:** Google Slides `Pitch Deck Final — KampusKarya (Kelompok MPSI Grup A)` (`https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit`) & `11_PITCH_DECK_OUTLINE_DAN_SCRIPT.md`
-6. **Laporan Akhir & Paket Dokumen MPSI:** `12_LAPORAN_AKHIR_PROYEK_CP5.md` & `13_DOKUMEN_KONTROL_DAN_PENUTUPAN_MPSI.md`
+1. **MVP Live:** `https://kampuskarya.vercel.app/` (rilis produksi `97eddbe`, database bersih siap UAT)
+2. **Dokumentasi Pengembangan:** `docs/CP5/00_DOKUMENTASI_PENGEMBANGAN.md` & `01_AUDIT_KONDISI_SISTEM.md` (Google Drive CP 5: Dokumen #2)
+3. **Pengujian, Perbaikan, Retesting & UAT Kit:** `02_RENCANA_PENGUJIAN.md`, `03_SKENARIO_UJI_FUNGSIONAL.md`, `04_HASIL_PENGUJIAN.md/.csv`, `05_FORM_EVALUASI_AHLI.md/.csv`, `06_REKAP_EVALUASI_AHLI.md`, `07_LOG_TEMUAN_DAN_PERBAIKAN.md`, `08_HASIL_PENGUJIAN_ULANG.md`, `10_INSTRUMEN_UAT_PENGGUNA.md/.csv`, 4 bukti screenshot di `docs/CP5/evidence/`, serta **Google Form UAT & Validasi Harga A2** (`https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform`) (Google Drive CP 5: Dokumen #3 & #4)
+4. **Analisis Kelayakan Bisnis:** `docs/CP5/09_ANALISIS_BIAYA_DAN_KELAYAKAN.md` (Google Drive CP 5: Dokumen #5)
+5. **Pitch Deck Final & Skrip Demo Day:** Google Slides `Pitch Deck Final — KampusKarya (Kelompok MPSI Grup A)` (`https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit`), `11_PITCH_DECK_OUTLINE_DAN_SCRIPT.md`, & `14_SKRIP_DEMO_DAY_DAN_QA_DOSEN.md`
+6. **Laporan Akhir & 11 File `.docx` Template Resmi MPSI:** `12_LAPORAN_AKHIR_PROYEK_CP5.md` (Dokumen #1 CP 5), `13_DOKUMEN_KONTROL_DAN_PENUTUPAN_MPSI.md`, serta 11 file `.docx` resmi (`CTRL-01` s/d `CTRL-06`, `PEDOMAN HASIL KERJA`, `CLOS-01` s/d `CLOS-04`) di `docs/CP5/template-mpsi/` dan subfolder Drive `Lampiran Template MPSI (CTRL & CLOS)` (`https://drive.google.com/drive/folders/1TJHlFHV-2utcVYM4Q-6i1e_te3Jz35t-`)
+7. **Manajemen Proyek Notion:** [Workspace Kelompok PVC](https://app.notion.com/p/PVC-Project-Venture-Challenge-Workspace-Kelompok-42f4e4432b8d811ea585fe21237837ef), [WBS – Work Breakdown Structure](https://app.notion.com/p/42f4e4432b8d813eacb2f352c5e0082d), dan [Task Management – Project Work Board](https://app.notion.com/p/42f4e4432b8d814bbbaffda20f47b159)
