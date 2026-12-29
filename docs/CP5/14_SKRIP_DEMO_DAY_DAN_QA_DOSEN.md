@@ -1,130 +1,101 @@
-# 14 — Skrip Presentasi, Skenario Live Demo & Antisipasi Q&A Demo Day — KampusKarya
+# 14 — Skrip Presentasi 20 Menit, Skenario Live Demo & Antisipasi Q&A Dosen — KampusKarya (CP 5)
 
-> **Acara:** Presentasi Akhir / Demo Day Mata Kuliah Manajemen Proyek Sistem Informasi (MPSI)  
-> **Proyek:** KampusKarya — *Digital Service Marketplace* Mahasiswa & UMKM  
-> **Aplikasi Live:** `https://kampuskarya.vercel.app/`  
-> **Pitch Deck Final (11 Slide):** `https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit`  
-> **Google Form UAT & Validasi A2:** `https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform`  
-> **Target Waktu Presentasi:** **± 11–12 menit** (**8,5 menit** Pitch Deck 11 Slide + **3 menit** Live Demo), dilanjutkan sesi Tanya Jawab dosen/penguji.
+| Atribut | Keterangan |
+| --- | --- |
+| **Acara** | Final — Pitching & Project Defense Mata Kuliah MPSI (CP 5) |
+| **Kelompok** | Kelompok MPSI Grup A — Jurusan Sistem Informasi, FST UIN Alauddin Makassar |
+| **Dosen Pengampu / Project Owner** | Reza Maulana, S.Kom., M.T. |
+| **Aplikasi Web MVP Live** | https://kampuskarya.vercel.app/ |
+| **Pitch Deck Final (12 Slide)** | https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit |
+| **Google Form UAT & Validasi A2** | https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform |
+| **Format Waktu Resmi (20 Menit)** | **7 Menit Pitching (Slide 01–07)** + **5 Menit Live Demo** + **5 Menit Project Defense (Slide 08–12)** + **3 Menit Tanya Jawab** |
 
 ---
 
-## 1. Pembagian Peran & Alokasi Waktu 5 Anggota Tim
+## 1. Pembagian Peran & Alokasi Waktu 5 Anggota Tim (Tepat 20 Menit)
 
-Sesuai Surat Tugas `001/ST-MPSI/FST-UINAM/XII/2026`, seluruh 5 anggota tim mendapatkan porsi bicara dan tanggung jawab panggung yang seimbang:
+Sesuai Surat Tugas `001/ST-MPSI/FST-UINAM/XII/2026` (`Total 634 Jam-Orang`), seluruh 5 anggota mendapatkan porsi bicara dan tanggung jawab evaluasi individu yang seimbang:
 
-| Anggota Tim | NIM | Peran Proyek | Tanggung Jawab Demo Day | Estimasi Durasi |
+| Anggota Tim | NIM | Peran Proyek | Bagian Presentasi & Demo Day | Durasi Bicara |
 | --- | :---: | --- | --- | :---: |
-| **Abd. Rahmad** | `60900125005` | Project Manager (PM) | Pembukaan (**Slide 1**), Kelayakan Bisnis (**Slide 9**), Manajemen Proyek & CRF (**Slide 10**), Roadmap & Penutup (**Slide 11**) | ~2 menit 45 detik |
-| **Rahmat Ubaidillah** | `60900125020` | System Analyst (SA) | Masalah & Validasi 10 Wawancara (**Slide 2**), Model Bisnis & TAM–SAM–SOM (**Slide 8**) | ~1 menit 45 detik |
-| **Sabda Makkatutu** | `60900125019` | UI/UX & User Researcher | Target Pengguna / Persona (**Slide 3**), Solusi 3 Pilar MVP (**Slide 4**) | ~1 menit 45 detik |
-| **Rahmat Nur** | `60900123007` | Developer | Showcase Produk Live (**Slide 5**), Arsitektur & Keamanan (**Slide 6**), serta **Operator Live Demo** `kampuskarya.vercel.app` | ~2 menit 15 detik + 3 menit Demo |
-| **Muh. Nur Fadillah** | `60900125017` | QA & Dokumentator | Hasil Pengujian Berlapis & Perbaikan `97eddbe` (**Slide 7**), **Penjaga Waktu (*Timekeeper*)**, & kendali pindah slide | ~1 menit |
+| **Abd. Rahmad** | `60900125005` | Project Manager (PM) | Pembukaan (**Slide 01**), Kelayakan Bisnis (**Slide 06**), 10 Knowledge Areas (**Slide 10 & 11**), Kontribusi Individu & Penutup (**Slide 12**) | `4 mnt 15 dtk` |
+| **Rahmat Ubaidillah** | `60900125020` | System Analyst (SA) | Masalah & Persona Dua Sisi (**Slide 02**), Kanvas 9 Blok Business Model Canvas (**Slide 05**) | `2 mnt 15 dtk` |
+| **Sabda Makkatutu** | `60900125019` | UI/UX & User Researcher | Lima Jaminan Solusi (**Slide 03**), Hasil Validasi Pengguna CP 2 hingga UAT CP 5 (**Slide 04**) | `2 mnt 05 dtk` |
+| **Rahmat Nur** | `60900123007` | Developer | Pengantar MVP (**Slide 07**), **Operator Live Demo 5 Menit**, Arsitektur & Pengujian Teknis (**Slide 08**) | `1 mnt 30 dtk + 5 mnt Demo` |
+| **Muh. Nur Fadillah** | `60900125017` | QA & Dokumentator | Pengujian 94 Skenario (**Slide 08**), Dokumentasi Umpan Balik & 2 Iterasi Perbaikan (**Slide 09**), & *Timekeeper* | `1 mnt 35 dtk` |
 
 ---
 
-## 2. Naskah Bicara Lengkap per Slide (Slide 1 – Slide 11)
+## 2. Tabel Urutan Waktu & Naskah Bicara 12 Slide
 
-*Tips penyampaian: bicara tenang dan jelas, jangan membaca teks layar kata demi kata — fokus pada angka bukti dan alur cerita. Gunakan kalimat transisi estafet agar perpindahan antar-pembicara mulus.*
+Seluruh naskah di bawah ini juga sudah tertanam langsung di **Speaker Notes Google Slides** (buka **Slideshow → Presenter view**).
 
-### Slide 1 — Cover: KampusKarya *(Abd. Rahmad — 30 detik)*
-> "Assalamu’alaikum warahmatullahi wabarakatuh. Yang terhormat Bapak Reza Maulana, S.Kom., M.T. selaku dosen pengampu dan Pemilik Proyek, serta rekan-rekan sekalian. Kami dari **Kelompok MPSI Grup A** Jurusan Sistem Informasi FST UIN Alauddin Makassar mempersembahkan **KampusKarya** — platform *digital service marketplace* yang menghubungkan mahasiswa berketerampilan digital dengan pelaku UMKM. Aplikasi MVP kami sudah aktif dan dapat diakses langsung di `kampuskarya.vercel.app`. Untuk memahami mengapa kami membangun platform ini, silakan rekan saya Rahmat Ubaidillah memaparkan temuan masalah lapangan."
+### Sesi 1 — Pitching Bisnis & Produk (`00:00 – 07:00` · 7 Menit)
 
-### Slide 2 — Masalah Nyata & Validasi Lapangan *(Rahmat Ubaidillah — 60 detik)*
-> "Terima kasih. Pada Checkpoint 1 dan 2, kami tidak berasumsi di atas kertas — kami melakukan **10 wawancara tatap muka langsung** di sekitar Kampus Samata terhadap 5 pelaku UMKM dan 5 mahasiswa. Hasilnya, **8 dari 10 responden** merasakan masalah nyata ini.  
-> Di sisi UMKM, mereka butuh 3 sampai 5 materi promosi digital setiap bulan seperti daftar menu dan poster promo, namun harus menunggu **7 hingga 14 hari** karena sulit menemukan jasa yang terjangkau dan terpercaya. Di sisi lain, mahasiswa sebenarnya punya keterampilan desain dan waktu luang 5–8 jam per minggu, tetapi hanya mendapat **0 sampai 1 proyek per semester** karena kalah bersaing rating di platform besar dan takut revisi tanpa batas.  
-> Dari enam asumsi awal, lima asumsi terbukti kuat, sedangkan Asumsi A2 tentang harga wajar UMKM — di mana 3 dari 5 UMKM meminta harga ramah kantin — kami jawab langsung lewat iterasi paket mikro **Rp35.000 hingga Rp150.000**. Berikutnya, Sabda akan menjelaskan profil pengguna dan solusi kami."
+1. **Slide 01 — Sampul & Alur 20 Menit (`00:00 – 00:25` · 25 dtk · Abd. Rahmad):**
+   *"Assalamualaikum, selamat pagi/siang Pak Reza dan teman-teman. Kami Kelompok MPSI Grup A mempresentasikan **KampusKarya**—platform web tempat UMKM memesan jasa digital dari mahasiswa terverifikasi dengan harga terjangkau dan aman. Sesi 20 menit ini kami bagi tepat: 7 menit Pitching, 5 menit Demo langsung di `kampuskarya.vercel.app`, 5 menit Project Defense 10 Knowledge Areas & pengujian CP 5, serta 3 menit Tanya Jawab."*
 
-### Slide 3 — Target Pengguna / Persona *(Sabda Makkatutu — 45 detik)*
-> "Dari hasil wawancara tersebut, kami merumuskan dua persona utama. Pertama, **Pak Hendra**, 38 tahun, pemilik warung makan di sekitar kantin kampus yang butuh desain menu dan poster promosi cepat dengan harga jelas serta alur pesan sederhana lewat ponsel. Kedua, **Fajar Pratama**, 20 tahun, mahasiswa Sistem Informasi semester 3 sampai 5 yang mahir desain dan ingin membangun portofolio nyata serta penghasilan tambahan, asalkan brief kerjanya jelas dan batas revisinya terukur."
+2. **Slide 02 — Masalah & Dua Sisi Pengguna (`00:25 – 01:25` · 60 dtk · Rahmat Ubaidillah):**
+   *"Dari wawancara tatap muka dengan 5 UMKM warung makan dan 5 mahasiswa di sekitar UINAM, kami menemukan masalah di kedua sisi: 4 dari 5 UMKM menunggu sampai dua minggu mencari desainer, sedangkan 4 dari 5 mahasiswa punya keahlian namun sepi pesanan berbayar. Hambatan utamanya ada pada kepercayaan (8 dari 10): Pak Hendra takut hasil mengecewakan, sementara Fajar sering kena revisi tanpa batas jelas."*
 
-### Slide 4 — Solusi & Nilai Utama KampusKarya *(Sabda Makkatutu — 60 detik)*
-> "Untuk mempertemukan kedua kebutuhan tersebut, **KampusKarya** dibangun di atas tiga pilar utama:  
-> Pertama, **katalog mahasiswa terverifikasi KTM** dengan paket harga tetap yang transparan mulai Rp35.000 hingga Rp150.000.  
-> Kedua, **Formulir Brief Kerja Standar 12 poin** dan **batas revisi terukur** antara 0 sampai 5 kali yang dikunci langsung oleh sistem sehingga mencegah *scope creep*.  
-> Ketiga, **pembayaran DP bertahap yang diverifikasi manual oleh Admin** sebelum pengerjaan dimulai, dilengkapi riwayat status transparan, ulasan asli dari pesanan selesai, dan mesin komisi berbasis keberhasilan.  
-> Bagaimana bentuk nyata produknya? Silakan Rahmat Nur menampilkan aplikasi live dan arsitekturnya."
+3. **Slide 03 — Lima Jaminan Solusi KampusKarya (`01:25 – 02:25` · 60 dtk · Sabda Makkatutu):**
+   *"KampusKarya menjembatani keduanya lewat lima jaminan: paket harga pasti Rp35 ribu–Rp150 ribu bebas biaya admin UMKM, pemeriksaan Kartu Mahasiswa oleh Admin, formulir pesanan 12 poin dengan batas revisi 0–5 kali, uang muka 50% yang diverifikasi Admin lengkap panduan 4 langkah, serta riwayat file rapi dan ulasan pembeli asli."*
 
-### Slide 5 — Showcase Produk Live *(Rahmat Nur — 60–90 detik)*
-> "Terima kasih, Sabda. Pada layar ini Bapak dan rekan-rekan melihat tangkapan layar asli dari versi produksi `https://kampuskarya.vercel.app/`. Aplikasi ini bukan sekadar prototipe statis, melainkan web responsif penuh dengan **47 rute halaman** dan **19 Server API** yang melayani tiga peran sekaligus: **UMKM**, **Mahasiswa**, dan **Admin**. Mulai dari eksplorasi katalog berbasis 8 kategori dan 38 provinsi, halaman detail paket harga tetap dengan brief 12 poin, hingga dashboard pelacakan pesanan dan ulasan. Sesaat lagi kita juga akan melakukan demo langsung."
+4. **Slide 04 — Hasil Validasi Pengguna CP 2 & UAT CP 5 (`02:25 – 03:30` · 65 dtk · Sabda Makkatutu):**
+   *"Validasi pengguna kami jalankan dua tahap. Pada riset awal CP 2, 5 dari 6 dugaan masalah terbukti dan melahirkan paket mikro Rp35rb–Rp150rb. Pada Checkpoint 5, produk nyata diuji langsung oleh 7 pengguna eksternal—3 UMKM dan 4 mahasiswa—dengan skor kepuasan **4,66 dari 5,0**, serta **100% pelaku UMKM** menilai harga paket wajar dan siap membayar DP 50%."*
 
-### Slide 6 — Arsitektur Teknologi & Keamanan *(Rahmat Nur — 45 detik)*
-> "Di balik layar, KampusKarya dibangun menggunakan **Next.js 16**, **React 19**, dan **TypeScript** yang di-deploy di Vercel, didukung **Firebase Authentication** (Email + Google Sign-In) dan **Firestore** berisi 20 koleksi yang dilindungi **827 baris Security Rules**.  
-> Aspek privasi dan keamanan kami prioritaskan sesuai draf **UU PDP No. 27 Tahun 2022**: kami tidak menyimpan atau menampilkan NIM di profil publik. Foto KTM mahasiswa dan bukti transfer DP disimpan di **Vercel Blob Privat** yang hanya bisa diakses melalui proxy Server API `/api/files/[id]` dengan prinsip *fail-closed* — permintaan tanpa login otomatis ditolak dengan status `HTTP 401`. Untuk pembuktian kualitas pengujiannya, silakan Fadillah melanjutkan."
+5. **Slide 05 — Business Model Canvas 9 Blok (`03:30 – 04:45` · 75 dtk · Rahmat Ubaidillah):**
+   *"Kesembilan blok Business Model Canvas kami berpusat pada Nilai Utama di tengah: harga pasti bebas biaya admin untuk UMKM dan proyek aman untuk mahasiswa. Kami menjangkau segmen sekitar kampus lewat web, WhatsApp UMKM, dan jaringan himpunan mahasiswa, di atas struktur biaya hemat modal Rp650 ribu dengan pendapatan bagi hasil 10% hanya saat pesanan selesai."*
 
-### Slide 7 — Hasil Pengujian Sistem & Iterasi Perbaikan *(Muh. Nur Fadillah — 60 detik)*
-> "Sebagai QA, saya memastikan aplikasi diuji secara berlapis sebelum diserahkan. Pertama, pemeriksaan statis `typecheck` dan build produksi 66 rute lulus tanpa error. Kedua, **34 dari 34 unit test** logika bisnis lulus 100%. Ketiga, **3 suite pengujian keamanan di Firebase Emulator** — yaitu 17 uji upload keamanan, 12 uji pengerasan Firestore Rules, dan uji mesin komisi — seluruhnya lulus.  
-> Keempat, kami menguji siklus transaksi nyata secara *end-to-end* langsung di `kampuskarya.vercel.app` dari publikasi jasa, pengisian brief 12 poin, unggah bukti DP privat, persetujuan Admin, pengiriman hasil v1, revisi hingga batas paket terkunci, penyelesaian pesanan, sampai pemberian ulasan bintang 5.  
-> Dari uji produksi tersebut, kami menemukan label bernuansa simulasi yang berpotensi membingungkan UMKM, lalu langsung kami perbaiki pada **commit `97eddbe`** di 24 file menjadi label produksi *Pembayaran DP Bertahap (Verifikasi Manual Admin)* dan lulus pengujian ulang. Instrumen UAT 10 pengguna serta Google Form validasi harga A2 juga sudah dipublikasikan dan siap (*atau: sudah selesai diisi — sebutkan hasil aktual bila sudah terkumpul saat Demo Day*). Selanjutnya, Rahmat Ubaidillah akan memaparkan model bisnis dan ukuran pasarnya."
+6. **Slide 06 — Analisis Biaya, Pendapatan & Kelayakan Bisnis (`04:45 – 06:00` · 75 dtk · Abd. Rahmad):**
+   *"Berkat Cloud Free Tier Rp0 selama pengembangan, modal MVP terjaga Rp650 ribu dan titik impas komersial cukup 100 pesanan per bulan. Pada skenario moderat 150 pesanan per bulan, pendapatan tahun pertama mencapai Rp15,3 juta dengan keuntungan bersih Rp4,5 juta, ROI +50%, dan balik modal di bulan ke-11—sehingga layak dijalankan sambil menyiapkan QRIS otomatis."*
 
-### Slide 8 — Model Bisnis & Ukuran Pasar *(Rahmat Ubaidillah — 45 detik)*
-> "Model monetisasi KampusKarya adalah **Success-Based Commission**: **0% beban komisi bagi UMKM**, dan **10% dari nilai transaksi mahasiswa** yang hanya dipotong apabila pesanan benar-benar selesai — selama tahap pilot akademik di-set default `0%`.  
-> Secara pasar, potensi Indonesia sangat besar dengan **59 hingga 65 juta UMKM** dan **10,75 juta mahasiswa aktif** menurut data Kemenkop UKM dan PDDikti. Namun kami masuk secara realistis melalui SOM Tahun 1 di klaster **UIN Alauddin Makassar Samata** dan 2 sampai 3 kampus sekitar Makassar dengan target **150 transaksi per bulan**. Bagaimana hitungan biaya dan kelayakannya? Saya kembalikan ke Rahmad."
-
-### Slide 9 — Analisis Biaya, Pendapatan & Kelayakan Bisnis *(Abd. Rahmad — 60 detik)*
-> "Dari sisi keuangan, seluruh pengembangan MVP akademik ini berada tepat dalam baseline anggaran **Rp650.000** karena infrastruktur cloud memanfaatkan Free Tier senilai **Rp0**.  
-> Untuk fase operasional komersial pasca-kampus, kami menghitung biaya tetap realistis sebesar **Rp750.000 per bulan** — mencakup upgrade Vercel Pro, Firebase Blaze, domain `.id`, dan pemasaran lokal. Dengan rata-rata nilai pesanan **Rp85.000**, komisi 10%, dan margin kontribusi bersih **Rp7.500 per transaksi**, titik impas atau **BEP tercapai pada 100 transaksi per bulan** — bahkan di tahap pilot ringan cukup **30 transaksi per bulan**.  
-> Pada skenario moderat Tahun 1 (150 transaksi/bulan), proyeksi GMV mencapai **Rp153 juta**, pendapatan platform **Rp15,3 juta**, laba bersih **Rp4,5 juta**, dengan **ROI sebesar +50%**, sehingga proyek ini layak secara teknis maupun bisnis."
-
-### Slide 10 — Manajemen Proyek & Pengendalian Perubahan *(Abd. Rahmad — 45 detik)*
-> "Seluruh proyek ini kami kelola secara disiplin selama **45 hari kalender** (02 Desember 2026 sampai 15 Januari 2027) dengan total **634 jam-orang** lintas 5 fase WBS. Setiap penyesuaian selama pengerjaan tidak dilakukan sembarangan, melainkan dicatat resmi melalui pengendalian perubahan: **`CRF-001`** untuk iterasi paket mikro dan **`CRF-002`** untuk penguatan keamanan privasi UU PDP, kesiapan nasional 38 provinsi, penyimpanan privat Vercel Blob, serta mesin komisi — tanpa menambah biaya maupun jadwal. Seluruh 11 dokumen kontrol dan penutupan MPSI mulai dari `CTRL-01` hingga `CLOS-04` telah kami lengkapi sesuai template resmi mata kuliah."
-
-### Slide 11 — Roadmap, Tim & Pengantar Live Demo *(Abd. Rahmad — 30 detik)*
-> "Ke depan pada Q1 hingga Q3 2027, roadmap kami dimulai dari finalisasi UAT dan pilot penuh di klaster UINAM Samata, integrasi *payment gateway* otomatis seperti Midtrans QRIS pada Q2, hingga ekspansi ke kampus-kampus Makassar.  
-> Sebelum masuk ke sesi tanya jawab, izin kami tampilkan **live demo singkat selama 3 menit** langsung di `https://kampuskarya.vercel.app/` yang akan dipandu oleh Rahmat Nur. Silakan."
+7. **Slide 07 — Gambaran MVP & Pengantar Live Demo (`06:00 – 07:00` · 60 dtk · Rahmat Nur):**
+   *"Produk MVP 47 halaman untuk 3 peran pengguna sudah aktif penuh di `kampuskarya.vercel.app`. Sekarang kita masuk ke sesi Demonstrasi MVP selama 5 menit: mulai dari filter katalog sekali klik, rincian paket dan pesanan 12 poin, hingga verifikasi uang muka dan penunjuk progres 5 tahap."*
 
 ---
 
-## 3. Skenario Live Demo 3 Menit (`https://kampuskarya.vercel.app/`)
+### Sesi 2 — Skenario Live Demo 5 Menit (`07:00 – 12:00` di `https://kampuskarya.vercel.app/`)
 
-**Operator:** Rahmat Nur (Developer) | **Narator pendamping:** Abd. Rahmad / Sabda Makkatutu
-
-### Persiapan Wajib Sebelum Naik Panggung (H-1 / 15 Menit Sebelum Mulai)
-1. Buka 2–3 tab siap pakai di browser sebelum presentasi dimulai:
-   - **Tab 1:** `https://kampuskarya.vercel.app/` (Beranda)
-   - **Tab 2:** `https://kampuskarya.vercel.app/katalog` (Katalog Layanan)
-   - **Tab 3:** `https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform` (jika dosen ingin melihat instrumen UAT live)
-2. Pastikan minimal **1–2 layanan mahasiswa asli** (dari hasil UAT atau akun mahasiswa tim yang sudah diverifikasi Admin) sudah aktif di `/katalog` agar katalog terlihat hidup saat demo.
-3. Siapkan 1 akun **UMKM** atau **Mahasiswa** yang siap login (atau sudah login di jendela Incognito terpisah) jika dosen meminta melihat dashboard transaksi atau panel Admin.
-4. Matikan notifikasi pop-up Windows/WhatsApp Web agar layar presentasi bersih.
-
-### Alur Klik Demo 3 Menit (6 Langkah Cepat)
-
-| Menit | Halaman / Aksi | Poin yang Ditunjukkan ke Dosen |
+| Rentang Waktu | Halaman / Aksi | Poin yang Ditunjukkan ke Dosen |
 | :---: | --- | --- |
-| `0:00 – 0:30` | **Beranda (`/`)** | Tunjukkan hero value proposition, cara kerja 4 langkah, dan tampilan responsif (jika sempat, tunjukkan tampilan mobile via DevTools). |
-| `0:30 – 1:00` | **Katalog (`/katalog`)** | Coba filter **Kategori** (8 kategori), **Provinsi** (38 provinsi), dan **Rentang Harga** (`≤ Rp50.000`, `Rp50rb–Rp100rb`), serta centang *"Hanya tampilkan mahasiswa terverifikasi"*. |
-| `1:00 – 1:30` | **Detail Layanan & Profil Mahasiswa** | Klik 1 layanan → tunjukkan paket **harga tetap**, **durasi pengerjaan**, **batas revisi**, **lencana Terverifikasi**, serta klik profil mahasiswa untuk melihat portofolio tanpa ekspos NIM publik. |
-| `1:30 – 2:15` | **Form Brief 12 Poin & Alur DP** | Klik tombol pesan (dengan akun UMKM) → tunjukkan **Formulir Brief Kerja Standar 12 poin** dan informasi **Pembayaran DP Bertahap (Verifikasi Manual Admin)** yang rapi tanpa teks simulasi mengganggu. |
-| `2:15 – 2:45` | **Dashboard Mahasiswa / Admin** | Tunjukkan halaman manajemen paket (termasuk pratinjau otomatis komisi & pendapatan bersih) atau panel verifikasi KTM/DP di Dashboard Admin (`/admin`). |
-| `2:45 – 3:00` | **Bukti Keamanan Privat (Opsional Bonus)** | Jelaskan bahwa tautan berkas KTM & bukti DP dilindungi server proxy `/api/files/[id]` (mengembalikan `HTTP 401` bila dibuka tanpa login). Tutup demo dan buka sesi tanya jawab. |
-
-### Plan B Anti-Panik (Jika Wi-Fi Kampus Terputus / Lambat)
-- Jangan panik atau menunggu loading lebih dari 10 detik.
-- Langsung tethering hotspot ponsel cadangan, **atau** buka Slide 5 Pitch Deck dan folder lokal `docs/CP5/evidence/` yang sudah menyimpan 4 tangkapan layar asli produksi (`01_live_home_after_retest.png`, `02_live_service_detail_after_fix.png`, `03_live_order_and_dp_clean_ui.png`, `04_live_review_and_rating_5star.png`).
+| `07:00 – 08:15` | **Beranda (`/`) & Katalog (`/katalog`)** | Tunjukkan hero baru pasca-UAT, lalu klik **pil filter kategori sekali klik** (*Desain Grafis* / *Katalog Digital*) dan lencana **Terverifikasi** pada 5 layanan mikro aktif (`Rp35rb–Rp150rb`). |
+| `08:15 – 09:30` | **Detail Layanan (`/layanan/[id]`)** | Klik 1 layanan → tunjukkan 3 paket harga tetap, kuota revisi, hitungan DP 50%, serta kartu **Alur Transaksi Aman (4 Langkah)** yang bersih dari teks simulasi. |
+| `09:30 – 11:00` | **Dashboard UMKM & Pesanan** | Tunjukkan **Formulir Brief 12 Poin** serta halaman detail pesanan UMKM dengan **Penunjuk Progres 5 Tahap (*Order Progress Stepper*)** & panduan *"Langkah Anda Selanjutnya"*. |
+| `11:00 – 12:00` | **Dashboard Mahasiswa / Admin** | Tunjukkan sekilas panel verifikasi KTM/DP atau mesin pengatur komisi di Admin (`/dashboard/admin`) + bukti proteksi dokumen privat (`HTTP 401` tanpa login). Kembali ke **Slide 08**. |
 
 ---
 
-## 4. 10 Pertanyaan Antisipasi Dosen / Penguji & Kunci Jawaban
+### Sesi 3 — Project Defense: Pengujian CP 5, 10 Knowledge Areas & Kontribusi Individu (`12:00 – 17:00` · 5 Menit)
 
-| No | Pertanyaan Kemungkinan dari Dosen | Penjawab Utama | Kunci Jawaban Berbasis Data |
+8. **Slide 08 — Pengembangan & Uji Fitur Utama (`12:00 – 13:00` · 60 dtk · Rahmat Nur & Fadillah):**
+   *"Masuk ke Project Defense: seluruh fitur utama telah melewati 94 skenario pengujian—34 uji logika harga dan revisi, 29+ uji keamanan basis data dan perlindungan dokumen rahasia sesuai UU PDP, serta 31 uji alur lengkap 3 peran—dan semuanya lulus 100% tanpa bug kritis."*
+
+9. **Slide 09 — Dokumentasi Umpan Balik & Bukti Perbaikan Produk (`13:00 – 14:05` · 65 dtk · Muh. Nur Fadillah):**
+   *"Setiap temuan pengujian dan kritik pengguna langsung kami dokumentasikan dan perbaiki. Temuan internal soal label simulasi kami bersihkan di 24 file (`commit 97eddbe`), sedangkan kritik jujur dua pelaku UMKM soal tampilan katalog dan kejelasan transaksi langsung kami jawab lewat pembaruan katalog sekali klik, Panduan 4 Langkah, dan Penunjuk Progres 5 Tahap (`commit f9dd743`) yang lulus uji ulang di laptop dan HP."*
+
+10. **Slide 10 — 10 Knowledge Areas Bagian 1/2 (`14:05 – 15:10` · 65 dtk · Abd. Rahmad):**
+    *"Pada lima Knowledge Areas pertama: Integrasi dijaga dari Charter hingga 4 dokumen penutupan; Ruang Lingkup dikunci lewat WBS 5 fase (39 paket kerja); Jadwal 45 hari menghasilkan MVP lebih cepat pada 26 Desember; Biaya tepat Rp650 ribu (0% pembengkakan); dan Mutu dibuktikan dengan 94 pengujian lulus 100%."*
+
+11. **Slide 11 — 10 Knowledge Areas Bagian 2/2 (`15:10 – 16:10` · 60 dtk · Abd. Rahmad):**
+    *"Pada lima Knowledge Areas berikutnya: Sumber Daya terukur 634 jam kerja sesuai matriks RACI; Komunikasi terekam di 3 notula MOM serta Notion dan GitHub; Risiko daya bayar UMKM teratasi dengan paket mikro yang disetujui 100% UMKM uji; Pengadaan efisien memakai cloud gratis; dan Stakeholder dilibatkan aktif dari awal hingga UAT."*
+
+12. **Slide 12 — Kontribusi Individu & 6 Luaran CP 5 (`16:10 – 17:00` · 50 dtk · Abd. Rahmad):**
+    *"Kelima anggota memiliki kontribusi jam kerja dan luaran individu yang terukur dari total 634 jam, serta seluruh 6 luaran wajib CP 5 dan 19 template resmi MPSI telah lengkap di Google Drive. Terima kasih Pak Reza dan rekan-rekan, kami persilakan sesi Tanya Jawab dan Evaluasi selama 3 menit."*
+
+---
+
+## 3. 10 Pertanyaan Antisipasi Dosen & Kunci Jawaban Berbasis Bukti
+
+| No | Pertanyaan Kemungkinan dari Dosen | Penjawab Utama | Kunci Jawaban Singkat & Akurat |
 | :---: | --- | :---: | --- |
-| **1** | *Di CP 2 Asumsi A2 tentang kemauan bayar UMKM hanya 3 dari 5 yang langsung setuju. Bagaimana kalian memastikan UMKM benar-benar mau bayar?* | Rahmat Ubaidillah / Sabda | Kami mencatatnya sebagai Risiko `R-01` dan menindaklanjutinya lewat **`CRF-001`**: harga dikunci pada paket mikro ramah kantin (**Rp35.000–Rp150.000**) dengan **0% beban komisi bagi UMKM**, plus validasi ulang A2 dimasukkan langsung ke kuesioner UAT lapangan (pertanyaan nomor 12–14 pada Google Form UAT). |
-| **2** | *Apa bedanya KampusKarya dengan Fiverr, Fastwork, Sribu, atau sekadar pesan lewat grup WhatsApp?* | Sabda Makkatutu | Dibanding platform global (Fiverr/Sribu), KampusKarya fokus pada **paket mikro terjangkau** dan **mahasiswa terverifikasi KTM** sehingga pemula tidak tenggelam oleh freelancer senior. Dibanding WhatsApp, KampusKarya memberi **brief standar 12 poin**, **batas revisi terkunci sistem**, **riwayat status**, dan **verifikasi DP oleh Admin**. |
-| **3** | *Mengapa pembayaran DP masih verifikasi manual Admin, bukan langsung QRIS/Midtrans?* | Abd. Rahmad / Rahmat Nur | Sesuai strategi *Lean MVP* dan RAB akademik **Rp650.000**, verifikasi manual Admin menjaga biaya awal cloud & legalitas di **Rp0** tanpa memperlambat validasi pasar. Arsitektur pembayaran sudah terpisah rapi sehingga integrasi Midtrans QRIS (`0,7%`) dan VA (`Rp4.000`) siap masuk di **Q2 2027**, dan biaya transaksinya sudah dihitung dalam *Variable Cost* Analisis Kelayakan Bisnis. |
-| **4** | *Bagaimana keamanan data mahasiswa (KTM) dan bukti bayar dari kebocoran?* | Rahmat Nur | Kami menerapkan kepatuhan draf **UU PDP No. 27/2022**: NIM tidak disimpan/ditampilkan di profil publik (`CRF-002`), identitas mahasiswa dikunci saat `pending/verified`, semua dokumen sensitif (KTM & bukti DP) disimpan di **Vercel Blob Privat** melalui proxy `/api/files/[id]` yang *fail-closed* (`HTTP 401` tanpa autentikasi), dan diamankan **827 baris Firestore Rules** yang lulus `17/17` uji upload & `12/12` uji hardening di Firebase Emulator. |
-| **5** | *Apakah biaya operasional benar-benar Rp0? Bagaimana jika nanti penggunanya ramai?* | Abd. Rahmad | Rp0 berlaku pada fase MVP akademik & pilot awal (Vercel Hobby + Firebase Spark + Vercel Blob + GitHub). Pada **Dokumen 5 (Analisis Kelayakan Bisnis)**, kami sudah memproyeksikan biaya komersial penuh: Vercel Pro (~Rp320rb/bln), Firebase Blaze, domain `.id`, dan pemasaran total **Fixed Cost Rp750rb/bln** — dengan **BEP 100 trx/bln** dan **ROI +50%** pada skenario moderat Tahun 1. |
-| **6** | *Bagaimana mencegah UMKM dan mahasiswa bertransaksi di luar platform (bypass) setelah kenal?* | Rahmat Ubaidillah | Pertama, **UMKM bebas biaya komisi (0%)**, sehingga tidak ada insentif harga bagi UMKM untuk keluar platform. Kedua, mahasiswa mendapat nilai tambah di dalam platform berupa **portofolio terverifikasi**, **perlindungan brief 12 poin + batas revisi** (agar tidak dikerjai revisi tanpa batas), dan **perlindungan DP awal** sebelum mulai bekerja. |
-| **7** | *Mengapa aplikasi mendukung 38 provinsi padahal di dokumen PLAN-06 fokus di UIN Alauddin Makassar?* | Abd. Rahmad | Perubahan tersebut kami kendalikan secara formal lewat **`CRF-002`** (`CTRL-04` & `CTRL-05`). Arsitektur katalog dibuat siap nasional (38 provinsi & lintas kampus) agar tidak perlu bongkar ulang saat ekspansi, sementara lokasi **pilot dan UAT perdana tetap difokuskan di klaster UIN Alauddin Makassar Samata**, tanpa menambah biaya maupun durasi jadwal. |
-| **8** | *Pengujian apa saja yang sudah dilakukan, dan apakah ada bug yang ditemukan lalu diperbaiki?* | Muh. Nur Fadillah | Kami menjalankan 4 lapis pengujian: `typecheck` + build 66 rute, **34/34 unit test**, **3 suite Firebase Emulator** (`17/17` upload, `12/12` rules, komisi), serta **3 pass Live E2E** siklus transaksi penuh di Vercel. Temuan UX nyata yang kami perbaiki adalah label *"simulasi pengujian"* pada alur pembayaran DP yang kami ganti di **24 file (commit `97eddbe`)** menjadi *"Pembayaran DP Bertahap (Verifikasi Manual Admin)"* dan telah lulus *retesting*. |
-| **9** | *Apakah sudah dilakukan uji langsung ke pengguna asli (UAT)?* | Muh. Nur Fadillah / Sabda | *(Sampaikan jujur sesuai kondisi hari-H)*: Instrumen UAT 10 responden (5 UMKM + 5 Mahasiswa) beserta Google Form validasi A2 sudah kami siapkan dan publikasikan tanpa data fiktif. *(Jika pada 15 Jan 2027 data 10 responden sudah masuk, sebutkan langsung persentase keberhasilan mandiri, rata-rata skor Q1–Q5, dan hasil validasi harga A2 yang aktual!)* |
-| **10** | *Apakah seluruh dokumen manajemen proyek MPSI (CP 1–5) sinkron dengan kode aplikasi?* | Abd. Rahmad | Ya, seluruh perubahan lingkup dari baseline `PLAN-06` sudah disinkronkan melalui `CRF-001` & `CRF-002`, lengkap dengan 11 dokumen kontrol & penutupan berbasis template resmi MPSI (`CTRL-01` s/d `CTRL-06`, `Pedoman Hasil Kerja`, dan `CLOS-01` s/d `CLOS-04`), Laporan Akhir Proyek, serta repositori GitHub dan Google Drive `CP 5` yang selaras. |
-
----
-
-## 5. Checklist Kesiapan Hari-H (15 Januari 2027)
-
-- [ ] Rekap jawaban Google Form UAT (5 UMKM + 5 Mahasiswa) & perbarui tabel hasil di Laporan Akhir + Slide 6 Pitch Deck.
-- [ ] Pastikan minimal 1–2 layanan mahasiswa asli aktif & terverifikasi di `https://kampuskarya.vercel.app/katalog`.
-- [ ] Cetak atau siapkan file final `CTRL-03`, `CTRL-06 MOM 3`, dan `CLOS-01` s/d `CLOS-04` untuk pengisian tanggal & tanda tangan pengesahan Pemilik Proyek (`Reza Maulana, S.Kom., M.T.`).
-- [ ] Tes proyektor/HDMI, buka Pitch Deck + 2 tab live `kampuskarya.vercel.app`, dan lakukan 1 kali gladi bersih berdurasi ≤ 11 menit bersama seluruh 5 anggota tim.
+| **1** | *Di CP 2 Asumsi A2 hanya 3 dari 5 UMKM yang pernah bayar jasa. Bagaimana hasil uji nyatanya di CP 5?* | Rahmat Ubaidillah / Sabda | Kami mencatatnya sebagai Risiko `R-01`, menurunkan harga ke paket mikro **Rp35rb–Rp150rb** (`CRF-001`, 0% biaya admin UMKM), lalu mengujinya di UAT CP 5: **3 dari 3 UMKM eksternal (100%)** menilai harga terjangkau/wajar (`0%` mahal) dan bersedia DP 50%. |
+| **2** | *Apa bedanya KampusKarya dengan Fiverr/Fastwork atau pesan via WhatsApp?* | Sabda Makkatutu | Dibanding Fiverr/Sribu: fokus **paket mikro ramah UMKM** & khusus **mahasiswa terverifikasi KTM**. Dibanding WhatsApp: ada **pesanan standar 12 poin**, **batas revisi terkunci (0–5x)**, **verifikasi DP Admin**, dan **progres 5 tahap**. |
+| **3** | *Mengapa pembayaran DP masih verifikasi manual Admin, belum QRIS otomatis?* | Abd. Rahmad / Rahmat Nur | Sesuai strategi *Lean MVP* agar biaya cloud & legalitas tetap **Rp0** di dalam RAB akademik **Rp650.000**. Arsitektur sudah siap diintegrasikan ke **Midtrans QRIS (0,7%)** pada Q2 2027 dan biayanya sudah masuk hitungan *Variable Cost* di Dokumen #5. |
+| **4** | *Bagaimana perlindungan data pribadi mahasiswa (KTM) sesuai UU PDP?* | Rahmat Nur | NIM tidak ditampilkan di profil publik (`CRF-002`), nama & kampus dikunci saat verified, foto KTM & bukti DP disimpan di **Vercel Private Blob** lewat `/api/files/[id]` yang menolak akses tanpa login (`HTTP 401`), dijaga **827 baris Firestore Rules**. |
+| **5** | *Apa kritik nyata pengguna saat UAT dan apa bukti kalian benar-benar memperbaikinya?* | Muh. Nur Fadillah | Dua UMKM responden UAT mengkritik tampilan katalog awal dan kejelasan tahapan transaksi (`UAT-FB-01` & `UAT-FB-02`). Kami langsung merilis **`commit f9dd743`** di Vercel: redesign Hero & kartu layanan, **9 pil filter kategori 1-ketuk**, **Panduan Transaksi 4 Langkah**, dan **Progress Stepper 5 Tahap**. |
+| **6** | *Berapa titik impas (BEP) bisnisnya jika dijalankan komersial setelah kuliah?* | Abd. Rahmad | Biaya tetap komersial Rp750.000/bulan; dengan rata-rata pesanan Rp85.000, komisi 10%, dan biaya variabel QRIS ~Rp1.000, margin bersih Rp7.500/pesanan → **BEP = 100 pesanan/bulan** (fase pilot ringan cukup **30 pesanan/bulan**). |
+| **7** | *Bagaimana mencegah mahasiswa dan UMKM transaksi di luar aplikasi (bypass)?* | Rahmat Ubaidillah | UMKM bebas biaya tambahan (**0%**), sehingga tidak lebih murah keluar aplikasi; mahasiswa tetap di dalam aplikasi demi **perlindungan batas revisi**, **jaminan DP 50%**, dan **rekam jejak portofolio terverifikasi**. |
+| **8** | *Mengapa web mendukung 38 provinsi padahal rencana awal di sekitar UINAM?* | Abd. Rahmad | Dikendalikan resmi lewat **`CRF-002`** (`CTRL-04` & `CTRL-05`) agar database siap skala nasional tanpa bongkar ulang, sedangkan **target pilot & UAT tetap fokus di klaster UINAM Samata** tanpa menambah biaya/jadwal. |
+| **9** | *Berapa responden UAT yang sudah masuk dan bagaimana objektivitas datanya?* | Muh. Nur Fadillah | Sudah masuk **8 jawaban asli Google Form**: kami memisahkan **7 responden eksternal independen** (`3 UMKM + 4 Mahasiswa`, skor **4,66/5,0**) dari 1 entri uji internal tim agar laporan 100% jujur, dan sedang menggenapkan +2 UMKM & +1 Mahasiswa menuju 10/10. |
+| **10** | *Apa kontribusi spesifik masing-masing anggota dari total 634 jam-orang?* | Seluruh 5 Anggota | Tercatat di **Slide 12** & `PLAN-02`: Rahmad (PM, 134 jam — PMP 10 KA, Kelayakan, 19 template), Ubaidillah (SA, 126 jam — Masalah, BMC 9 Blok, 20 koleksi data), Sabda (UI/UX, 122 jam — Riset 10 wawancara, UI Katalog & Panduan), Rahmat Nur (Dev, 132 jam — 47 halaman, 19 API, 827 Rules, 2 iterasi fix), Fadillah (QA, 120 jam — 94 uji sistem, Form UAT, Laporan CP 5). |

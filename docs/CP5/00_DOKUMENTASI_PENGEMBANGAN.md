@@ -8,7 +8,7 @@
 | **Pemilik Proyek (Dosen Pengampu)** | Reza Maulana, S.Kom., M.T. |
 | **URL Aplikasi Live** | `https://kampuskarya.vercel.app/` |
 | **Repositori Kode** | `https://github.com/Rahmad853/kampuskarya` (cabang `main`) |
-| **Tanggal Pembaruan** | 27 Desember 2026 |
+| **Tanggal Pembaruan** | 30 Desember 2026 |
 
 ---
 
@@ -37,7 +37,7 @@ Sesuai mekanisme pengendalian perubahan (`CTRL-04` / `CTRL-05`), perkembangan si
 | **Autentikasi** | Firebase Authentication dasar | Email/Password (wajib verifikasi email untuk non-admin) + **Google Sign-In** dengan alur lengkapi profil | Mempermudah onboarding pengguna UMKM & mahasiswa secara aman (`CRF-002`) |
 | **Penyimpanan Berkas** | Firebase Storage | **Vercel Blob terpisah** (`kampuskarya-uploads` publik & `kampuskarya-private` privat via `/api/upload` dan `/api/files/[id]`) + `storage.rules` cadangan | Pemisahan *fail-closed* berkas sensitif (KTM, bukti DP, hasil kerja) di paket gratis (`CRF-002`) |
 | **Monetisasi** | Belum ada mesin komisi | **Mesin Komisi Transaksi (*Success-Based Fee*)** fleksibel (global/kategori/layanan, default 0% nonaktif), hanya dipotong saat pesanan selesai | Memastikan kesiapan model bisnis tanpa membebani biaya admin/pajak ke UMKM (`CRF-002`) |
-| **Label Pembayaran DP** | Pembayaran bertahap terverifikasi admin | Diperbaiki pada `97eddbe` dari label peringatan "SIMULASI" yang mengganggu menjadi **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"** (tetap transparan belum memakai payment gateway otomatis) | Perbaikan hasil audit UX & penyelarasan dengan `PLAN-06` (`FIX-01`) |
+| **Label Pembayaran DP & Alur Transaksi** | Pembayaran bertahap terverifikasi admin | Diperbaiki pada `97eddbe` menjadi **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"**, lalu ditingkatkan pada `f9dd743` pasca-UAT dengan **9 pil filter cepat 1-ketuk** di `/katalog`, komponen **Alur Transaksi Aman (4 Langkah)**, serta **Progress Stepper 5 Tahap** di detail pesanan | Perbaikan hasil audit UX (`FIX-01`) & respons langsung kritik responden UMKM UAT (`UAT-FB-01` & `UAT-FB-02`) |
 
 ---
 
@@ -109,4 +109,5 @@ Seluruh mutasi kritis pesanan, komisi, verifikasi, dan unggah/unduh berkas dijal
 | 26 Des 2026 | `f73f3d3` – `88eee9e` | Hardening keamanan upload/private blob, kompatibilitas Vercel serverless, XSS/rate-limit/headers, aksesibilitas WCAG AA, SEO (`robots.txt`/`sitemap.xml`) |
 | 26 Des 2026 | `f047807` – `d7924f4` | Mesin komisi transaksi berbasis keberhasilan (API, rules, migrasi, UI Admin & Mahasiswa, unit + emulator tests) |
 | 26 Des 2026 | `c2af4b0` – `9ac6c2e` | Google Sign-In + verifikasi email wajib, hardening Firestore Rules & server workflow APIs, halaman legal UU PDP, skrip backup & cleanup |
-| 27 Des 2026 | `97eddbe` | Perbaikan UX hasil audit CP 5: penyelarasan label pembayaran DP bertahap (verifikasi manual Admin) & isolasi tombol contoh bukti khusus Mode DEMO |
+| 27 Des 2026 | `97eddbe` | Perbaikan UX hasil audit CP 5 (Iterasi #1): penyelarasan label pembayaran DP bertahap (verifikasi manual Admin) di 24 file & isolasi tombol contoh bukti khusus Mode DEMO |
+| 29 Des 2026 | `f9dd743` | Perbaikan Pasca-UAT Gelombang 1 (Iterasi #2): redesign Hero Beranda & `ServiceCard`, penambahan banner navy + 9 pil filter kategori 1-ketuk di `/katalog`, serta pembuatan komponen `TransactionGuide.tsx` (Panduan Transaksi 4 Langkah & Order Progress Stepper 5 Tahap) |
