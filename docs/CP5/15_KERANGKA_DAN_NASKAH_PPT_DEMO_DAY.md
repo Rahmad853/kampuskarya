@@ -1,10 +1,23 @@
-# Kerangka & Naskah Presentasi (PPT) Demo Day — KampusKarya
+# Kerangka, Panduan Warna 60-30-10 & Naskah Presentasi (PPT) Demo Day — KampusKarya
 
 - **Topik / Judul:** KampusKarya — Marketplace Jasa Digital Mahasiswa Terverifikasi & UMKM Indonesia
 - **Konteks & Audiens:** Presentasi Final / Demo Day Checkpoint 5 MPSI di hadapan Dosen Pengampu (`Reza Maulana, S.Kom., M.T.`) & rekan mahasiswa Jurusan Sistem Informasi, FST UIN Alauddin Makassar
 - **Durasi Presentasi:** ±8,5–10 menit (11 slide + sesi Live Demo)
-- **Tautan Google Slides (Speaker Notes Sudah Tertanam):** https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit
+- **Nuansa Visual:** **Modern Teknologi** (Terang, kontras tinggi, optimal untuk proyektor ruang kelas)
+- **Tautan Google Slides (Desain 60-30-10 & Speaker Notes Sudah Terpasang):** https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit
 - **Tips Presentasi:** Buka Google Slides → klik **Slideshow → Presenter view** agar seluruh panduan tunjuk layar, poin ucapan santai berjeda, data cadangan Q&A, dan kalimat transisi otomatis muncul di layar pembicara.
+
+---
+
+## Panduan Desain & Palet Warna (Aturan 60-30-10)
+
+| Proporsi | Peran Warna | Nama & Kode HEX | Penggunaan Konsisten di Semua 11 Slide |
+| :---: | :--- | :--- | :--- |
+| **60%** | **Latar Belakang** *(Netral, tanpa `#000000`)* | **Porcelain Off-White** `#F8FAFC` *(+ kartu `#FFFFFF` & batas tipis `#CBD5E1`)* | Kanvas utama seluruh 11 slide agar mata nyaman, anti silau, dan *whitespace* lega di proyektor terang. |
+| **30%** | **Warna Utama & Teks** *(Kontras 17,4 : 1)* | **Midnight Navy** `#0F172A` *(+ teks isi `#1E293B` & catatan `#475569`)* | Judul slide, teks isi utama, bingkai mockup browser, header tabel, dan struktur utama agar tajam dari baris belakang. |
+| **10%** | **Warna Aksen Tunggal** *(Sorotan)* | **Electric Tech Blue** `#2563EB` *(+ teks sorotan tebal `#1D4ED8` & tint lembut `#EFF6FF`)* | Hanya untuk angka hero (`8/10`, `4,66/5,0`, `+50% ROI`), sorotan kata kunci penting di tiap poin, panah alur, kolom unggulan `Moderat ★`, dan tombol CTA Live Demo. |
+
+> **Penanda Kata Kunci Aksen:** Setiap teks yang dicetak **tebal** pada bagian *Isi Teks di Slide* di bawah ini telah disorot langsung menggunakan warna aksen `#1D4ED8` / `#2563EB` di Google Slides.
 
 ---
 
@@ -29,11 +42,11 @@
 
 ## Slide 2 — Latar Belakang & Masalah
 - **Judul Slide:** `Masalah Nyata di Lapangan`
-- **Isi Teks di Slide:**
-  - `UMKM tunggu 7–14 hari cari jasa desain.`
-  - `Mahasiswa hanya dapat 0–1 proyek per semester.`
-  - `Keduanya terhambat krisis kepercayaan mutu dan bayaran.`
-  - `5 dari 6 asumsi wawancara lapangan terbukti kuat.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - UMKM tunggu **7–14 hari** cari jasa desain.
+  - Mahasiswa hanya dapat **0–1 proyek** per semester.
+  - Keduanya terhambat **krisis kepercayaan** mutu dan bayaran.
+  - **5 dari 6 asumsi** wawancara lapangan terbukti kuat.
 - **Saran Visual:** 3 kartu angka besar di kiri (`4/5 UMKM`, `4/5 Mahasiswa`, `8/10 Krisis Kepercayaan`) bersanding dengan 4 poin singkat di kanan.
 - **Catatan Pembicara (`Rahmat Ubaidillah — 50 detik`):**
   - **Arahkan ke Layar:** Tunjuk 3 angka besar di kiri (`4/5`, `4/5`, `8/10`), lalu geser ke poin kanan.
@@ -50,9 +63,9 @@
 
 ## Slide 3 — Target Pengguna (Dua Sisi Pasar)
 - **Judul Slide:** `Dua Sisi Pengguna yang Saling Melengkapi`
-- **Isi Teks di Slide:**
-  - **Pak Hendra · UMKM Warung:** `Butuh desain menu dan promo cepat.` · `Bingung patokan harga jasa digital.` · `Takut bayar tapi hasil tidak sesuai.`
-  - **Fajar · Mahasiswa SI Sem 3–5:** `Punya skill Canva, Figma, dan web.` · `Butuh proyek nyata untuk portofolio.` · `Rawan revisi liar & bayaran tak pasti.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - **Pak Hendra · UMKM Warung:** Butuh desain **menu dan promo cepat**. · Bingung **patokan harga** jasa digital. · Takut bayar tapi **hasil tidak sesuai**.
+  - **Fajar · Mahasiswa SI Sem 3–5:** Punya skill **Canva, Figma, dan web**. · Butuh proyek nyata untuk **portofolio**. · Rawan **revisi liar** & bayaran tak pasti.
 - **Saran Visual:** 2 kartu split kontras Biru (UMKM) vs Hijau (Mahasiswa) lengkap dengan 1 kutipan wawancara asli (`R02` & `R06`).
 - **Catatan Pembicara (`Sabda Makkatutu — 45 detik`):**
   - **Arahkan ke Layar:** Tunjuk kartu Biru di kiri (UMKM), lalu kartu Hijau di kanan (Mahasiswa).
@@ -68,12 +81,12 @@
 
 ## Slide 4 — Solusi Utama KampusKarya
 - **Judul Slide:** `Solusi: Aman, Terjangkau, dan Terstruktur`
-- **Isi Teks di Slide:**
-  - `01 Paket Tetap` — `Rp35rb–150rb, 0% biaya UMKM.`
-  - `02 Verifikasi KTM` — `Wajib cek Admin sebelum jualan.`
-  - `03 Brief 12 Poin` — `Kebutuhan jelas, revisi terkunci 0–5x.`
-  - `04 DP 50% Aman` — `Panduan 4 langkah & verifikasi Admin.`
-  - `05 Hasil Berversi` — `File privat (v1, v2) & ulasan asli.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - `01 Paket Tetap` — **Rp35rb–150rb**, **0% biaya UMKM**.
+  - `02 Verifikasi KTM` — Wajib **cek Admin** sebelum jualan.
+  - `03 Brief 12 Poin` — Kebutuhan jelas, **revisi terkunci** 0–5x.
+  - `04 DP 50% Aman` — **Panduan 4** langkah & verifikasi Admin.
+  - `05 Hasil Berversi` — File privat (v1, v2) & **ulasan asli**.
 - **Saran Visual:** Flowchart horizontal 5 kartu berpanah dengan lingkaran nomor besar (`01 → 05`).
 - **Catatan Pembicara (`Sabda Makkatutu — 55 detik`):**
   - **Arahkan ke Layar:** Sapukan tangan dari lingkaran `01` sampai `05`.
@@ -110,11 +123,11 @@
 
 ## Slide 6 — Arsitektur & Keamanan (UU PDP)
 - **Judul Slide:** `Arsitektur Modern & Keamanan (UU PDP)`
-- **Isi Teks di Slide:**
-  - `827 baris Firestore Rules blokir manipulasi transaksi.`
-  - `KTM dan bukti DP tersimpan di Private Blob.`
-  - `Akses file tanpa login ditolak otomatis (HTTP 401).`
-  - `NIM disembunyikan dari profil publik sesuai UU PDP.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - **827 baris Firestore Rules** blokir manipulasi transaksi.
+  - KTM dan bukti DP tersimpan di **Private Blob**.
+  - Akses file tanpa login ditolak otomatis (**HTTP 401**).
+  - NIM disembunyikan dari profil publik sesuai **UU PDP**.
 - **Saran Visual:** Diagram 4 blok berpanah di atas (`Next.js 16.5 → 19 Server API → Firebase → Vercel Blob`) + perisai gelap 4 pilar keamanan UU PDP di bawah.
 - **Catatan Pembicara (`Rahmat Nur — 45 detik`):**
   - **Arahkan ke Layar:** Tunjuk 4 kotak berpanah di atas, lalu sorot kotak gelap UU PDP di bawah.
@@ -131,11 +144,11 @@
 
 ## Slide 7 — Hasil Pengujian & UAT Pengguna
 - **Judul Slide:** `Hasil Pengujian Teknis & UAT Lapangan`
-- **Isi Teks di Slide:**
-  - `34 Unit Test, 29+ Security, & 31 E2E lulus.`
-  - `7 responden UAT eksternal: skor kepuasan 4,66 / 5,0.`
-  - `3/3 UMKM (100%) nilai harga wajar & siap DP.`
-  - `2 iterasi perbaikan menjawab kritik UI & transaksi.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - **34 Unit Test**, 29+ Security, & **31 E2E lulus**.
+  - 7 responden UAT eksternal: skor kepuasan **4,66 / 5,0**.
+  - **3/3 UMKM (100%)** nilai harga wajar & siap DP.
+  - **2 iterasi perbaikan** menjawab kritik UI & transaksi.
 - **Saran Visual:** 3 kartu angka hero di kiri (`4,66 / 5,0`, `100%`, `100%`) bersanding dengan 4 poin ringkasan pengujian di kanan.
 - **Catatan Pembicara (`Muh. Nur Fadillah — 60 detik`):**
   - **Arahkan ke Layar:** Tunjuk 3 angka besar di kiri (`4,66/5,0 · 100% · 100%`), lalu bacakan highlight di kanan.
@@ -152,11 +165,11 @@
 
 ## Slide 8 — Model Bisnis & Potensi Pasar
 - **Judul Slide:** `Model Bisnis & Target Pasar`
-- **Isi Teks di Slide:**
-  - `Biaya tambahan bagi UMKM selalu 0%.`
-  - `Komisi 10% hanya dipotong saat order selesai.`
-  - `Fase pilot kampus: tarif komisi diset 0%.`
-  - `Target Tahun 1: 150 transaksi/bulan di Makassar.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - Biaya tambahan bagi UMKM **selalu 0%**.
+  - **Komisi 10%** hanya dipotong saat order selesai.
+  - Fase pilot kampus: tarif komisi **diset 0%**.
+  - Target Tahun 1: **150 transaksi/bulan** di Makassar.
 - **Saran Visual:** 4 poin model pendapatan di kiri bersanding dengan diagram *funnel* 3 tingkat di kanan (`TAM 65 Jt → SAM Kampus → SOM 150 Trx/Bln`).
 - **Catatan Pembicara (`Rahmat Ubaidillah — 45 detik`):**
   - **Arahkan ke Layar:** Tunjuk 4 poin di kiri, lalu funnel `TAM → SAM → SOM` di kanan.
@@ -191,11 +204,11 @@
 
 ## Slide 10 — Tata Kelola Proyek MPSI
 - **Judul Slide:** `Tata Kelola Proyek MPSI (45 Hari)`
-- **Isi Teks di Slide:**
-  - `Total upaya 634 jam-orang sesuai baseline jadwal.`
-  - `Biaya tetap Rp650.000 (0% overbudget, Cloud Rp0).`
-  - `Perubahan terkendali lewat CRF-001 dan CRF-002.`
-  - `Seluruh 19 template resmi MPSI lengkap terarsip.`
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - Total upaya **634 jam-orang** sesuai baseline jadwal.
+  - Biaya tetap **Rp650.000** (0% overbudget, Cloud Rp0).
+  - Perubahan terkendali lewat **CRF-001 dan CRF-002**.
+  - Seluruh **19 template resmi** MPSI lengkap terarsip.
 - **Saran Visual:** Timeline horizontal 5 tahap berpanah (`CP 1 → CP 5`) di atas + 4 kotak ringkas di bawah.
 - **Catatan Pembicara (`Abd. Rahmad — 40 detik`):**
   - **Arahkan ke Layar:** Tunjuk timeline 5 fase dari `CP 1` ke `CP 5`, lalu 4 kotak bawah.
@@ -210,11 +223,11 @@
 
 ## Slide 11 — Roadmap & Penutup
 - **Judul Slide:** `Langkah Berikutnya & Siap Live Demo`
-- **Isi Teks di Slide:**
-  - `Q1 2027: Genapkan UAT 10/10 & 15 mahasiswa pilot.`
-  - `Q2 2027: Midtrans QRIS & domain .id otomatis.`
-  - `Q3 2027: Aktifkan komisi 10% & 3–5 kampus Makassar.`
-  - Daftar 5 anggota tim + tombol CTA `LIVE DEMO SEKARANG: https://kampuskarya.vercel.app/`.
+- **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
+  - Q1 2027: Genapkan **UAT 10/10** & 15 mahasiswa pilot.
+  - Q2 2027: **Midtrans QRIS** & domain `.id` otomatis.
+  - Q3 2027: Aktifkan **komisi 10%** & 3–5 kampus Makassar.
+  - Daftar 5 anggota tim + tombol CTA **LIVE DEMO SEKARANG: `https://kampuskarya.vercel.app/`**.
 - **Saran Visual:** Jalur roadmap 3 tahap berpanah di atas, roster 5 tim di tengah, dan tombol besar Live Demo di bawah.
 - **Catatan Pembicara (`Abd. Rahmad — 40 detik`):**
   - **Arahkan ke Layar:** Tunjuk panah `Q1 → Q2 → Q3`, lalu daftar 5 nama tim & tombol Live Demo.
