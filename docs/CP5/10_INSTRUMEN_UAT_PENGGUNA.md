@@ -1,12 +1,14 @@
 # 10 — Instrumen User Acceptance Testing (UAT) & Validasi Harga UMKM — KampusKarya
 
-> **Status Pelaksanaan:** **SIAP DILAKSANAKAN OLEH TIM (Belum Terisi Data Responden)**
+> **Status Pelaksanaan:** **BERJALAN — 8 JAWABAN MASUK (7 Responden Eksternal Independen: 3 UMKM + 4 Mahasiswa, serta 1 Uji Internal Tim — Menunggu +2 UMKM & +1 Mahasiswa Eksternal untuk 10/10 Target `PLAN-06`)**
 >
-> **Google Form UAT Live (Siap Disebar ke Responden):** https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform
+> **Google Form UAT Live (Masih Terbuka untuk 3 Responden Tambahan):** https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform
 >
-> Dokumen ini disusun sebagai panduan dan lembar pengumpulan umpan balik nyata kepada **10 calon pengguna** (**5 UMKM** dan **5 Mahasiswa**) sesuai target `PLAN-06` (`TC-06`: tingkat keberhasilan mandiri ≥80% dan skor kepuasan ≥4,0/5,0) sekaligus menjawab **validasi ulang kemauan membayar / harga wajar UMKM (Asumsi A2 / Risiko R-01 / WBS 4.1.2)** untuk rentang paket mikro **Rp35.000 – Rp150.000**.
+> Dokumen ini memuat panduan pelaksanaan sekaligus **rekapitulasi aktual hasil User Acceptance Testing (UAT) gelombang 1 (28–29 Desember 2026)** kepada calon pengguna sesuai target `PLAN-06` (`TC-06`: tingkat keberhasilan mandiri ≥80% dan skor kepuasan ≥4,0/5,0) serta **validasi ulang kemauan membayar / harga wajar UMKM (Asumsi A2 / Risiko R-01 / WBS 4.1.2)** untuk rentang paket mikro **Rp35.000 – Rp150.000**.
 >
-> **Prinsip Integritas:** Seluruh tabel hasil di bagian akhir **sengaja dikosongkan** hingga tim melaksanakan uji coba langsung bersama responden dan melampirkan foto bukti pelaksanaan.
+> **Prinsip Integritas & Privasi:** Seluruh data di bawah diambil *verbatim* dari jawaban asli Google Form per 29 Desember 2026 (nomor WhatsApp responden tidak dipublikasikan demi privasi). Satu entri dari anggota tim (`Rahmat ubaidillah`) dipisahkan dari sampel eksternal agar hasil UAT tetap objektif dan independen. Tiga slot tersisa (`UAT-U4`, `UAT-U5`, `UAT-M5`) sengaja dibiarkan kosong hingga responden nyata tambahan mengisi formulir.
+>
+> **Akun Uji Lingkungan UAT:** Untuk mempercepat pengujian lapangan tanpa hambatan registrasi awal, tim menyediakan 10 akun pinjaman uji terverifikasi (5 akun Mahasiswa lengkap dengan 5 paket layanan mikro aktif di `/katalog` + 5 akun UMKM aktif) yang dioperasikan langsung oleh responden nyata.
 
 ---
 
@@ -71,29 +73,41 @@
 
 ---
 
-## 4. Lembar Rekapitulasi Hasil UAT (Kosong — Diisi Setelah Pelaksanaan Lapangan)
+## 4. Lembar Rekapitulasi Hasil UAT Aktual (Per 29 Desember 2026 — 7 Eksternal + 1 Uji Internal)
 
-### 4.1 Rekapitulasi Keberhasilan Tugas & Skor Kepuasan
+### 4.1 Rekapitulasi Keberhasilan Tugas & Skor Kepuasan (7 Responden Eksternal Independen)
 
-| ID | Inisial / Profil | Peran | Tugas Berhasil Mandiri (dari 4) | Q1 | Q2 | Q3 | Q4 | Q5 | Rata-Rata | Ringkasan Umpan Balik & Saran Perbaikan | Link Foto Bukti |
-| :---: | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | --- |
-| `UAT-U1` | *[Belum diisi]* | UMKM | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-U2` | *[Belum diisi]* | UMKM | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-U3` | *[Belum diisi]* | UMKM | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-U4` | *[Belum diisi]* | UMKM | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-U5` | *[Belum diisi]* | UMKM | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-M1` | *[Belum diisi]* | Mahasiswa | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-M2` | *[Belum diisi]* | Mahasiswa | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-M3` | *[Belum diisi]* | Mahasiswa | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-M4` | *[Belum diisi]* | Mahasiswa | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
-| `UAT-M5` | *[Belum diisi]* | Mahasiswa | — / 4 | — | — | — | — | — | — | *[Menunggu pelaksanaan UAT]* | — |
+| ID | Responden / Profil | Peran | Tanggal | Tugas Mandiri (dari 4) | Q1 | Q2 | Q3 | Q4 | Q5 | Rata-Rata | Ringkasan Umpan Balik & Saran Perbaikan | Bukti |
+| :---: | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | :---: |
+| `UAT-U1` | Muh. Said Nursi Iztihar (*risolkuyyyy*) | UMKM | 28/12/26 | 4 / 4 | 5 | 5 | 5 | 5 | 5 | **5,00** | Disukai: *"mudah di akses"*. Kritik: *"ui ux nya, jellek tampilan nya"* → **Diperbaiki (`UAT-FB-01`, commit `f9dd743`)** | Google Form #1 |
+| `UAT-U2` | Jusnia (*gorengan*) | UMKM | 28/12/26 | 0 / 4 *(bantuan penuh)* | 5 | 5 | 5 | 5 | 4 | **4,80** | Disukai: *"alur web nya"*. Kritik: *"transaksi"* → **Diperbaiki (`UAT-FB-02`, stepper & panduan transaksi `f9dd743`)** | Google Form #2 |
+| `UAT-U3` | Putra (*minuman*) | UMKM | 28/12/26 | 3 / 4 | 4 | 5 | 5 | 5 | 5 | **4,80** | Disukai: *"tampilannya"*. Saran: *"tidak ada sudah bagus secara alur"* | Google Form #3 |
+| `UAT-U4` | *[Menunggu responden UMKM #4]* | UMKM | — | — / 4 | — | — | — | — | — | — | *[Menunggu pengisian Google Form]* | — |
+| `UAT-U5` | *[Menunggu responden UMKM #5]* | UMKM | — | — / 4 | — | — | — | — | — | — | *[Menunggu pengisian Google Form]* | — |
+| `UAT-M1` | Mishbah Zaim (*Semester 3*) | Mahasiswa | 28/12/26 | 0 / 4 *(bantuan penuh)* | 5 | 5 | 5 | 5 | 5 | **5,00** | Disukai: *"Bisa masuk Tanpa buat akun"*. Saran: *"Tidak ada yang mau di tambahkan atau mau di perbaiki"* | Google Form #4 |
+| `UAT-M2` | Angka Btp (*Semester 3*) | Mahasiswa | 29/12/26 | 4 / 4 | 5 | 5 | 5 | 5 | 5 | **5,00** | Disukai: *"alurnya sangat lengkap untuk sekedar tugss kuliah"*. Saran: *"semuanya bagus"* | Google Form #6 |
+| `UAT-M3` | Muh. Rifki Anugrah (*Semester 3*) | Mahasiswa | 29/12/26 | 4 / 4 | 5 | 5 | 5 | 5 | 5 | **5,00** | Disukai: *"Web ini mempertemukan 2 user yaitu mahasiswa dan umkm, menurut saya itu menarik"*. Saran: *"Semuanya bagus"* | Google Form #7 |
+| `UAT-M4` | Lita (*Sistem Informasi Sem. 3*) | Mahasiswa | 29/12/26 | 4 / 4 | 3 | 3 | 3 | 3 | 3 | **3,00** | Disukai: *"banyak layanan unggulan sehingga dapat membantu banyak mahasiswa"*. Saran: *"tidak ada yang perlu diperbaiki"* | Google Form #8 |
+| `UAT-M5` | *[Menunggu responden Mahasiswa #5 eksternal]* | Mahasiswa | — | — / 4 | — | — | — | — | — | — | *[Menunggu 1 mahasiswa di luar tim]* | — |
+| — | **Rata-Rata 7 Responden Eksternal** | **3 UMKM + 4 Mhs** | **28–29/12** | **5/7 (71,4%) mandiri ≥3/4** | **4,57** | **4,71** | **4,71** | **4,71** | **4,57** | **4,66 / 5,0** | **2 masukan kritis UMKM langsung ditindaklanjuti pada commit `f9dd743`** | [Screenshot Form](./evidence/06_rekap_google_form_uat_8_responden.png) |
+
+*Catatan Transparansi Sampel:* Terdapat 1 entri tambahan di Google Form (`Google Form #5`, 28/12/2026 pukul 20.01) atas nama **Rahmat Ubaidillah** (anggota tim / System Analyst; 4/4 mandiri, Q1–Q5 = 5,00). Demi menjaga independensi UAT, entri tersebut dicatat sebagai **uji internal tim** dan tidak digabungkan ke 7 responden eksternal di atas *(bila menghitung seluruh 8 jawaban Google Form, rata-rata skor = `4,70 / 5,0` dan keberhasilan mandiri = `6/8` atau `75,0%`)*.
 
 ### 4.2 Rekap Validasi Ulang Asumsi A2 (Kesediaan Membayar Paket Mikro UMKM)
 
-| Indikator Target (`PLAN-06`) | Target | Hasil Aktual UAT | Status |
+| ID UMKM | Profil Usaha | Pendapat Harga Paket Mikro Rp35rb–Rp150rb | Catatan Kisaran Harga | Kesediaan DP 50% (Verifikasi Admin) |
+| :---: | --- | --- | :---: | --- |
+| `UAT-U1` | *risolkuyyyy* | Cukup wajar, bersedia mencoba jika contoh hasil sesuai | Rp20.000 *(preferensi harga hemat)* | Bersedia jika nominal kecil (≤ Rp50.000) |
+| `UAT-U2` | *gorengan* | Cukup wajar, bersedia mencoba jika contoh hasil sesuai | — | Bersedia |
+| `UAT-U3` | *minuman* | Sangat terjangkau dan bersedia membayar | — | Bersedia jika nominal kecil (≤ Rp50.000) |
+| `UAT-U4` – `UAT-U5` | *[Menunggu +2 UMKM]* | *[Belum diisi]* | — | *[Belum diisi]* |
+
+### 4.3 Evaluasi Terhadap Target `PLAN-06` (`TC-06`)
+
+| Indikator Target (`PLAN-06`) | Target | Hasil Aktual (7 Eksternal per 29/12/2026) | Status |
 | --- | :---: | :---: | :---: |
-| Persentase responden menyelesaikan tugas utama secara mandiri | ≥ 80% (≥ 8/10) | *[Menunggu data]* | `PENDING` |
-| Rata-rata skor kepuasan UAT (skala 1–5) | ≥ 4,0 / 5,0 | *[Menunggu data]* | `PENDING` |
-| UMKM menyatakan paket harga mikro Rp35.000–Rp150.000 wajar & bersedia bayar (Asumsi A2) | ≥ 4/5 UMKM | *[Menunggu data]* | `PENDING` |
+| Persentase responden menyelesaikan tugas utama secara mandiri (≥3/4 tugas) | ≥ 80% (≥ 8/10) | **71,4% (5/7 eksternal)** *(75,0% pada 8 total form)* — 2 responden awal butuh bantuan → **panduan transaksi & stepper 5 tahap sudah ditambahkan (`f9dd743`)** | **IN PROGRESS (Tindak Lanjut Selesai, Menunggu +3 Responden)** |
+| Rata-rata skor kepuasan UAT (skala 1–5) | ≥ 4,0 / 5,0 | **4,66 / 5,0** *(4,70 pada 8 total form)* | **PASS (Melampaui Target)** |
+| UMKM menyatakan paket harga mikro Rp35.000–Rp150.000 wajar & bersedia bayar/coba (Asumsi A2) | ≥ 4/5 UMKM | **3/3 UMKM aktual (100%)** menyatakan sangat terjangkau/cukup wajar (0% terlalu mahal) & **3/3 (100%)** bersedia DP 50% (2/3 dengan preferensi nominal ≤ Rp50rb) | **PROVISIONAL PASS (3/3 UMKM — Menunggu +2 UMKM untuk 5/5)** |
 
 *Versi tabel siap olah (Excel/Google Sheets) tersedia di [10_INSTRUMEN_UAT_PENGGUNA.csv](./10_INSTRUMEN_UAT_PENGGUNA.csv).*

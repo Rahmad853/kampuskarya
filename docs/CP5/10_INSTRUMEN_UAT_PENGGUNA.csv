@@ -1,11 +1,12 @@
 ID_Responden,Inisial_Profil,Peran,Tanggal_UAT,Tugas1_Status,Tugas2_Status,Tugas3_Status,Tugas4_Status,Total_Mandiri,Q1_Tampilan,Q2_Alur,Q3_Brief_Revisi,Q4_Kepercayaan,Q5_Minat_Pakai,Rata_Rata_Skor,A2_Kesediaan_Bayar_Paket_Mikro,A2_Batas_Harga_Wajar_Rp,A2_Kesediaan_DP_50Persen,Hal_Disukai,Kendala_Dan_Saran_Perbaikan,Link_Bukti_Foto
-UAT-U1,,UMKM,,,,,,,,,,,,,,,,,,
-UAT-U2,,UMKM,,,,,,,,,,,,,,,,,,
-UAT-U3,,UMKM,,,,,,,,,,,,,,,,,,
+UAT-U1,"Muh. Said Nursi Iztihar (risolkuyyyy)",UMKM,2026-12-28,Mandiri,Mandiri,Mandiri,Mandiri,4/4,5,5,5,5,5,5.00,"Cukup wajar, bersedia mencoba jika contoh hasil sesuai",20000,"Bersedia jika nominal kecil (<= Rp50.000)","mudah di akses","ui ux nya, jellek tampilan nya (Diperbaiki di commit f9dd743)",Google Form #1
+UAT-U2,"Jusnia (gorengan)",UMKM,2026-12-28,Bantuan,Bantuan,Bantuan,Bantuan,0/4,5,5,5,5,4,4.80,"Cukup wajar, bersedia mencoba jika contoh hasil sesuai",,"Bersedia","alur web nya","transaksi (Diperbaiki dgn TransactionGuide & Stepper 5 tahap di f9dd743)",Google Form #2
+UAT-U3,"Putra (minuman)",UMKM,2026-12-28,Mandiri,Mandiri,Mandiri,Bantuan,3/4,4,5,5,5,5,4.80,"Sangat terjangkau dan bersedia membayar",,"Bersedia jika nominal kecil (<= Rp50.000)","tampilannya","tidak ada sudah bagus secara alur",Google Form #3
 UAT-U4,,UMKM,,,,,,,,,,,,,,,,,,
 UAT-U5,,UMKM,,,,,,,,,,,,,,,,,,
-UAT-M1,,Mahasiswa,,,,,,,,,,,,,,,,,,
-UAT-M2,,Mahasiswa,,,,,,,,,,,,,,,,,,
-UAT-M3,,Mahasiswa,,,,,,,,,,,,,,,,,,
-UAT-M4,,Mahasiswa,,,,,,,,,,,,,,,,,,
+UAT-M1,"Mishbah Zaim (Semester 3)",Mahasiswa,2026-12-28,Bantuan,Bantuan,Bantuan,Bantuan,0/4,5,5,5,5,5,5.00,"N/A (Mahasiswa)",,"N/A (Mahasiswa)","Bisa masuk Tanpa buat akun","Tidak ada yang mau di tambahkan atau mau di perbaiki",Google Form #4
+UAT-M2,"Angka Btp (Semester 3)",Mahasiswa,2026-12-29,Mandiri,Mandiri,Mandiri,Mandiri,4/4,5,5,5,5,5,5.00,"N/A (Mahasiswa)",,"N/A (Mahasiswa)","alurnya sangat lengkap untuk sekedar tugss kuliah","semuanya bagus",Google Form #6
+UAT-M3,"Muh. Rifki Anugrah (Semester 3)",Mahasiswa,2026-12-29,Mandiri,Mandiri,Mandiri,Mandiri,4/4,5,5,5,5,5,5.00,"N/A (Mahasiswa)",,"N/A (Mahasiswa)","Web ini mempertemukan 2 user yaitu mahasiswa dan umkm, menurut saya itu menarik","Semuanya bagus",Google Form #7
+UAT-M4,"Lita (Sistem Informasi Sem. 3)",Mahasiswa,2026-12-29,Mandiri,Mandiri,Mandiri,Mandiri,4/4,3,3,3,3,3,3.00,"N/A (Mahasiswa)",,"N/A (Mahasiswa)","banyak layanan unggulan sehingga dapat membantu banyak mahasiswa","tidak ada yang perlu diperbaiki",Google Form #8
 UAT-M5,,Mahasiswa,,,,,,,,,,,,,,,,,,
+INT-01,"Rahmat Ubaidillah (Internal Tim - Dikecualikan dari Eksternal)",Internal_Tim,2026-12-28,Mandiri,Mandiri,Mandiri,Mandiri,4/4,5,5,5,5,5,5.00,"Sangat terjangkau dan bersedia membayar",10000,"Bersedia","Semuanya","Saya rasa cukup",Google Form #5

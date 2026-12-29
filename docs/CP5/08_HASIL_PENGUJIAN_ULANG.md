@@ -31,6 +31,22 @@
 
 ---
 
-## 3. Kesimpulan Retesting
+## 3. Retesting Iterasi Perbaikan #2 — Pasca-UAT Pengguna (`f9dd743`, 29 Desember 2026)
 
-Seluruh perbaikan pada commit `97eddbe` telah terverifikasi **PASS** tanpa menimbulkan regresi pada fungsionalitas inti, validasi, maupun lapisan keamanan. Aplikasi **`https://kampuskarya.vercel.app/`** dinyatakan **siap untuk tahap UAT bersama 5 UMKM & 5 Mahasiswa serta demonstrasi Demo Day MPSI**.
+| Atribut | Keterangan |
+| --- | --- |
+| **Versi Retesting #2** | `main` commit `f9dd743f9cfb6db293ad0153470e0b68be2570a5` (`8 files changed, +545/-73 lines`) |
+| **Deployment Vercel Production** | `dpl_FXTh4g1WhrQftEnwxa9v2kSs3uku` (`STATE: READY`) — `https://kampuskarya.vercel.app/` |
+| **Fokus Retesting #2** | Verifikasi perbaikan `UAT-FB-01` (upgrade visual UI/UX Beranda, Katalog, ServiceCard) & `UAT-FB-02` (panduan transaksi 4 langkah & progress stepper 5 tahap) pada desktop `1280x800` dan mobile `375x812` |
+
+| ID Temuan UAT | Kondisi Sebelum (`97eddbe`) | Kondisi Setelah (`f9dd743`) | Bukti Verifikasi | Status |
+| :---: | --- | --- | --- | :---: |
+| `UAT-FB-01` (Kritik UI/UX UMKM *risolkuyyyy*) | Header katalog & hero polos; filter kategori hanya via dropdown; kartu layanan belum menonjolkan lencana verifikasi & harga. | Hero bergradasi + 3 kartu nilai utama (*Mulai Rp35rb*, *0% Biaya*, *Terverifikasi*); banner navy + **9 pil filter kategori 1-ketuk** di `/katalog` (uji klik `Desain Promosi` memfilter `5 → 1` layanan, `Semua Kategori` kembali `5`); kartu layanan tampil dengan pill emerald `Terverifikasi` & badge harga menonjol. | [05_live_katalog_pasca_perbaikan_uat.png](./evidence/05_live_katalog_pasca_perbaikan_uat.png) | **PASS** |
+| `UAT-FB-02` (Kritik Transaksi UMKM *gorengan*) | Detail layanan, form brief, dan detail pesanan belum memiliki panduan visual langkah transaksi atau petunjuk *"Langkah Anda Selanjutnya"*. | Kartu **`Alur Transaksi Aman (4 Langkah)`** tampil di `/layanan/[id]` & `/dashboard/umkm/pesanan/baru`; **`OrderProgressStepper` 5 tahap + banner langkah berikutnya** aktif di detail pesanan UMKM & Mahasiswa. | Verifikasi live `/layanan/svc-uat-menu-kuliner` (desktop & mobile `375x812`: seluruh 4 langkah terbaca jelas, lebar elemen `360px <= 375px`, 0 overflow). | **PASS** |
+| Regresi Otomatis (`f9dd743`) | — | `npm run typecheck` **PASS**, `npm test` **34/34 PASS**, `npm run build` **66 rute PASS (49 statis)**, 0 console/network errors di produksi. | Log CI lokal & Vercel `dpl_FXTh4g1WhrQftEnwxa9v2kSs3uku` | **PASS** |
+
+---
+
+## 4. Kesimpulan Retesting
+
+Kedua putaran perbaikan — baik **Iterasi #1 (`97eddbe`)** maupun **Iterasi #2 Pasca-UAT (`f9dd743`)** — telah terverifikasi **PASS 100%** pada desktop maupun mobile tanpa menimbulkan regresi pada fungsionalitas inti, validasi, maupun lapisan keamanan. Aplikasi **`https://kampuskarya.vercel.app/`** siap untuk menyelesaikan 3 responden UAT tambahan (+2 UMKM & +1 Mahasiswa eksternal) dan presentasi **Demo Day MPSI (15 Januari 2027)**.

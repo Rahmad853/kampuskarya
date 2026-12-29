@@ -11,10 +11,10 @@
 | **Nomor Surat Tugas** | `001/ST-MPSI/FST-UINAM/XII/2026` |
 | **Periode Proyek** | 2 Desember 2026 – 15 Januari 2027 (45 Hari Kalender) |
 | **URL Produk Live** | `https://kampuskarya.vercel.app/` |
-| **Repositori Kode** | `https://github.com/Rahmad853/kampuskarya` (cabang `main`, rilis produksi `97eddbe`) |
+| **Repositori Kode** | `https://github.com/Rahmad853/kampuskarya` (cabang `main`, rilis produksi `f9dd743`) |
 | **Folder Drive CP 5** | `https://drive.google.com/drive/folders/1jFJn2RRRBarMD6ybp0xUsm8vD8lGUWaj` |
 | **Workspace Notion** | `https://app.notion.com/p/PVC-Project-Venture-Challenge-Workspace-Kelompok-42f4e4432b8d811ea585fe21237837ef` |
-| **Tanggal Penyusunan Laporan** | 27 Desember 2026 (Checkpoint 5 — Development & Testing) |
+| **Tanggal Penyusunan Laporan** | 29 Desember 2026 (Checkpoint 5 — Development, Testing, UAT & Iterasi Pasca-UAT) |
 
 ---
 
@@ -106,8 +106,14 @@ Detail hasil pengujian tercatat pada [04_HASIL_PENGUJIAN.md](./04_HASIL_PENGUJIA
 3. **Pengujian Live Production E2E (`https://kampuskarya.vercel.app/`):**
    - 3 pass penuh menggunakan 2 akun uji (`qa.mahasiswa.cp5@kampuskarya.test` & `qa.umkm.cp5@kampuskarya.test`) membuktikan alur nyata: upload portofolio & layanan (`YpGJhcjOcyXg3LsG1GQM`) → pesan dengan brief 12 field (`KK-202612-B3Q8V`, `HTTP 201`) → terima pesanan (`HTTP 200`) → unggah bukti DP ke Private Blob (`HTTP 200`/`201`) → persetujuan DP → unggah hasil v1 (`HTTP 201`) → revisi 1/1 (`HTTP 201`) → unggah revisi v2 (`HTTP 201`) → blokir `"Batas Revisi Paket Habis"` → konfirmasi selesai (`HTTP 200`, pendapatan bersih Rp45.000) → ulasan 5 bintang (`HTTP 201`) & rating **`5.0 (1)`** tampil otomatis di katalog & beranda.
    - Uji keamanan live: unggah `.svg` ditolak langsung, akses lintas peran ditolak `"Akses Ditolak"`, akses file privat tanpa login (`GET /api/files/...`) ditolak **`HTTP 401`**, dan responsivitas mobile `375x812` bersih (`0` overflow).
-4. **Perbaikan Nyata, Retesting, & Pembersihan Produksi:** Menindaklanjuti temuan audit live (`FIND-01` s/d `FIND-04`), tim menerapkan perbaikan pada 24 file UI (commit **`97eddbe`**, Vercel `dpl_GjEHw1LKquhqJLMeF8ZmmgGS6Z4Q`) untuk mengganti banner kuning peringatan "SIMULASI" menjadi label profesional **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"**, mengunci tombol contoh bukti khusus Mode DEMO, membersihkan penamaan akun uji, dan menyelaraskan dokumentasi — seluruhnya **PASS** pada *retesting*. Setelah *retesting* selesai, seluruh 38 dokumen uji QA dan 2 akun uji telah dibersihkan dari Firebase produksi agar `/katalog` tampil bersih (`0 layanan ditemukan`) siap digunakan responden asli saat UAT.
-5. **Pengujian Calon Pengguna (UAT) & Evaluasi Ahli:** Instrumen siap pakai telah disusun lengkap pada [10_INSTRUMEN_UAT_PENGGUNA.md](./10_INSTRUMEN_UAT_PENGGUNA.md) (5 UMKM + 5 Mahasiswa + validasi ulang harga A2), dipublikasikan sebagai **Google Form UAT 16 pertanyaan** (`https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform`), serta [05_FORM_EVALUASI_AHLI.md](./05_FORM_EVALUASI_AHLI.md) — sengaja belum diisi data fiktif hingga pelaksanaan tatap muka oleh tim bersama responden dan evaluator asli.
+4. **Perbaikan Nyata & Retesting (2 Iterasi Terverifikasi):**
+   - **Iterasi #1 — Commit `97eddbe` (`dpl_GjEHw1LKquhqJLMeF8ZmmgGS6Z4Q`, 27 Des 2026):** Menindaklanjuti audit live (`FIND-01` s/d `FIND-04`), merapikan 24 file UI menjadi label produksi **"Pembayaran DP Bertahap (Verifikasi Manual Admin)"**, mengunci tombol contoh bukti khusus Mode DEMO, dan menyelaraskan dokumentasi — lulus *retesting*.
+   - **Iterasi #2 — Pasca-UAT Pengguna, Commit `f9dd743` (`dpl_FXTh4g1WhrQftEnwxa9v2kSs3uku`, 29 Des 2026):** Menindaklanjuti kritik nyata 2 responden UMKM UAT (`UAT-FB-01` soal tampilan UI/UX & `UAT-FB-02` soal kejelasan transaksi), tim meningkatkan visual Hero Beranda, banner gradasi & **9 pil filter cepat 1-ketuk** di `/katalog`, desain `ServiceCard` baru, serta menambahkan **`TransactionGuideCard` (4 Langkah)** dan **`OrderProgressStepper` (5 Tahap + kotak "Langkah Anda Selanjutnya")** di halaman layanan, brief, dan detail pesanan. Seluruh tes regresi (`typecheck`, `34/34` unit test, `66` rute build) dan uji live desktop/mobile `375x812` **LULUS 100%**.
+5. **Hasil Pengujian Calon Pengguna (UAT Gelombang 1 — 28–29 Desember 2026):**
+   - Melalui [Google Form UAT 16 pertanyaan](https://docs.google.com/forms/d/e/1FAIpQLSdA8Tfi9eXH9AhYtFH9MGdSMqnfcGloBYoD1EIyTifB-1SCUQ/viewform) (memakai 10 akun uji pinjaman & 5 layanan mikro aktif di `/katalog`), terkumpul **8 jawaban aktual**, terdiri atas **7 responden eksternal independen (3 UMKM + 4 Mahasiswa)** dan 1 uji internal tim yang dipisahkan demi objektivitas (detail pada [10_INSTRUMEN_UAT_PENGGUNA.md](./10_INSTRUMEN_UAT_PENGGUNA.md)).
+   - **Rata-rata skor kepuasan UAT (Q1–Q5):** **`4,66 / 5,0`** pada 7 responden eksternal (`4,70 / 5,0` pada 8 total form) — **melampaui target `PLAN-06` (`≥ 4,0`)**.
+   - **Validasi Ulang Harga Wajar UMKM (Asumsi A2):** **3 dari 3 UMKM (`100%`)** menyatakan paket Rp35.000–Rp150.000 **sangat terjangkau / cukup wajar & bersedia mencoba** (0% terlalu mahal), dan **3/3 UMKM (`100%`) bersedia DP 50%** (2/3 untuk nominal `≤ Rp50.000`).
+   - **Keberhasilan Tugas Mandiri (≥3/4 tugas):** **5/7 eksternal (`71,4%`)**; temuan 2 responden yang sempat butuh bantuan langsung dijawab oleh panduan transaksi & stepper pada commit `f9dd743`. Tim menjadwalkan **+2 UMKM & +1 Mahasiswa eksternal** untuk melengkapi 10/10 responden penuh sebelum Demo Day.
 
 ---
 
