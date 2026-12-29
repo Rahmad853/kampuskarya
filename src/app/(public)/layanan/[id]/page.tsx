@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { StarRatingDisplay } from "@/components/ui/StarRating";
 import { Avatar, EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { SimulationNotice } from "@/components/ui/Notices";
+import { TransactionGuideCard } from "@/components/ui/TransactionGuide";
 
 export default function ServiceDetailPage() {
   const params = useParams<{ id: string }>();
@@ -342,6 +343,8 @@ export default function ServiceDetailPage() {
                 </CardContent>
               )}
             </Card>
+
+            <TransactionGuideCard compact />
 
             <SimulationNotice compact />
           </div>

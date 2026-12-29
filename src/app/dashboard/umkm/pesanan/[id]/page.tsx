@@ -26,6 +26,7 @@ import { FileUpload } from "@/components/ui/FileUpload";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { ConfirmModal, Modal } from "@/components/ui/Modal";
 import { SimulationNotice } from "@/components/ui/Notices";
+import { OrderProgressStepper } from "@/components/ui/TransactionGuide";
 import { StarRatingDisplay, StarRatingInput } from "@/components/ui/StarRating";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
@@ -225,6 +226,9 @@ export default function UmkmOrderDetailPage() {
           </Button>
         )}
       </div>
+
+      {/* Panduan Progres & Langkah Transaksi Selanjutnya */}
+      <OrderProgressStepper status={order.status} role="umkm" reviewed={order.reviewed} />
 
       {/* Ringkasan Metrik Pesanan */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

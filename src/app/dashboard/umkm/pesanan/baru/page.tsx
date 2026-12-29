@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader }
 import { FileUpload } from "@/components/ui/FileUpload";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { SimulationNotice } from "@/components/ui/Notices";
+import { TransactionGuideCard } from "@/components/ui/TransactionGuide";
 import { ErrorState, LoadingState } from "@/components/ui/StateViews";
 import { useToast } from "@/components/ui/Toast";
 
@@ -138,6 +139,8 @@ function NewOrderBriefForm() {
         title="Formulir Brief Pemesanan"
         description="Lengkapi seluruh rincian kebutuhan pekerjaan agar mahasiswa dapat memahami pesanan secara tepat."
       />
+
+      <TransactionGuideCard />
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">

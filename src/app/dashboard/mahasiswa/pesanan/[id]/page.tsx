@@ -18,6 +18,7 @@ import { FileUpload } from "@/components/ui/FileUpload";
 import { Textarea } from "@/components/ui/FormControls";
 import { ConfirmModal } from "@/components/ui/Modal";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateViews";
+import { OrderProgressStepper } from "@/components/ui/TransactionGuide";
 import { useToast } from "@/components/ui/Toast";
 import {
   OrderBriefCard,
@@ -163,6 +164,9 @@ export default function StudentOrderDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Panduan Progres & Langkah Transaksi Selanjutnya */}
+      <OrderProgressStepper status={order.status} role="student" reviewed={order.reviewed} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="p-3.5">
