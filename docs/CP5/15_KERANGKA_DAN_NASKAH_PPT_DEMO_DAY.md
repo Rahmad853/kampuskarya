@@ -2,7 +2,7 @@
 
 - **Topik / Judul:** KampusKarya — Marketplace Jasa Digital Mahasiswa Terverifikasi & UMKM Indonesia
 - **Konteks & Audiens:** Presentasi Final / Demo Day Checkpoint 5 MPSI di hadapan Dosen Pengampu (`Reza Maulana, S.Kom., M.T.`) & rekan mahasiswa Jurusan Sistem Informasi, FST UIN Alauddin Makassar
-- **Durasi Presentasi:** ±8,5–10 menit (11 slide + sesi Live Demo)
+- **Durasi Presentasi:** Tepat **10 menit 00 detik** (`8 menit 00 detik` untuk 11 slide + `2 menit 00 detik` Live Demo `https://kampuskarya.vercel.app/`)
 - **Nuansa Visual:** **Modern Teknologi** (Terang, kontras tinggi, optimal untuk proyektor ruang kelas)
 - **Tautan Google Slides (Desain 60-30-10 & Speaker Notes Sudah Terpasang):** https://docs.google.com/presentation/d/1BZA7g8nQl543vmEOhUdBg7wKdqdJnk9Jqo30zBqV4Mw/edit
 - **Tips Presentasi:** Buka Google Slides → klik **Slideshow → Presenter view** agar seluruh panduan tunjuk layar, poin ucapan santai berjeda, data cadangan Q&A, dan kalimat transisi otomatis muncul di layar pembicara.
@@ -18,6 +18,25 @@
 | **10%** | **Warna Aksen Tunggal** *(Sorotan)* | **Electric Tech Blue** `#2563EB` *(+ teks sorotan tebal `#1D4ED8` & tint lembut `#EFF6FF`)* | Hanya untuk angka hero (`8/10`, `4,66/5,0`, `+50% ROI`), sorotan kata kunci penting di tiap poin, panah alur, kolom unggulan `Moderat ★`, dan tombol CTA Live Demo. |
 
 > **Penanda Kata Kunci Aksen:** Setiap teks yang dicetak **tebal** pada bagian *Isi Teks di Slide* di bawah ini telah disorot langsung menggunakan warna aksen `#1D4ED8` / `#2563EB` di Google Slides.
+
+---
+
+## Panduan Pembagian Waktu Demo Day (Tepat 10 Menit)
+
+| Segmen | Topik | Pembicara | Rentang Waktu | Durasi |
+| :--- | :--- | :--- | :---: | :---: |
+| **Slide 01** | Sampul & Hook Live MVP | Abd. Rahmad (PM) | `00:00 – 00:25` | `25 dtk` |
+| **Slide 02** | Masalah Nyata di Lapangan | Rahmat Ubaidillah (SA) | `00:25 – 01:10` | `45 dtk` |
+| **Slide 03** | Dua Sisi Pengguna (Persona) | Sabda Makkatutu (UI/UX) | `01:10 – 01:50` | `40 dtk` |
+| **Slide 04** | Solusi Utama (5 Pilar) | Sabda Makkatutu (UI/UX) | `01:50 – 02:40` | `50 dtk` |
+| **Slide 05** | Showcase Produk Live | Rahmat Nur (Developer) | `02:40 – 03:25` | `45 dtk` |
+| **Slide 06** | Arsitektur & Keamanan UU PDP | Rahmat Nur (Developer) | `03:25 – 04:10` | `45 dtk` |
+| **Slide 07** | Pengujian Teknis & UAT | Muh. Nur Fadillah (QA) | `04:10 – 05:05` | `55 dtk` |
+| **Slide 08** | Model Bisnis & Target Pasar | Rahmat Ubaidillah (SA) | `05:05 – 05:45` | `40 dtk` |
+| **Slide 09** | Analisis Kelayakan Bisnis | Abd. Rahmad (PM) | `05:45 – 06:35` | `50 dtk` |
+| **Slide 10** | Tata Kelola Proyek MPSI | Abd. Rahmad (PM) | `06:35 – 07:15` | `40 dtk` |
+| **Slide 11** | Roadmap 2027 & Transisi Demo | Abd. Rahmad (PM) | `07:15 – 08:00` | `45 dtk` |
+| **Live Demo** | Katalog 1-Ketuk → Detail → Order | Rahmat Nur & Tim | `08:00 – 10:00` | **`2 mnt`** |
 
 ---
 
@@ -86,7 +105,7 @@
   - `02 Verifikasi KTM` — Wajib **cek Admin** sebelum jualan.
   - `03 Brief 12 Poin` — Kebutuhan jelas, **revisi terkunci** 0–5x.
   - `04 DP 50% Aman` — **Panduan 4** langkah & verifikasi Admin.
-  - `05 Hasil Berversi` — File privat (v1, v2) & **ulasan asli**.
+  - `05 Hasil Berversi` — File privat v1–v2 & **ulasan asli**.
 - **Saran Visual:** Flowchart horizontal 5 kartu berpanah dengan lingkaran nomor besar (`01 → 05`).
 - **Catatan Pembicara (`Sabda Makkatutu — 55 detik`):**
   - **Arahkan ke Layar:** Sapukan tangan dari lingkaran `01` sampai `05`.
@@ -126,7 +145,7 @@
 - **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
   - **827 baris Firestore Rules** blokir manipulasi transaksi.
   - KTM dan bukti DP tersimpan di **Private Blob**.
-  - Akses file tanpa login ditolak otomatis (**HTTP 401**).
+  - Akses tanpa login ditolak otomatis (**HTTP 401**).
   - NIM disembunyikan dari profil publik sesuai **UU PDP**.
 - **Saran Visual:** Diagram 4 blok berpanah di atas (`Next.js 16.5 → 19 Server API → Firebase → Vercel Blob`) + perisai gelap 4 pilar keamanan UU PDP di bawah.
 - **Catatan Pembicara (`Rahmat Nur — 45 detik`):**
@@ -146,7 +165,7 @@
 - **Judul Slide:** `Hasil Pengujian Teknis & UAT Lapangan`
 - **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
   - **34 Unit Test**, 29+ Security, & **31 E2E lulus**.
-  - 7 responden UAT eksternal: skor kepuasan **4,66 / 5,0**.
+  - 7 responden UAT: skor kepuasan **4,66/5,0**.
   - **3/3 UMKM (100%)** nilai harga wajar & siap DP.
   - **2 iterasi perbaikan** menjawab kritik UI & transaksi.
 - **Saran Visual:** 3 kartu angka hero di kiri (`4,66 / 5,0`, `100%`, `100%`) bersanding dengan 4 poin ringkasan pengujian di kanan.
@@ -206,7 +225,7 @@
 - **Judul Slide:** `Tata Kelola Proyek MPSI (45 Hari)`
 - **Isi Teks di Slide** *(kata kunci **tebal** = warna aksen `#1D4ED8`)*:
   - Total upaya **634 jam-orang** sesuai baseline jadwal.
-  - Biaya tetap **Rp650.000** (0% overbudget, Cloud Rp0).
+  - Biaya **Rp650.000** (0% overbudget, Cloud Rp0).
   - Perubahan terkendali lewat **CRF-001 dan CRF-002**.
   - Seluruh **19 template resmi** MPSI lengkap terarsip.
 - **Saran Visual:** Timeline horizontal 5 tahap berpanah (`CP 1 → CP 5`) di atas + 4 kotak ringkas di bawah.
