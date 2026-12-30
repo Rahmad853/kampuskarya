@@ -18,10 +18,10 @@ Sesuai Surat Tugas `001/ST-MPSI/FST-UINAM/XII/2026` (`Total 634 Jam-Orang`), sel
 
 | Anggota Tim | NIM | Peran Proyek | Bagian Presentasi & Demo Day | Durasi Bicara |
 | --- | :---: | --- | --- | :---: |
-| **Abd. Rahmad** | `60900125005` | Project Manager (PM) | Pembukaan (**Slide 01**), Kelayakan Bisnis (**Slide 06**), 10 Knowledge Areas (**Slide 10 & 11**), Kontribusi Individu & Penutup (**Slide 12**) | `4 mnt 15 dtk` |
+| **Abd. Rahmad** | `60900125005` | Project Manager (PM) | Pembukaan (**Slide 01**), Kelayakan Bisnis (**Slide 06**), Gambaran MVP & Pengantar Demo (**Slide 07**), 10 Knowledge Areas (**Slide 10 & 11**), Kontribusi Individu & Penutup (**Slide 12**) | `5 mnt 15 dtk` |
 | **Rahmat Ubaidillah** | `60900125020` | System Analyst (SA) | Masalah & Persona Dua Sisi (**Slide 02**), Kanvas 9 Blok Business Model Canvas (**Slide 05**) | `2 mnt 15 dtk` |
 | **Sabda Makkatutu** | `60900125019` | UI/UX & User Researcher | Lima Jaminan Solusi (**Slide 03**), Hasil Validasi Pengguna CP 2 hingga UAT CP 5 (**Slide 04**) | `2 mnt 05 dtk` |
-| **Rahmat Nur** | `60900123007` | Developer | Pengantar MVP (**Slide 07**), **Operator Live Demo 5 Menit**, Arsitektur & Pengujian Teknis (**Slide 08**) | `1 mnt 30 dtk + 5 mnt Demo` |
+| **Rahmat Nur** | `60900123007` | Developer | **Operator Live Demo 5 Menit** (`kampuskarya.vercel.app`), Arsitektur & Pengujian Teknis (**Slide 08**) | `30 dtk + 5 mnt Demo` |
 | **Muh. Nur Fadillah** | `60900125017` | QA & Dokumentator | Pengujian 94 Skenario (**Slide 08**), Dokumentasi Umpan Balik & 2 Iterasi Perbaikan (**Slide 09**), & *Timekeeper* | `1 mnt 35 dtk` |
 
 ---
@@ -48,10 +48,10 @@ Seluruh naskah di bawah ini juga sudah tertanam langsung di **Speaker Notes Goog
    *"Kesembilan blok Business Model Canvas kami berpusat pada Nilai Utama di tengah: harga pasti bebas biaya admin untuk UMKM dan proyek aman untuk mahasiswa. Kami menjangkau segmen sekitar kampus lewat web, WhatsApp UMKM, dan jaringan himpunan mahasiswa, di atas struktur biaya hemat modal Rp650 ribu dengan pendapatan bagi hasil 10% hanya saat pesanan selesai."*
 
 6. **Slide 06 — Analisis Biaya, Pendapatan & Kelayakan Bisnis (`04:45 – 06:00` · 75 dtk · Abd. Rahmad):**
-   *"Berkat Cloud Free Tier Rp0 selama pengembangan, modal MVP terjaga Rp650 ribu dan titik impas komersial cukup 100 pesanan per bulan. Pada skenario moderat 150 pesanan per bulan, pendapatan tahun pertama mencapai Rp15,3 juta dengan keuntungan bersih Rp4,5 juta, ROI +50%, dan balik modal di bulan ke-11—sehingga layak dijalankan sambil menyiapkan QRIS otomatis."*
+   *"Berkat Cloud Free Tier Rp0 selama pengembangan, modal MVP terjaga Rp650 ribu dan titik impas komersial cukup 100 pesanan per bulan. Pada skenario moderat 150 pesanan per bulan, pendapatan tahun pertama mencapai Rp15,3 juta dengan keuntungan bersih Rp4,5 juta, ROI +50%, dan balik modal di bulan ke-11—sehingga layak dijalankan sambil menyiapkan QRIS otomatis. Setelah hitungan bisnisnya jelas, sekarang mari kita lihat wujud nyata produk MVP yang siap kita demokan hari ini."*
 
-7. **Slide 07 — Gambaran MVP & Pengantar Live Demo (`06:00 – 07:00` · 60 dtk · Rahmat Nur):**
-   *"Produk MVP 47 halaman untuk 3 peran pengguna sudah aktif penuh di `kampuskarya.vercel.app`. Sekarang kita masuk ke sesi Demonstrasi MVP selama 5 menit: mulai dari filter katalog sekali klik, rincian paket dan pesanan 12 poin, hingga verifikasi uang muka dan penunjuk progres 5 tahap."*
+7. **Slide 07 — Gambaran MVP & Pengantar Live Demo (`06:00 – 07:00` · 60 dtk · Abd. Rahmad):**
+   *"Sesuai rencana proyek kami, produk MVP KampusKarya kini sudah aktif penuh di `kampuskarya.vercel.app` mencakup 47 halaman untuk 3 peran pengguna: UMKM, Mahasiswa, dan Admin. Di kiri terlihat katalog terbaru dengan filter kategori sekali klik, sedangkan di kanan adalah rincian paket harga tetap lengkap dengan Panduan Transaksi 4 Langkah hasil perbaikan masukan pengguna—bersih dari teks simulasi. Sekarang kita masuk ke Demonstrasi MVP selama 5 menit: mulai dari mencari dan memfilter katalog, mengisi pesanan 12 poin, hingga melihat verifikasi uang muka Admin dan penunjuk progres 5 tahap. Untuk mendemokan langsung aplikasinya di browser, saya persilakan pengembang kami, Rahmat Nur."*
 
 ---
 
